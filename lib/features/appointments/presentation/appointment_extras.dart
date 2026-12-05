@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_tokens.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/enum_labels.dart';
@@ -31,11 +34,11 @@ class PriceCard extends ConsumerWidget {
     final total = appointment.totalEgp ?? price;
     final status = appointment.paymentStatus;
     final statusColor = switch (status) {
-      AppointmentPaymentStatus.paid => Colors.green,
-      AppointmentPaymentStatus.pending => Colors.orange,
-      AppointmentPaymentStatus.refunded => Colors.blueGrey,
-      AppointmentPaymentStatus.depositPaid => Colors.orange,
-      AppointmentPaymentStatus.unpaid => Colors.red,
+      AppointmentPaymentStatus.paid => AppTones.confirmed,
+      AppointmentPaymentStatus.pending => AppTones.pending,
+      AppointmentPaymentStatus.refunded => AppTones.completed,
+      AppointmentPaymentStatus.depositPaid => AppTones.pending,
+      AppointmentPaymentStatus.unpaid => AppTones.cancelled,
     };
     return Card(
       key: const Key('priceCard'),
@@ -56,7 +59,7 @@ class PriceCard extends ConsumerWidget {
                   Pill(
                     key: const Key('paymentStatus'),
                     label: l10n.paymentStatusName(status),
-                    color: statusColor,
+                    tone: statusColor,
                   ),
               ],
             ),
@@ -66,7 +69,7 @@ class PriceCard extends ConsumerWidget {
               _AmountRow(
                 label: l10n.discountLabel,
                 value: l10n.priceEgp(appointment.discountEgp),
-                color: Colors.green.shade700,
+                color: AppColors.success,
               ),
             const Divider(height: 20),
             _AmountRow(
@@ -144,9 +147,9 @@ class InsuranceCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final color = switch (insurance.status) {
-      InsuranceStatus.approved => Colors.green,
-      InsuranceStatus.rejected => Colors.red,
-      InsuranceStatus.pending => Colors.orange,
+      InsuranceStatus.approved => AppTones.confirmed,
+      InsuranceStatus.rejected => AppTones.cancelled,
+      InsuranceStatus.pending => AppTones.pending,
     };
     return Card(
       key: const Key('insuranceCard'),
@@ -171,7 +174,7 @@ class InsuranceCard extends StatelessWidget {
                 Pill(
                   key: const Key('insuranceStatus'),
                   label: l10n.insuranceStatusName(insurance.status),
-                  color: color,
+                  tone: color,
                 ),
               ],
             ),

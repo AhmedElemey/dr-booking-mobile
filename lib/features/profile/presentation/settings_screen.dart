@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:moonlight/core/config/support_phone.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/failure_messages.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
+
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/config/brand.g.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
@@ -135,6 +140,24 @@ class SettingsScreen extends ConsumerWidget {
                   changeLanguage(ref, selection.first),
             ),
           ],
+          const SizedBox(height: 24),
+          if (hasSupportPhone)
+            Card(
+              child: ListTile(
+                key: const Key('openSupport'),
+                leading: const Icon(Icons.support_agent_outlined),
+                title: Text(l10n.supportTitle),
+                subtitle: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(Brand.supportPhone),
+                  ),
+                ),
+                onTap: () =>
+                    launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
+              ),
+            ),
           if (user != null) ...[
             const SizedBox(height: 32),
             OutlinedButton.icon(

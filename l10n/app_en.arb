@@ -72,7 +72,7 @@
   "nameRequired": "Please enter your name.",
   "finish": "Finish",
   "homeHeadline": "Find a dentist and book in minutes",
-  "searchHint": "Search by doctor name",
+  "searchHint": "Search for a doctor, clinic or specialty",
   "cityLabel": "City",
   "allCities": "All cities",
   "regionLabel": "Region",
@@ -132,7 +132,7 @@
   "bookingPendingTitle": "We received your booking",
   "bookingPendingSubtitle": "Your booking is awaiting clinic confirmation. We will let you know once it is confirmed.",
   "addToCalendar": "Add to calendar",
-  "viewMyAppointments": "View my appointments",
+  "viewMyAppointments": "Go to My appointments",
   "backToHome": "Back to home",
   "appointmentsTitle": "My appointments",
   "upcomingTab": "Upcoming",
@@ -274,7 +274,7 @@
   "leaveWaitingList": "Leave the list",
   "waitingLeft": "You left the waiting list.",
   "waitingNotifiedBody": "A slot has opened. Book it before someone else does.",
-  "bookNow": "Book now",
+  "bookNow": "Book",
   "payOnline": "Pay online",
   "paymentSection": "Payment",
   "priceLabel": "Price",
@@ -463,5 +463,90 @@
   "errBookingInsurerRefused": "This doctor does not accept that insurance provider. Choose another or book without insurance.",
   "errBookingMemberRefused": "That family member is no longer available. Pick who the visit is for.",
   "couldNotOpenAttachment": "Couldn't open the file. Check your connection and try again.",
-  "pushViewAction": "View"
+  "pushViewAction": "View",
+  "activeBookingsCounter": "Your active bookings: {active} of {max}",
+  "clinicBookingsCounter": "Your bookings at this clinic: {active} of {max}",
+  "limitReachedClinic": "You have reached the limit of {max} active bookings at this clinic. Cancel one in My appointments to book another.",
+  "limitReachedTotal": "You have reached the limit of {max} active bookings in total. Cancel one in My appointments to book another.",
+  "resultsDoctorsTab": "Doctors",
+  "resultsClinicsTab": "Clinics",
+  "nextAppointmentTitle": "Your next appointment",
+  "topDoctorsTitle": "Top doctors",
+  "noResultsHint": "No results. Try another area or specialty.",
+  "@activeBookingsCounter": {
+    "placeholders": {
+      "active": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@clinicBookingsCounter": {
+    "placeholders": {
+      "active": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@limitReachedClinic": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@limitReachedTotal": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "whatsappClinic": "WhatsApp",
+  "clinicDoctorsCount": "{count} doctors",
+  "@clinicDoctorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sendBookingRequest": "Send booking request",
+  "pendingNotice": "Your request is waiting for the clinic's confirmation. Pay at the clinic at the time of the visit.",
+  "stepOf": "Step {current} of {total}",
+  "allSpecialties": "All specialties",
+  "supportTitle": "Support",
+  "continueWith": "Continue · {summary}",
+  "doctorsAtClinic": "Doctors",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@continueWith": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  }
 }

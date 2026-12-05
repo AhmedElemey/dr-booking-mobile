@@ -7,10 +7,14 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../clinic_config/presentation/features_controller.dart';
 import '../../insurance/domain/insurance.dart';
 import '../../insurance/presentation/insurance_providers.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/clinic_chip.dart';
 import '../../../shared/widgets/doctor_card.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/paged_list_view.dart';
+import '../../doctor/domain/doctor.dart';
 import '../domain/doctor_query.dart';
+import '../domain/specialty.dart';
 import 'search_providers.dart';
 
 /// Paged search results for the filters chosen on the home screen.
@@ -26,6 +30,7 @@ class DoctorListScreen extends ConsumerStatefulWidget {
 class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
   late final TextEditingController _search;
   late DoctorQuery _query;
+  bool _clinicsView = false;
 
   @override
   void initState() {
@@ -77,6 +82,35 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
         insuranceProviderId: () => picked.isEmpty ? null : picked,
       ),
     );
+  }
+
+  Future<void> _pickSpecialty(List<Specialty> items) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<String?>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.specialtiesTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final item in items)
+              ListTile(
+                key: Key('specialtyPick-${item.id}'),
+                title: Text(item.name),
+                selected: _query.specialtyId == item.id,
+                onTap: () => Navigator.of(context).pop(item.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _query = _query.copyWith(specialtyId: () => picked));
   }
 
   Future<void> _pickRegion(List<String> regions) async {
@@ -138,6 +172,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
         .firstOrNull
         ?.name;
     final regions = ref.watch(regionsProvider).value ?? const <String>[];
+    final specialties = ref.watch(specialtiesProvider).value;
     final hasFilters =
         _query.specialtyId != null ||
         _query.city != null ||
@@ -163,35 +198,68 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               ),
             ),
           ),
-          if (regions.isNotEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionChip(
-                  key: const Key('regionFilter'),
-                  avatar: const Icon(Icons.map_outlined, size: 18),
-                  label: Text(_query.region ?? l10n.regionLabel),
-                  onPressed: () => _pickRegion(regions),
-                ),
-              ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.screen,
+              0,
+              AppSpacing.screen,
+              AppSpacing.sm,
             ),
-          if (insuranceOn && insurers != null && insurers.isNotEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionChip(
-                  key: const Key('insuranceFilter'),
-                  avatar: const Icon(
-                    Icons.health_and_safety_outlined,
-                    size: 18,
+            child: SegmentedButton<bool>(
+              key: const Key('resultsToggle'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  label: Text(l10n.resultsDoctorsTab),
+                  icon: const Icon(Icons.person_outline),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text(l10n.resultsClinicsTab),
+                  icon: const Icon(Icons.apartment_outlined),
+                ),
+              ],
+              selected: {_clinicsView},
+              onSelectionChanged: (v) => setState(() => _clinicsView = v.first),
+            ),
+          ),
+          // One fixed row of filter chips, always above the scrolling list.
+          SizedBox(
+            height: AppSizes.chip + AppSpacing.sm,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.screen,
+              ),
+              children: [
+                if (specialties != null && specialties.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('specialtyFilter'),
+                    icon: Icons.health_and_safety_outlined,
+                    label: specialtyName ?? l10n.specialtiesTitle,
+                    selected: _query.specialtyId != null,
+                    onTap: () => _pickSpecialty(specialties),
                   ),
-                  label: Text(insurerName ?? l10n.insuranceFilterTitle),
-                  onPressed: () => _pickInsurer(insurers),
-                ),
-              ),
+                if (regions.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('regionFilter'),
+                    icon: Icons.map_outlined,
+                    label: _query.region ?? l10n.regionLabel,
+                    selected: _query.region != null,
+                    onTap: () => _pickRegion(regions),
+                  ),
+                if (insuranceOn && insurers != null && insurers.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('insuranceFilter'),
+                    icon: Icons.verified_user_outlined,
+                    label: insurerName ?? l10n.insuranceFilterTitle,
+                    selected: _query.insuranceProviderId != null,
+                    onTap: () => _pickInsurer(insurers),
+                  ),
+              ],
             ),
+          ),
           if (hasFilters)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
@@ -246,29 +314,191 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               ),
             ),
           Expanded(
-            child: PagedListView(
-              value: list,
-              onLoadMore: notifier.loadMore,
-              onRefresh: () => ref.refresh(doctorListProvider(_query).future),
-              empty: EmptyView(
-                message: l10n.noDoctorsFound,
-                action: hasFilters || (_query.text ?? '').isNotEmpty
-                    ? OutlinedButton(
-                        onPressed: () => setState(() {
-                          _search.clear();
-                          _query = const DoctorQuery();
-                        }),
-                        child: Text(l10n.clearFilters),
-                      )
-                    : null,
-              ),
-              itemBuilder: (context, doctor) => DoctorCard(
-                doctor: doctor,
-                onTap: () => context.push('/doctors/${doctor.slug}'),
+            child: _clinicsView
+                ? _ClinicResults(
+                    doctors: list.value?.items ?? const [],
+                    loading: list.isLoading,
+                  )
+                : PagedListView(
+                    value: list,
+                    onLoadMore: notifier.loadMore,
+                    onRefresh: () =>
+                        ref.refresh(doctorListProvider(_query).future),
+                    empty: EmptyView(
+                      message: l10n.noDoctorsFound,
+                      action: hasFilters || (_query.text ?? '').isNotEmpty
+                          ? OutlinedButton(
+                              onPressed: () => setState(() {
+                                _search.clear();
+                                _query = const DoctorQuery();
+                              }),
+                              child: Text(l10n.clearFilters),
+                            )
+                          : null,
+                    ),
+                    itemBuilder: (context, doctor) => DoctorCard(
+                      doctor: doctor,
+                      onTap: () => context.push('/doctors/${doctor.slug}'),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The clinics behind the doctors in the current results, one card each.
+class _ClinicResults extends StatelessWidget {
+  const _ClinicResults({required this.doctors, required this.loading});
+
+  final List<Doctor> doctors;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final byClinic = <String, List<Doctor>>{};
+    for (final d in doctors) {
+      final c = d.clinic;
+      if (c != null) byClinic.putIfAbsent(c.id, () => []).add(d);
+    }
+    if (byClinic.isEmpty) {
+      return loading
+          ? const LoadingView()
+          : EmptyView(message: l10n.noResultsHint);
+    }
+    return ListView(
+      key: const Key('clinicResults'),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.lg,
+      ),
+      children: [
+        for (final entry in byClinic.entries) ...[
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: Key('clinicResult-${entry.key}'),
+              onTap: () {
+                final slug = entry.value.first.clinic?.slug;
+                if (slug != null) context.push('/clinics/$slug');
+              },
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+                child: Row(
+                  children: [
+                    ClinicLogo(
+                      name: entry.value.first.clinic!.name,
+                      size: AppSizes.doctorAvatar,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.value.first.clinic!.name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (entry.value.first.clinic!.address != null)
+                            Text(
+                              entry.value.first.clinic!.address!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          Text(
+                            l10n.clinicDoctorsCount(entry.value.length),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.inkSoft,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.muted,
+                      textDirection: Directionality.of(context),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
         ],
+      ],
+    );
+  }
+}
+
+/// A 44-high filter chip: white with a border, or teal-tinted once it is set.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      child: Material(
+        color: selected ? AppColors.primaryContainer : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            height: AppSizes.chip,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.lg,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: selected
+                        ? AppColors.primaryPressed
+                        : AppColors.inkSoft,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected ? AppColors.primaryPressed : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

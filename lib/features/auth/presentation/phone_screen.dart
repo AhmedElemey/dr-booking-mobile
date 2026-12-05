@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_tokens.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,15 +90,15 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     key: const Key('demoBanner'),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      border: Border.all(color: const Color(0xFFFCD34D)),
+                      color: AppColors.warningBg,
+                      border: Border.all(color: AppColors.warningLine),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       l10n.loginDemoBanner,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF78350F),
+                        color: AppColors.warningText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

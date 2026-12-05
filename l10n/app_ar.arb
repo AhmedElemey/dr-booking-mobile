@@ -41,7 +41,7 @@
   "nameRequired": "من فضلك أدخل اسمك.",
   "finish": "إنهاء",
   "homeHeadline": "ابحث عن طبيب أسنان واحجز في دقائق",
-  "searchHint": "ابحث باسم الطبيب",
+  "searchHint": "ابحث عن دكتور أو عيادة أو تخصص",
   "cityLabel": "المدينة",
   "allCities": "كل المدن",
   "regionLabel": "المنطقة",
@@ -53,7 +53,7 @@
   "allDoctors": "كل الأطباء",
   "doctorsTitle": "أطباء الأسنان",
   "noDoctorsFound": "لا يوجد أطباء مطابقون لبحثك.",
-  "clearFilters": "مسح عوامل التصفية",
+  "clearFilters": "مسح الفلاتر",
   "yearsExperience": "خبرة {count} سنة",
   "consultationFee": "الكشف: {fee}",
   "aboutSection": "نبذة",
@@ -79,7 +79,7 @@
   "bookingPendingTitle": "استلمنا حجزك",
   "bookingPendingSubtitle": "حجزك بانتظار تأكيد العيادة. سنخبرك بمجرد تأكيده.",
   "addToCalendar": "إضافة إلى التقويم",
-  "viewMyAppointments": "عرض مواعيدي",
+  "viewMyAppointments": "روح لمواعيدي",
   "backToHome": "العودة للرئيسية",
   "appointmentsTitle": "مواعيدي",
   "upcomingTab": "القادمة",
@@ -204,7 +204,7 @@
   "leaveWaitingList": "مغادرة القائمة",
   "waitingLeft": "تمت مغادرة قائمة الانتظار.",
   "waitingNotifiedBody": "توفر موعد. احجزه قبل أن يحجزه غيرك.",
-  "bookNow": "احجز الآن",
+  "bookNow": "احجز",
   "payOnline": "ادفع أونلاين",
   "paymentSection": "الدفع",
   "priceLabel": "السعر",
@@ -312,5 +312,90 @@
   "errBookingInsurerRefused": "هذا الطبيب لا يقبل شركة التأمين هذه. اختر شركة أخرى أو احجز بدون تأمين.",
   "errBookingMemberRefused": "هذا الفرد من العائلة لم يعد متاحًا. اختر صاحب الزيارة.",
   "couldNotOpenAttachment": "تعذر فتح الملف. تحقق من الاتصال وحاول مرة أخرى.",
-  "pushViewAction": "عرض"
+  "pushViewAction": "عرض",
+  "activeBookingsCounter": "حجوزاتك النشطة: {active} من {max}",
+  "clinicBookingsCounter": "حجوزاتك عند هذه العيادة: {active} من {max}",
+  "limitReachedClinic": "وصلت للحد الأقصى ({max} حجوزات نشطة) عند هذه العيادة. ألغِ موعدًا من مواعيدي علشان تحجز موعد جديد.",
+  "limitReachedTotal": "وصلت للحد الأقصى ({max} حجوزات نشطة) في كل العيادات. ألغِ موعدًا من مواعيدي علشان تحجز موعد جديد.",
+  "resultsDoctorsTab": "الأطباء",
+  "resultsClinicsTab": "العيادات",
+  "nextAppointmentTitle": "موعدك الجاي",
+  "topDoctorsTitle": "أفضل الأطباء",
+  "noResultsHint": "مفيش نتايج، جرّب منطقة أو تخصص تاني",
+  "@activeBookingsCounter": {
+    "placeholders": {
+      "active": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@clinicBookingsCounter": {
+    "placeholders": {
+      "active": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@limitReachedClinic": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@limitReachedTotal": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "whatsappClinic": "واتساب",
+  "clinicDoctorsCount": "{count} أطباء",
+  "@clinicDoctorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sendBookingRequest": "إرسال طلب الحجز",
+  "pendingNotice": "طلبك بانتظار تأكيد العيادة. الدفع في العيادة وقت الزيارة.",
+  "stepOf": "خطوة {current} من {total}",
+  "allSpecialties": "كل التخصصات",
+  "supportTitle": "الدعم",
+  "continueWith": "متابعة · {summary}",
+  "doctorsAtClinic": "الأطباء",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@continueWith": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  }
 }

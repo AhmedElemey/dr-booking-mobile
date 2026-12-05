@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/format/clinic_time.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/booking_step_header.dart';
 import '../../../shared/widgets/slots_pane.dart';
 import '../../doctor/domain/doctor_slots.dart';
 import '../../doctor/presentation/doctor_providers.dart';
@@ -46,6 +47,11 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
     context.push('/booking/confirm');
   }
 
+  /// "Sat 5 · 4:00 PM": weekday and day number, then the time.
+  String _summary(DateTime at, String locale) =>
+      '${ClinicTime.weekday(at, locale)} ${ClinicTime.dayNumber(at, locale)}'
+      ' · ${ClinicTime.time(at, locale)}';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -58,7 +64,7 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
               .date;
     final summary = slot == null || day == null
         ? null
-        : ClinicTime.dateAndTime(
+        : _summary(
             ClinicTime.parseTime(slot.local, onDate: ClinicTime.parseDate(day)),
             locale,
           );
@@ -82,7 +88,19 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
             loginReturnTo: '/doctors/${widget.slug}/slots',
           );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.pickSlotTitle)),
+      appBar: AppBar(
+        title: Text(l10n.pickSlotTitle),
+        bottom: ref
+            .watch(doctorProvider(widget.slug))
+            .whenOrNull(
+              data: (doctor) => BookingStepHeader(
+                step: 2,
+                doctorName: doctor.name,
+                clinicName: doctor.clinic?.name,
+                clinicSubtitle: doctor.clinic?.city,
+              ),
+            ),
+      ),
       body: SlotsPane(
         doctorKey: widget.slug,
         selected: slot,
@@ -102,7 +120,7 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
             child: Text(
               summary == null
                   ? l10n.continueAction
-                  : '${l10n.continueAction} — $summary',
+                  : l10n.continueWith(summary),
             ),
           ),
         ),

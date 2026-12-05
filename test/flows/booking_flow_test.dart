@@ -33,7 +33,9 @@ void main() {
     // A guest gets all the way to the confirm step...
     expect(find.text('Confirm booking'), findsOneWidget);
     expect(find.text('Pay at the clinic'), findsOneWidget);
-    expect(find.text('Dr. Mona Hassan'), findsOneWidget);
+    expect(find.text('Dr. Mona Hassan'), findsWidgets);
+    expect(find.text('Step 3 of 3'), findsOneWidget);
+    expect(find.byKey(const Key('confirmBooking')), findsOneWidget);
     // ...and is asked to sign in only when confirming.
     await tester.tap(find.byKey(const Key('confirmBooking')));
     await tester.pumpAndSettle();
@@ -62,6 +64,12 @@ void main() {
     await tester.pumpAndSettle();
     // Seeded two upcoming + the new one.
     expect(find.text('Dr. Mona Hassan'), findsNWidgets(2));
+    // The cards carry a clinic chip now, so the third one is below the fold.
+    await tester.scrollUntilVisible(
+      find.text('Dr. Karim Adel'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Dr. Karim Adel'), findsOneWidget);
   });
 

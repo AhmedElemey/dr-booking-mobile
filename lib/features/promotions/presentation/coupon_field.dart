@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_tokens.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_messages.dart';
@@ -171,7 +174,7 @@ class _CouponFieldState extends ConsumerState<CouponField> {
                           ),
                         )
                       : good
-                      ? const Icon(Icons.check_circle, color: Colors.green)
+                      ? const Icon(Icons.check_circle, color: AppColors.success)
                       : null,
                 ),
               ),
@@ -195,7 +198,7 @@ class _CouponFieldState extends ConsumerState<CouponField> {
               message,
               key: const Key('couponMessage'),
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: good ? Colors.green.shade700 : theme.colorScheme.error,
+                color: good ? AppColors.success : theme.colorScheme.error,
               ),
             ),
           ),

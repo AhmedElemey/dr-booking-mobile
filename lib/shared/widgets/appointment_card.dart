@@ -7,6 +7,8 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/appointments/domain/appointment.dart';
 import '../../features/clinic_config/presentation/features_controller.dart';
 import '../../features/payments/domain/payment.dart';
+import '../../core/theme/app_tokens.dart';
+import 'clinic_chip.dart';
 import 'doctor_avatar.dart';
 import 'pill.dart';
 import 'status_chip.dart';
@@ -64,13 +66,9 @@ class AppointmentCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      appointment.clinic.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                    ClinicChip(
+                      key: const Key('appointmentClinic'),
+                      name: appointment.clinic.name,
                     ),
                     if (features.familyAccounts &&
                         appointment.familyMember != null) ...[
@@ -112,7 +110,6 @@ class AppointmentCard extends ConsumerWidget {
                             Pill(
                               key: const Key('videoBadge'),
                               label: l10n.videoBadge,
-                              color: theme.colorScheme.primary,
                               icon: Icons.videocam_outlined,
                             ),
                           if (features.onlinePayments &&
@@ -120,7 +117,7 @@ class AppointmentCard extends ConsumerWidget {
                                   AppointmentPaymentStatus.paid)
                             Pill(
                               label: l10n.payStatusPaid,
-                              color: Colors.green,
+                              tone: AppTones.confirmed,
                             ),
                           if (features.onlinePayments &&
                               appointment.paymentStatus ==
@@ -128,7 +125,7 @@ class AppointmentCard extends ConsumerWidget {
                             Pill(
                               key: const Key('depositPaidBadge'),
                               label: l10n.payStatusDepositPaid,
-                              color: Colors.orange,
+                              tone: AppTones.pending,
                             ),
                         ],
                       ),

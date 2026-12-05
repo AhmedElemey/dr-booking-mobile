@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../core/l10n/failure_messages.dart';
 import '../../../core/config/brand_l10n.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/failure.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../data/auth_repository.dart';
 import '../domain/phone_number.dart';
 import 'auth_controller.dart';
@@ -174,29 +176,88 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 style: theme.textTheme.bodyLarge,
               ),
               const SizedBox(height: 28),
-              TextField(
-                key: const Key('otpField'),
-                controller: _controller,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.center,
-                maxLength: 6,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  letterSpacing: 12,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]')),
-                ],
-                onChanged: (value) {
-                  if (value.length == 6 && !_busy) _verify();
+              ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) {
+                  final digits = PhoneNumber.toAsciiDigits(_controller.text);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: 56,
+                        child: Stack(
+                          children: [
+                            // Six boxes are the picture; the real field sits on
+                            // top, invisible, and takes the typing and autofill.
+                            Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  for (var i = 0; i < 6; i++) ...[
+                                    if (i > 0) const SizedBox(width: 8),
+                                    _OtpBox(
+                                      digit: i < digits.length
+                                          ? _localDigit(context, digits[i])
+                                          : '',
+                                      active: i == digits.length.clamp(0, 5),
+                                      error: _error != null,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            Positioned.fill(
+                              child: TextField(
+                                key: const Key('otpField'),
+                                controller: _controller,
+                                autofocus: true,
+                                keyboardType: TextInputType.number,
+                                textDirection: TextDirection.ltr,
+                                maxLength: 6,
+                                showCursor: false,
+                                enableInteractiveSelection: false,
+                                autofillHints: const [
+                                  AutofillHints.oneTimeCode,
+                                ],
+                                style: const TextStyle(
+                                  color: Colors.transparent,
+                                ),
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'[0-9٠-٩]'),
+                                  ),
+                                ],
+                                onChanged: (value) {
+                                  if (value.length == 6 && !_busy) _verify();
+                                },
+                                decoration: const InputDecoration(
+                                  counterText: '',
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_error != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(top: 8),
+                          child: Text(
+                            _error!,
+                            key: const Key('otpError'),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
                 },
-                decoration: InputDecoration(
-                  labelText: l10n.otpLabel,
-                  counterText: '',
-                  errorText: _error,
-                ),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -232,6 +293,50 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The typed digit in the app language's digits (Arabic-Indic in Arabic).
+String _localDigit(BuildContext context, String digit) =>
+    NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
+        .format(int.parse(digit));
+
+/// One of the six code boxes: 48x56, active one outlined in the primary colour.
+class _OtpBox extends StatelessWidget {
+  const _OtpBox({
+    required this.digit,
+    required this.active,
+    required this.error,
+  });
+
+  final String digit;
+  final bool active;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 56,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: error
+              ? AppColors.danger
+              : active
+              ? AppColors.primary
+              : AppColors.inputBorder,
+          width: active || error ? 2 : 1,
+        ),
+      ),
+      child: Text(
+        digit,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w800),
       ),
     );
   }

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/booking_step_header.dart';
+import '../../../shared/widgets/clinic_chip.dart';
+import 'booking_limits.dart';
+
 import '../../../core/format/arabic_digits.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,6 +184,11 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     final isGuest = ref.watch(authControllerProvider).value == null;
     final features = ref.watch(featuresProvider);
     final price = _price(draft);
+    final counts = isGuest ? null : ref.watch(bookingCountsProvider);
+    final clinicId = draft.doctor.clinic?.id;
+    final clinicLimit = counts?.atClinicLimit(clinicId) ?? false;
+    final totalLimit = counts?.atTotalLimit ?? false;
+    final limited = clinicLimit || totalLimit;
     final discount = _coupon != null && _coupon!.valid
         ? _coupon!.discountEgp
         : 0;
@@ -198,6 +208,12 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.confirmTitle),
+        bottom: BookingStepHeader(
+          step: 3,
+          doctorName: draft.doctor.name,
+          clinicName: draft.doctor.clinic?.name,
+          clinicSubtitle: draft.doctor.clinic?.city,
+        ),
         leading: BackButton(
           key: const Key('confirmBack'),
           onPressed: () {
@@ -214,6 +230,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         // controls can always scroll fully into view on short screens.
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 96),
         children: [
+          if (limited) ...[
+            BookingLimitNotice(clinicLimit: clinicLimit),
+            const SizedBox(height: 12),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsetsDirectional.all(16),
@@ -222,12 +242,36 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 children: [
                   _SummaryRow(label: l10n.doctorLabel, value: doctor.name),
                   if (doctor.clinic != null)
-                    _SummaryRow(
-                      label: l10n.clinicLabel,
-                      value: [
-                        doctor.clinic!.name,
-                        ?doctor.clinic!.address,
-                      ].join('\n'),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(bottom: 12),
+                      child: Row(
+                        key: const Key('summaryClinic'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ClinicLogo(name: doctor.clinic!.name),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  doctor.clinic!.name,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (doctor.clinic!.address != null)
+                                  Text(
+                                    doctor.clinic!.address!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   _SummaryRow(
                     label: l10n.whenLabel,
@@ -394,6 +438,8 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                   : Text(l10n.payAtClinicDetail),
             ),
           ),
+          const SizedBox(height: 12),
+          const PendingConfirmationNotice(),
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(
@@ -421,7 +467,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 ),
               FilledButton(
                 key: const Key('confirmBooking'),
-                onPressed: _booking
+                onPressed: (_booking || limited)
                     ? null
                     : isGuest
                     ? () => context.push(
@@ -436,7 +482,9 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                         dimension: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(isGuest ? l10n.signInToBook : l10n.confirmBooking),
+                    : Text(
+                        isGuest ? l10n.signInToBook : l10n.sendBookingRequest,
+                      ),
               ),
             ],
           ),
@@ -518,7 +566,7 @@ class _PriceSummary extends StatelessWidget {
               row(
                 l10n.discountLabel,
                 l10n.priceEgp(discount),
-                style: TextStyle(color: Colors.green.shade700),
+                style: const TextStyle(color: AppColors.success),
               ),
             const Divider(height: 16),
             row(

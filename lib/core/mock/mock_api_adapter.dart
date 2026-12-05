@@ -417,6 +417,19 @@ class MockApiAdapter implements HttpClientAdapter {
       return (200, [lang == 'en' ? 'Cairo' : 'القاهرة']);
     }
     if (method == 'GET' && path == '/doctors') return (200, _search(q, lang));
+    if (method == 'GET' && path == '/clinics/nile-smile') {
+      return (
+        200,
+        {
+          ..._clinicJson(lang),
+          'slug': 'nile-smile',
+          'region': lang == 'en' ? 'Cairo' : 'القاهرة',
+          'logoUrl': null,
+          'coverImageUrl': null,
+          'doctors': _doctors.length,
+        },
+      );
+    }
     final doctorMatch = RegExp(r'^/doctors/([^/]+)(/slots|/reviews)?$')
         .firstMatch(path);
     if (method == 'GET' && doctorMatch != null) {
@@ -585,6 +598,7 @@ class MockApiAdapter implements HttpClientAdapter {
 
   Map<String, dynamic> _clinicJson(String lang) => {
     'id': 'clinic-1',
+    'slug': 'nile-smile',
     'name': lang == 'en'
         ? 'Nile Smile Dental Clinic'
         : 'عيادة نايل سمايل للأسنان',

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/format/clinic_time.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../booking/presentation/booking_limits.dart';
 import '../../../shared/widgets/appointment_card.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/paged_list_view.dart';
@@ -28,10 +31,28 @@ class AppointmentsScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
+        body: const Column(
           children: [
-            _AppointmentList(scope: AppointmentScope.upcoming),
-            _AppointmentList(scope: AppointmentScope.past),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.screen,
+                AppSpacing.md,
+                AppSpacing.screen,
+                0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TotalBookingCounter(),
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _AppointmentList(scope: AppointmentScope.upcoming),
+                  _AppointmentList(scope: AppointmentScope.past),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -64,10 +85,46 @@ class _AppointmentList extends ConsumerWidget {
               )
             : null,
       ),
-      itemBuilder: (context, appointment) => AppointmentCard(
-        appointment: appointment,
-        onTap: () => context.push('/appointments/${appointment.id}'),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.lg,
       ),
+      itemBuilder: (context, appointment) {
+        // Grouped by date across all clinics, never by clinic.
+        final items = ref.read(provider).value?.items ?? const [];
+        final index = items.indexOf(appointment);
+        final day = DateUtils.dateOnly(appointment.startsAtLocal);
+        final newDay =
+            index <= 0 ||
+            DateUtils.dateOnly(items[index - 1].startsAtLocal) != day;
+        final locale = Localizations.localeOf(context).languageCode;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (newDay)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  top: AppSpacing.md,
+                  bottom: AppSpacing.sm,
+                ),
+                child: Text(
+                  ClinicTime.date(appointment.startsAtLocal, locale),
+                  key: Key('dayHeader-${appointment.id}'),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            AppointmentCard(
+              appointment: appointment,
+              onTap: () => context.push('/appointments/${appointment.id}'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

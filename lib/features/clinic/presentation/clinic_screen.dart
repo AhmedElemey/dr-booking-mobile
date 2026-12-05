@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/env_provider.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/network/failure.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/clinic_chip.dart';
 import '../../../shared/widgets/error_view.dart';
+import '../../../shared/widgets/doctor_card.dart';
+import '../../booking/presentation/booking_limits.dart';
+import '../../search/domain/doctor_query.dart';
+import '../../search/presentation/search_providers.dart';
 import '../data/clinic_repository.dart';
 import '../domain/clinic_page.dart';
 
@@ -32,94 +39,172 @@ class ClinicScreen extends ConsumerWidget {
     final origin = ref.watch(envProvider).apiBaseUrl;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.clinicLabel)),
       body: page.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(
-          error: error,
-          onRetry: () => ref.invalidate(clinicPageProvider(slug)),
+        loading: () => Scaffold(
+          appBar: AppBar(title: Text(l10n.clinicLabel)),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (error, _) => Scaffold(
+          appBar: AppBar(title: Text(l10n.clinicLabel)),
+          body: ErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(clinicPageProvider(slug)),
+          ),
         ),
         data: (clinic) {
-          final cover = _image(origin, clinic.coverImageUrl);
-          final logo = _image(origin, clinic.logoUrl);
+          final cover = resolveImageUrl(origin, clinic.coverImageUrl);
+          final phone = (clinic.phone ?? '').trim();
+          final whatsapp = whatsappNumber(phone);
           return ListView(
             padding: EdgeInsets.zero,
             children: [
-              if (cover != null)
-                AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: Image.network(
-                    cover,
-                    key: const Key('clinicCover'),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        Container(color: Colors.black12),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: cover == null
+                        ? Container(color: AppColors.primaryContainer)
+                        : Image.network(
+                            cover,
+                            key: const Key('clinicCover'),
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(color: AppColors.primaryContainer),
+                          ),
                   ),
-                ),
+                  PositionedDirectional(
+                    top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                    start: AppSpacing.screen,
+                    child: _RoundBack(
+                      onTap: () =>
+                          context.canPop() ? context.pop() : context.go('/'),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    bottom: -AppSizes.clinicLogoLarge / 2,
+                    start: AppSpacing.screen,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.lg + 3),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: ClinicLogo(
+                          name: clinic.name,
+                          logoUrl: clinic.logoUrl,
+                          size: AppSizes.clinicLogoLarge,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               Padding(
-                padding: const EdgeInsetsDirectional.all(16),
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.screen,
+                  AppSizes.clinicLogoLarge / 2 + AppSpacing.md,
+                  AppSpacing.screen,
+                  AppSpacing.xxl,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        if (logo != null) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              logo,
-                              key: const Key('clinicLogo'),
-                              width: 64,
-                              height: 64,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Container(
-                                    width: 64,
-                                    height: 64,
-                                    color: Colors.black12,
-                                  ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(
-                          child: Text(
-                            clinic.name,
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      clinic.name,
+                      key: const Key('clinicName'),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     if (_where(clinic).isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.place_outlined,
                             size: 18,
-                            color: theme.colorScheme.outline,
+                            color: AppColors.muted,
                           ),
-                          const SizedBox(width: 6),
-                          Expanded(child: Text(_where(clinic))),
+                          const SizedBox(width: AppSpacing.xs + 2),
+                          Expanded(
+                            child: Text(
+                              _where(clinic),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: AppColors.inkSoft,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ],
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.md),
+                    ClinicBookingCounter(clinicId: clinic.id),
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      children: [
+                        if (phone.isNotEmpty) ...[
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              key: const Key('callClinic'),
+                              onPressed: () =>
+                                  launchUrl(Uri(scheme: 'tel', path: phone)),
+                              icon: const Icon(Icons.call_outlined),
+                              label: Text(l10n.callClinic),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
+                        if (whatsapp.isNotEmpty) ...[
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              key: const Key('whatsappClinic'),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColors.successSoft,
+                                foregroundColor: AppColors.success,
+                                side: const BorderSide(
+                                  color: AppColors.successSoft,
+                                ),
+                              ),
+                              onPressed: () => launchUrl(
+                                Uri.https('wa.me', '/$whatsapp'),
+                                mode: LaunchMode.externalApplication,
+                              ),
+                              icon: const Icon(Icons.chat_outlined),
+                              label: Text(l10n.whatsappClinic),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     SizedBox(
                       width: double.infinity,
-                      child: FilledButton.icon(
-                        key: const Key('clinicDoctors'),
-                        onPressed: () => context.push(
-                          Uri(
-                            path: '/doctors',
-                            queryParameters: {'clinic': clinic.slug},
-                          ).toString(),
+                      child: OutlinedButton.icon(
+                        key: const Key('getDirections'),
+                        onPressed: () => launchUrl(
+                          Uri.https('www.google.com', '/maps/search/', {
+                            'api': '1',
+                            'query': [clinic.name, ?clinic.address].join(', '),
+                          }),
+                          mode: LaunchMode.externalApplication,
                         ),
-                        icon: const Icon(Icons.people_outline),
-                        label: Text(l10n.clinicDoctorsTitle),
+                        icon: const Icon(Icons.directions_outlined),
+                        label: Text(l10n.getDirections),
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      l10n.clinicDoctorsTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _ClinicDoctors(slug: clinic.slug),
                   ],
                 ),
               ),
@@ -130,17 +215,85 @@ class ClinicScreen extends ConsumerWidget {
     );
   }
 
-  /// The API sends an uploaded logo or cover as a path under its own host; a
-  /// full URL is used as it comes.
-  String? _image(String origin, String? value) {
-    if (value == null || value.isEmpty) return null;
-    return value.startsWith('http') ? value : '$origin$value';
-  }
-
   /// Address, city and region, without repeating the ones that are empty.
   String _where(ClinicPage clinic) => [
     if ((clinic.address ?? '').isNotEmpty) clinic.address!,
     if ((clinic.city ?? '').isNotEmpty) clinic.city!,
     if ((clinic.region ?? '').isNotEmpty) clinic.region!,
   ].join(' · ');
+}
+
+/// A 44x44 back button on the cover: white, bordered, mirrors with direction.
+class _RoundBack extends StatelessWidget {
+  const _RoundBack({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        key: const Key('clinicBack'),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: AppSizes.minTouch,
+          child: Icon(
+            Icons.arrow_back,
+            size: 20,
+            textDirection: Directionality.of(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The clinic's doctors, listed on the clinic page itself (first page).
+class _ClinicDoctors extends ConsumerWidget {
+  const _ClinicDoctors({required this.slug});
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(doctorListProvider(DoctorQuery(clinic: slug)));
+    return list.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => ErrorView(
+        error: error,
+        onRetry: () =>
+            ref.invalidate(doctorListProvider(DoctorQuery(clinic: slug))),
+      ),
+      data: (page) => Column(
+        key: const Key('clinicDoctors'),
+        children: [
+          for (final doctor in page.items) ...[
+            DoctorCard(
+              showClinic: false,
+              doctor: doctor,
+              onTap: () => context.push('/doctors/${doctor.slug}'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The clinic phone as a wa.me number, or '' unless it is an Egyptian mobile
+/// (+20 1x xxxx xxxx, also written 0020... or 01...).
+String whatsappNumber(String phone) {
+  final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+  final match = RegExp(r'^(?:0020|20|0)?(1[0125]\d{8})$').firstMatch(digits);
+  return match == null ? '' : '20${match.group(1)}';
 }

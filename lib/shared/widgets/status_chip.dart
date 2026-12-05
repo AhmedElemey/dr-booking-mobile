@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../features/appointments/domain/appointment.dart';
+import 'pill.dart';
 
+/// The appointment status as a tinted chip; colours come from [AppTones].
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
 
@@ -11,33 +14,18 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (label, color) = switch (status) {
-      AppointmentStatus.pending => (l10n.statusPending, Colors.amber),
-      AppointmentStatus.confirmed => (l10n.statusConfirmed, Colors.green),
-      AppointmentStatus.checkedIn => (l10n.statusCheckedIn, Colors.teal),
-      AppointmentStatus.inProgress => (l10n.statusInProgress, Colors.blue),
-      AppointmentStatus.cancelled => (l10n.statusCancelled, Colors.red),
-      AppointmentStatus.completed => (l10n.statusCompleted, Colors.blueGrey),
-      AppointmentStatus.noShow => (l10n.statusNoShow, Colors.orange),
+    final (label, tone) = switch (status) {
+      AppointmentStatus.pending => (l10n.statusPending, AppTones.pending),
+      AppointmentStatus.confirmed => (l10n.statusConfirmed, AppTones.confirmed),
+      AppointmentStatus.checkedIn => (l10n.statusCheckedIn, AppTones.checkedIn),
+      AppointmentStatus.inProgress => (
+        l10n.statusInProgress,
+        AppTones.inProgress,
+      ),
+      AppointmentStatus.cancelled => (l10n.statusCancelled, AppTones.cancelled),
+      AppointmentStatus.completed => (l10n.statusCompleted, AppTones.completed),
+      AppointmentStatus.noShow => (l10n.statusNoShow, AppTones.noShow),
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 10,
-          vertical: 4,
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: HSLColor.fromColor(color).withLightness(0.28).toColor(),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
+    return Pill(label: label, tone: tone, dot: true);
   }
 }
