@@ -19,7 +19,7 @@ import 'package:moonlight/core/storage/local_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fixed_features.dart';
-import '../support/pump_app.dart' show pumpUi, signInViaUi;
+import '../support/pump_app.dart' show pumpUi;
 
 const _dir = String.fromEnvironment('SHOT_DIR');
 const _prefix = String.fromEnvironment('SHOT_PREFIX', defaultValue: 'after');
