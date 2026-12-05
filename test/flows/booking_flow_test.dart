@@ -62,6 +62,12 @@ void main() {
     await tester.pumpAndSettle();
     // Seeded two upcoming + the new one.
     expect(find.text('Dr. Mona Hassan'), findsNWidgets(2));
+    // The cards carry a clinic chip now, so the third one is below the fold.
+    await tester.scrollUntilVisible(
+      find.text('Dr. Karim Adel'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Dr. Karim Adel'), findsOneWidget);
   });
 

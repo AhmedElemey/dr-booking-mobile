@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/clinic_config/presentation/features_controller.dart';
 import '../../features/doctor/domain/doctor.dart';
+import '../../core/theme/app_tokens.dart';
 import 'clinic_chip.dart';
 import 'doctor_avatar.dart';
 import 'pill.dart';
@@ -31,69 +32,89 @@ class DoctorCard extends ConsumerWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(18),
-          child: Row(
+          child: Column(
             children: [
-              DoctorAvatar(name: doctor.name, photoUrl: doctor.photoUrl),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      doctor.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    if (details.isNotEmpty)
-                      Text(
-                        details.join(' · '),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DoctorAvatar(name: doctor.name, photoUrl: doctor.photoUrl),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          doctor.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                    if ((features.reviews && doctor.rating != null) ||
-                        (features.videoConsultation && doctor.offersVideo)) ...[
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (features.reviews && doctor.rating != null)
-                            RatingBadge(rating: doctor.rating!),
-                          if (features.videoConsultation && doctor.offersVideo)
-                            Pill(
-                              key: const Key('videoBadge'),
-                              label: l10n.videoBadge,
-                              icon: Icons.videocam_outlined,
+                        if (details.isNotEmpty)
+                          Text(
+                            details.join(' · '),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
+                          ),
+                        if ((features.reviews && doctor.rating != null) ||
+                            (features.videoConsultation &&
+                                doctor.offersVideo)) ...[
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (features.reviews && doctor.rating != null)
+                                RatingBadge(rating: doctor.rating!),
+                              if (features.videoConsultation &&
+                                  doctor.offersVideo)
+                                Pill(
+                                  key: const Key('videoBadge'),
+                                  label: l10n.videoBadge,
+                                  icon: Icons.videocam_outlined,
+                                ),
+                            ],
+                          ),
                         ],
-                      ),
-                    ],
-                    if (doctor.clinic != null) ...[
-                      const SizedBox(height: 6),
-                      ClinicChip(name: doctor.clinic!.name),
-                    ],
-                    if (doctor.consultationFeeEgp != null) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        l10n.consultationFee(
-                          l10n.priceEgp(doctor.consultationFeeEgp!),
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                        if (doctor.clinic != null) ...[
+                          const SizedBox(height: 6),
+                          ClinicChip(name: doctor.clinic!.name),
+                        ],
+                        if (doctor.consultationFeeEgp != null) ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.consultationFee(
+                              l10n.priceEgp(doctor.consultationFeeEgp!),
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Icon(
-                Icons.chevron_right,
-                color: theme.colorScheme.outline,
-                textDirection: Directionality.of(context),
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                height: AppSizes.buttonSecondary,
+                width: double.infinity,
+                child: FilledButton(
+                  key: Key('bookDoctor-${doctor.slug}'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(
+                      AppSizes.buttonSecondary,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  onPressed: onTap,
+                  child: Text(l10n.bookNow),
+                ),
               ),
             ],
           ),

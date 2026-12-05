@@ -119,6 +119,8 @@ ThemeData buildTheme() {
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(AppSizes.button),
         shape: shapeCta,
+        disabledBackgroundColor: AppColors.border,
+        disabledForegroundColor: AppColors.disabled,
         textStyle: const TextStyle(
           fontFamily: appFontFamily,
           fontWeight: FontWeight.w700,

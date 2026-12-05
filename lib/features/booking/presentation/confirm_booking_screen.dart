@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/clinic_chip.dart';
+import 'booking_limits.dart';
 
 import '../../../core/format/arabic_digits.dart';
 
@@ -181,6 +183,11 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     final isGuest = ref.watch(authControllerProvider).value == null;
     final features = ref.watch(featuresProvider);
     final price = _price(draft);
+    final counts = isGuest ? null : ref.watch(bookingCountsProvider);
+    final clinicId = draft.doctor.clinic?.id;
+    final clinicLimit = counts?.atClinicLimit(clinicId) ?? false;
+    final totalLimit = counts?.atTotalLimit ?? false;
+    final limited = clinicLimit || totalLimit;
     final discount = _coupon != null && _coupon!.valid
         ? _coupon!.discountEgp
         : 0;
@@ -224,12 +231,36 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 children: [
                   _SummaryRow(label: l10n.doctorLabel, value: doctor.name),
                   if (doctor.clinic != null)
-                    _SummaryRow(
-                      label: l10n.clinicLabel,
-                      value: [
-                        doctor.clinic!.name,
-                        ?doctor.clinic!.address,
-                      ].join('\n'),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(bottom: 12),
+                      child: Row(
+                        key: const Key('summaryClinic'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ClinicLogo(name: doctor.clinic!.name),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  doctor.clinic!.name,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (doctor.clinic!.address != null)
+                                  Text(
+                                    doctor.clinic!.address!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   _SummaryRow(
                     label: l10n.whenLabel,
@@ -396,6 +427,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                   : Text(l10n.payAtClinicDetail),
             ),
           ),
+          if (limited) ...[
+            const SizedBox(height: 12),
+            BookingLimitNotice(clinicLimit: clinicLimit),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(
@@ -423,7 +458,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 ),
               FilledButton(
                 key: const Key('confirmBooking'),
-                onPressed: _booking
+                onPressed: (_booking || limited)
                     ? null
                     : isGuest
                     ? () => context.push(

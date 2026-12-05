@@ -7,7 +7,15 @@ import '../../../core/format/display_labels.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../shared/widgets/error_view.dart';
+import '../../../core/format/clinic_time.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/clinic_chip.dart';
+import '../../../shared/widgets/status_chip.dart';
+import '../../appointments/data/appointments_repository.dart';
+import '../../appointments/presentation/appointments_providers.dart';
+import '../../booking/presentation/booking_limits.dart';
 import '../../clinic_config/presentation/features_controller.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../promotions/presentation/offers_strip.dart';
 import '../../profile/presentation/language_switcher.dart';
 import '../../search/presentation/search_providers.dart';
@@ -54,78 +62,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 72,
+        titleSpacing: AppSpacing.screen,
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(9),
+              width: AppSizes.iconTile,
+              height: AppSizes.iconTile,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(14),
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: Icon(
-                Icons.nightlight_round,
-                color: theme.colorScheme.onPrimary,
-                size: 21,
+              child: const Icon(
+                Icons.health_and_safety_outlined,
+                color: AppColors.onPrimary,
+                size: 22,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.md),
             Flexible(
               child: Text(
                 l10n.brandName,
+                key: const Key('brandName'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
                 ),
               ),
             ),
           ],
         ),
-        actions: const [LanguageToggleButton(), SizedBox(width: 8)],
+        actions: const [
+          LanguageToggleButton(),
+          SizedBox(width: AppSpacing.sm),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
           child: ListView(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.screen,
+              AppSpacing.sm,
+              AppSpacing.screen,
+              AppSpacing.xxxl,
+            ),
             children: [
-              Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.homeHeadline,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w800,
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      width: 58,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Icon(
-                        Icons.medical_services_outlined,
-                        color: theme.colorScheme.primary,
-                        size: 32,
-                      ),
-                    ),
-                  ],
+              Text(
+                l10n.homeHeadline,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpacing.lg),
               TextField(
                 key: const Key('searchField'),
                 controller: _search,
@@ -134,6 +125,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 decoration: InputDecoration(
                   hintText: l10n.searchHint,
                   prefixIcon: const Icon(Icons.search),
+                  contentPadding: const EdgeInsetsDirectional.symmetric(
+                    vertical: AppSpacing.lg,
+                  ),
                   suffixIcon: IconButton(
                     onPressed: _openList,
                     tooltip: l10n.allDoctors,
@@ -145,10 +139,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               if (cities != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 cities.when(
-                  // Keep the field's space while cities load so the list does
-                  // not shove the button under it down when they arrive.
                   loading: () => InputDecorator(
                     decoration: InputDecoration(
                       labelText: l10n.cityLabel,
@@ -190,102 +182,177 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                 ),
               ],
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                height: 92,
+                child: specialties.when(
+                  loading: () => const LoadingView(),
+                  error: (error, _) => ErrorView(
+                    error: error,
+                    onRetry: () => ref.invalidate(specialtiesProvider),
+                  ),
+                  data: (items) => ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: items.length,
+                    separatorBuilder: (context, _) =>
+                        const SizedBox(width: AppSpacing.md),
+                    itemBuilder: (context, i) => InkWell(
+                      key: Key('specialty-${items[i].id}'),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      onTap: () => _openList(specialtyId: items[i].id),
+                      child: SizedBox(
+                        width: 84,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: AppSizes.iconTile + 8,
+                              height: AppSizes.iconTile + 8,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryContainer,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md,
+                                ),
+                              ),
+                              child: Icon(
+                                [
+                                  Icons.health_and_safety_outlined,
+                                  Icons.auto_awesome_outlined,
+                                  Icons.child_care_outlined,
+                                  Icons.medical_services_outlined,
+                                ][i % 4],
+                                color: AppColors.primaryPressed,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              items[i].name,
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               FilledButton.icon(
                 key: const Key('allDoctors'),
                 onPressed: _openList,
                 icon: const Icon(Icons.groups_outlined),
                 label: Text(l10n.allDoctors),
               ),
+              const _NextAppointment(),
+              const _BookingLimitHint(),
               const OffersStrip(),
-              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The next upcoming appointment as a teal hero card; absent for guests and
+/// when there is none.
+class _NextAppointment extends ConsumerWidget {
+  const _NextAppointment();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(authControllerProvider).value == null) {
+      return const SizedBox.shrink();
+    }
+    final list = ref.watch(appointmentListProvider(AppointmentScope.upcoming));
+    final items = list.value?.items;
+    if (items == null || items.isEmpty) return const SizedBox.shrink();
+    final a = items.first;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xxl),
+      child: InkWell(
+        key: const Key('nextAppointment'),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        onTap: () => context.push('/appointments/${a.id}'),
+        child: Container(
+          padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                l10n.specialtiesTitle,
-                style: theme.textTheme.titleLarge?.copyWith(
+                l10n.nextAppointmentTitle,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: AppColors.primaryContainer,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                a.doctor.name,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: AppColors.onPrimary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 14),
-              specialties.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: LoadingView(),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '${ClinicTime.date(a.startsAtLocal, locale)}\n'
+                '${ClinicTime.time(a.startsAtLocal, locale)}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.onPrimary,
                 ),
-                error: (error, _) => SizedBox(
-                  height: 180,
-                  child: ErrorView(
-                    error: error,
-                    onRetry: () => ref.invalidate(specialtiesProvider),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+                        child: ClinicChip(name: a.clinic.name),
+                      ),
+                    ),
                   ),
-                ),
-                data: (items) => LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = (constraints.maxWidth - 12) / 2;
-                    return Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        for (var i = 0; i < items.length; i++)
-                          SizedBox(
-                            width: width,
-                            child: Material(
-                              color: theme.colorScheme.surfaceContainerLowest,
-                              borderRadius: BorderRadius.circular(20),
-                              child: InkWell(
-                                key: Key('specialty-${items[i].id}'),
-                                borderRadius: BorderRadius.circular(20),
-                                onTap: () =>
-                                    _openList(specialtyId: items[i].id),
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 108,
-                                  ),
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: theme.colorScheme.outlineVariant,
-                                    ),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Icon(
-                                        [
-                                          Icons.health_and_safety_outlined,
-                                          Icons.auto_awesome_outlined,
-                                          Icons.child_care_outlined,
-                                          Icons.medical_services_outlined,
-                                        ][i % 4],
-                                        color: i.isEven
-                                            ? theme.colorScheme.primary
-                                            : theme.colorScheme.secondary,
-                                        size: 25,
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        items[i].name,
-                                        style: theme.textTheme.titleSmall
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
+                  const SizedBox(width: AppSpacing.sm),
+                  StatusChip(status: a.status),
+                ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A small banner when the patient is one booking away from, or at, a limit.
+class _BookingLimitHint extends ConsumerWidget {
+  const _BookingLimitHint();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counts = ref.watch(bookingCountsProvider);
+    if (counts == null || counts.total < BookingLimits.total - 2) {
+      return const SizedBox.shrink();
+    }
+    return const Padding(
+      padding: EdgeInsetsDirectional.only(top: AppSpacing.lg),
+      child: TotalBookingCounter(),
     );
   }
 }
