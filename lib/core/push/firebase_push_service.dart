@@ -17,10 +17,17 @@ class FirebasePushService implements PushService {
   final FirebaseMessaging _messaging;
   bool _initialized = false;
 
-  /// Starts Firebase and returns the service, or null when there is no config.
-  static Future<FirebasePushService?> tryCreate() async {
+  /// How long startup waits for Firebase before the app draws without push.
+  static const startTimeout = Duration(seconds: 5);
+
+  /// Starts Firebase and returns the service, or null when there is no config
+  /// or Firebase does not answer within [startTimeout]. It runs before the
+  /// first frame, so it must never wait without a limit.
+  static Future<FirebasePushService?> tryCreate({
+    Duration timeout = startTimeout,
+  }) async {
     try {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp().timeout(timeout);
       return FirebasePushService._(FirebaseMessaging.instance);
     } catch (e) {
       debugPrint('Push disabled: Firebase did not start ($e)');
