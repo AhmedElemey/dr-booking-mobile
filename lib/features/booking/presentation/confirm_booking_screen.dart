@@ -230,6 +230,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         // controls can always scroll fully into view on short screens.
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 96),
         children: [
+          if (limited) ...[
+            BookingLimitNotice(clinicLimit: clinicLimit),
+            const SizedBox(height: 12),
+          ],
           Card(
             child: Padding(
               padding: const EdgeInsetsDirectional.all(16),
@@ -436,10 +440,6 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
           ),
           const SizedBox(height: 12),
           const PendingConfirmationNotice(),
-          if (limited) ...[
-            const SizedBox(height: 12),
-            BookingLimitNotice(clinicLimit: clinicLimit),
-          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(

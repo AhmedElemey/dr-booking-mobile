@@ -14,7 +14,7 @@ abstract final class Brand {
   static const taglineEn = 'Book your dentist in a minute';
   static const primary = Color(0xFF0F766E);
   static const accent = Color(0xFFCCFBF1);
-  static const supportPhone = '+201000000000';
+  static const supportPhone = '+201019816854';
   static const websiteDomain = 'drbooking.example';
   static const androidApplicationId = 'com.drbooking.app';
 

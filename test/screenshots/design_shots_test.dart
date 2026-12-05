@@ -203,8 +203,11 @@ void main() {
 
       _router(tester).go('/doctors/mona-hassan/slots');
       await tester.pumpAndSettle();
+      await tester.tap(find.byType(ChoiceChip).first);
+      await tester.pumpAndSettle();
       await _shot(tester, key, lang, '15-slots-picked');
-      await _pickSlotAndContinue(tester);
+      await tester.tap(find.byKey(const Key('continueToConfirm')));
+      await tester.pumpAndSettle();
       await _shot(tester, key, lang, '16-confirm-family');
     }, skip: _dir.isEmpty || _prefix == 'before');
   }

@@ -54,7 +54,7 @@ class ClinicScreen extends ConsumerWidget {
         data: (clinic) {
           final cover = resolveImageUrl(origin, clinic.coverImageUrl);
           final phone = (clinic.phone ?? '').trim();
-          final whatsapp = phone.replaceAll(RegExp(r'[^0-9]'), '');
+          final whatsapp = whatsappNumber(phone);
           return ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -288,4 +288,12 @@ class _ClinicDoctors extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The clinic phone as a wa.me number, or '' unless it is an Egyptian mobile
+/// (+20 1x xxxx xxxx, also written 0020... or 01...).
+String whatsappNumber(String phone) {
+  final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+  final match = RegExp(r'^(?:0020|20|0)?(1[0125]\d{8})$').firstMatch(digits);
+  return match == null ? '' : '20${match.group(1)}';
 }
