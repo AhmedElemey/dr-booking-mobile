@@ -99,7 +99,7 @@ class _SlotPickerState extends State<SlotPicker> {
                     ? scheme.primary
                     : closed
                     ? scheme.surfaceContainerHighest
-                    : Colors.white,
+                    : scheme.surfaceContainerLowest,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                   side: BorderSide(

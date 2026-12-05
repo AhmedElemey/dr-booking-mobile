@@ -97,7 +97,6 @@ class _ProfileBody extends ConsumerWidget {
                     Pill(
                       key: const Key('videoBadge'),
                       label: l10n.videoVisit,
-                      color: theme.colorScheme.primary,
                       icon: Icons.videocam_outlined,
                     ),
                   ],

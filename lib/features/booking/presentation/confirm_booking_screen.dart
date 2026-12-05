@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
+
 import '../../../core/format/arabic_digits.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -518,7 +520,7 @@ class _PriceSummary extends StatelessWidget {
               row(
                 l10n.discountLabel,
                 l10n.priceEgp(discount),
-                style: TextStyle(color: Colors.green.shade700),
+                style: const TextStyle(color: AppColors.success),
               ),
             const Divider(height: 16),
             row(

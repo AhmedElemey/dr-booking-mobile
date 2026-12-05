@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../core/theme/app_tokens.dart';
+
 import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/reviews/domain/review.dart';
-
-const _starColor = Color(0xFFF5A623);
 
 /// Five read-only stars for a rating of 0 to 5 (halves are rounded).
 class RatingStars extends StatelessWidget {
@@ -31,7 +32,7 @@ class RatingStars extends StatelessWidget {
                   ? Icons.star_half_rounded
                   : Icons.star_outline_rounded,
               size: size,
-              color: _starColor,
+              color: AppColors.star,
             ),
         ],
       ),
@@ -58,7 +59,7 @@ class RatingBadge extends StatelessWidget {
       key: const Key('ratingBadge'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.star_rounded, size: large ? 22 : 16, color: _starColor),
+        Icon(Icons.star_rounded, size: large ? 22 : 16, color: AppColors.star),
         const SizedBox(width: 2),
         Text(average, style: style?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(width: 4),
@@ -94,7 +95,7 @@ class StarPicker extends StatelessWidget {
             onPressed: () => onChanged(i),
             icon: Icon(
               value >= i ? Icons.star_rounded : Icons.star_outline_rounded,
-              color: _starColor,
+              color: AppColors.star,
             ),
           ),
       ],

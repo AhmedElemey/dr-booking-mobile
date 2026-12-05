@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/clinic_config/presentation/features_controller.dart';
 import '../../features/doctor/domain/doctor.dart';
+import 'clinic_chip.dart';
 import 'doctor_avatar.dart';
 import 'pill.dart';
 import 'rating_stars.dart';
@@ -65,7 +66,6 @@ class DoctorCard extends ConsumerWidget {
                             Pill(
                               key: const Key('videoBadge'),
                               label: l10n.videoBadge,
-                              color: theme.colorScheme.primary,
                               icon: Icons.videocam_outlined,
                             ),
                         ],
@@ -73,24 +73,7 @@ class DoctorCard extends ConsumerWidget {
                     ],
                     if (doctor.clinic != null) ...[
                       const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.place_outlined,
-                            size: 16,
-                            color: theme.colorScheme.outline,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              doctor.clinic!.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
+                      ClinicChip(name: doctor.clinic!.name),
                     ],
                     if (doctor.consultationFeeEgp != null) ...[
                       const SizedBox(height: 10),

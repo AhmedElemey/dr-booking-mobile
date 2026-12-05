@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_tokens.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -62,14 +65,14 @@ class _EntryCard extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final notified = entry.status == WaitingStatus.notified;
     final color = switch (entry.status) {
-      WaitingStatus.notified => Colors.green,
-      WaitingStatus.waiting => Colors.orange,
-      WaitingStatus.booked => Colors.blue,
-      _ => Colors.blueGrey,
+      WaitingStatus.notified => AppTones.confirmed,
+      WaitingStatus.waiting => AppTones.pending,
+      WaitingStatus.booked => AppTones.inProgress,
+      _ => AppTones.completed,
     };
     return Card(
       key: Key('waiting-${entry.id}'),
-      color: notified ? Colors.green.withValues(alpha: 0.06) : null,
+      color: notified ? AppColors.successSoft : null,
       child: Padding(
         padding: const EdgeInsetsDirectional.all(14),
         child: Column(
@@ -111,7 +114,7 @@ class _EntryCard extends ConsumerWidget {
                 Pill(
                   key: Key('waitingStatus-${entry.id}'),
                   label: l10n.waitingStatusName(entry.status),
-                  color: color,
+                  tone: color,
                 ),
               ],
             ),
