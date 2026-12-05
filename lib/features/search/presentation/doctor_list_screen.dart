@@ -14,6 +14,7 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../../doctor/domain/doctor.dart';
 import '../domain/doctor_query.dart';
+import '../domain/specialty.dart';
 import 'search_providers.dart';
 
 /// Paged search results for the filters chosen on the home screen.
@@ -83,6 +84,35 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     );
   }
 
+  Future<void> _pickSpecialty(List<Specialty> items) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<String?>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.specialtiesTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final item in items)
+              ListTile(
+                key: Key('specialtyPick-${item.id}'),
+                title: Text(item.name),
+                selected: _query.specialtyId == item.id,
+                onTap: () => Navigator.of(context).pop(item.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _query = _query.copyWith(specialtyId: () => picked));
+  }
+
   Future<void> _pickRegion(List<String> regions) async {
     final l10n = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<String?>(
@@ -142,6 +172,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
         .firstOrNull
         ?.name;
     final regions = ref.watch(regionsProvider).value ?? const <String>[];
+    final specialties = ref.watch(specialtiesProvider).value;
     final hasFilters =
         _query.specialtyId != null ||
         _query.city != null ||
@@ -193,35 +224,42 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               onSelectionChanged: (v) => setState(() => _clinicsView = v.first),
             ),
           ),
-          if (regions.isNotEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionChip(
-                  key: const Key('regionFilter'),
-                  avatar: const Icon(Icons.map_outlined, size: 18),
-                  label: Text(_query.region ?? l10n.regionLabel),
-                  onPressed: () => _pickRegion(regions),
-                ),
+          // One fixed row of filter chips, always above the scrolling list.
+          SizedBox(
+            height: AppSizes.chip + AppSpacing.sm,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.screen,
               ),
-            ),
-          if (insuranceOn && insurers != null && insurers.isNotEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ActionChip(
-                  key: const Key('insuranceFilter'),
-                  avatar: const Icon(
-                    Icons.health_and_safety_outlined,
-                    size: 18,
+              children: [
+                if (specialties != null && specialties.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('specialtyFilter'),
+                    icon: Icons.health_and_safety_outlined,
+                    label: specialtyName ?? l10n.specialtiesTitle,
+                    selected: _query.specialtyId != null,
+                    onTap: () => _pickSpecialty(specialties),
                   ),
-                  label: Text(insurerName ?? l10n.insuranceFilterTitle),
-                  onPressed: () => _pickInsurer(insurers),
-                ),
-              ),
+                if (regions.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('regionFilter'),
+                    icon: Icons.map_outlined,
+                    label: _query.region ?? l10n.regionLabel,
+                    selected: _query.region != null,
+                    onTap: () => _pickRegion(regions),
+                  ),
+                if (insuranceOn && insurers != null && insurers.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('insuranceFilter'),
+                    icon: Icons.verified_user_outlined,
+                    label: insurerName ?? l10n.insuranceFilterTitle,
+                    selected: _query.insuranceProviderId != null,
+                    onTap: () => _pickInsurer(insurers),
+                  ),
+              ],
             ),
+          ),
           if (hasFilters)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
@@ -399,6 +437,69 @@ class _ClinicResults extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
         ],
       ],
+    );
+  }
+}
+
+/// A 44-high filter chip: white with a border, or teal-tinted once it is set.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      child: Material(
+        color: selected ? AppColors.primaryContainer : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            height: AppSizes.chip,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.lg,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: selected
+                        ? AppColors.primaryPressed
+                        : AppColors.inkSoft,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected ? AppColors.primaryPressed : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
