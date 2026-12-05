@@ -187,3 +187,42 @@ class BookingLimitNotice extends StatelessWidget {
     );
   }
 }
+
+/// Yellow notice on the confirm screen: the request waits for the clinic.
+class PendingConfirmationNotice extends StatelessWidget {
+  const PendingConfirmationNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      key: const Key('pendingNotice'),
+      padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.warningBg,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.warningLine),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.warning,
+            size: 20,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.pendingNotice,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.warningText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

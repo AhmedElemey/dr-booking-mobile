@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../core/l10n/failure_messages.dart';
 import '../../../core/config/brand_l10n.dart';
@@ -196,7 +197,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                                   for (var i = 0; i < 6; i++) ...[
                                     if (i > 0) const SizedBox(width: 8),
                                     _OtpBox(
-                                      digit: i < digits.length ? digits[i] : '',
+                                      digit: i < digits.length
+                                          ? _localDigit(context, digits[i])
+                                          : '',
                                       active: i == digits.length.clamp(0, 5),
                                       error: _error != null,
                                     ),
@@ -294,6 +297,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     );
   }
 }
+
+/// The typed digit in the app language's digits (Arabic-Indic in Arabic).
+String _localDigit(BuildContext context, String digit) =>
+    NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
+        .format(int.parse(digit));
 
 /// One of the six code boxes: 48x56, active one outlined in the primary colour.
 class _OtpBox extends StatelessWidget {

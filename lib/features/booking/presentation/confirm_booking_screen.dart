@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/booking_step_header.dart';
 import '../../../shared/widgets/clinic_chip.dart';
 import 'booking_limits.dart';
 
@@ -207,6 +208,12 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.confirmTitle),
+        bottom: BookingStepHeader(
+          step: 3,
+          doctorName: draft.doctor.name,
+          clinicName: draft.doctor.clinic?.name,
+          clinicSubtitle: draft.doctor.clinic?.city,
+        ),
         leading: BackButton(
           key: const Key('confirmBack'),
           onPressed: () {
@@ -427,6 +434,8 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                   : Text(l10n.payAtClinicDetail),
             ),
           ),
+          const SizedBox(height: 12),
+          const PendingConfirmationNotice(),
           if (limited) ...[
             const SizedBox(height: 12),
             BookingLimitNotice(clinicLimit: clinicLimit),
@@ -473,7 +482,9 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                         dimension: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(isGuest ? l10n.signInToBook : l10n.confirmBooking),
+                    : Text(
+                        isGuest ? l10n.signInToBook : l10n.sendBookingRequest,
+                      ),
               ),
             ],
           ),

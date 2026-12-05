@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/brand_l10n.dart';
-import '../../../core/format/display_labels.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../shared/widgets/error_view.dart';
@@ -18,6 +17,7 @@ import '../../clinic_config/presentation/features_controller.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../promotions/presentation/offers_strip.dart';
 import '../../profile/presentation/language_switcher.dart';
+import '../../search/domain/specialty.dart';
 import '../../search/presentation/search_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -28,7 +28,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _search = TextEditingController();
-  String? _city;
+  String? _specialtyId;
+  String? _region;
   @override
   void dispose() {
     _search.dispose();
@@ -41,11 +42,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       Uri(
         path: '/doctors',
         queryParameters: {
-          'specialtyId': ?specialtyId,
-          'city': ?_city,
+          'specialtyId': ?(specialtyId ?? _specialtyId),
+          'region': ?_region,
           if (text.isNotEmpty) 'q': text,
         },
       ).toString(),
+    );
+  }
+
+  Future<void> _pickSpecialty(List<Specialty> items) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await _sheet(
+      title: l10n.specialtiesTitle,
+      anyLabel: l10n.allSpecialties,
+      current: _specialtyId,
+      options: [for (final i in items) (i.id, i.name)],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _specialtyId = picked.isEmpty ? null : picked);
+  }
+
+  Future<void> _pickRegion(List<String> regions) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await _sheet(
+      title: l10n.regionLabel,
+      anyLabel: l10n.allRegions,
+      current: _region,
+      options: [for (final r in regions) (r, r)],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _region = picked.isEmpty ? null : picked);
+  }
+
+  /// A bottom sheet of choices; '' means "any", null means dismissed.
+  Future<String?> _sheet({
+    required String title,
+    required String anyLabel,
+    required String? current,
+    required List<(String, String)> options,
+  }) {
+    return showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            ListTile(
+              title: Text(anyLabel),
+              selected: current == null,
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            for (final o in options)
+              ListTile(
+                key: Key('pick-${o.$1}'),
+                title: Text(o.$2),
+                selected: current == o.$1,
+                onTap: () => Navigator.of(context).pop(o.$1),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -57,8 +116,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final multiBranch = ref.watch(
       featuresProvider.select((f) => f.multiBranch),
     );
-    final cities = multiBranch ? ref.watch(citiesProvider) : null;
-    ref.listen(localeProvider, (_, _) => setState(() => _city = null));
+    ref.listen(
+      localeProvider,
+      (_, _) => setState(() {
+        _specialtyId = null;
+        _region = null;
+      }),
+    );
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 72,
@@ -138,50 +202,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               ),
-              if (cities != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                cities.when(
-                  loading: () => InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: l10n.cityLabel,
-                      prefixIcon: const Icon(Icons.place_outlined),
-                    ),
-                    child: const SizedBox(
-                      height: 24,
-                      child: Center(
-                        child: SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Selector(
+                      key: const Key('specialtySelector'),
+                      icon: Icons.health_and_safety_outlined,
+                      label:
+                          specialties.value
+                              ?.where((x) => x.id == _specialtyId)
+                              .firstOrNull
+                              ?.name ??
+                          l10n.allSpecialties,
+                      onTap: () => _pickSpecialty(specialties.value ?? []),
                     ),
                   ),
-                  error: (_, _) => const SizedBox.shrink(),
-                  data: (items) => items.isEmpty
-                      ? const SizedBox.shrink()
-                      : DropdownButtonFormField<String?>(
-                          key: const Key('cityField'),
-                          initialValue: _city,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: l10n.cityLabel,
-                            prefixIcon: const Icon(Icons.place_outlined),
-                          ),
-                          items: [
-                            DropdownMenuItem(
-                              value: null,
-                              child: Text(l10n.allCities),
-                            ),
-                            for (final city in items)
-                              DropdownMenuItem(
-                                value: city,
-                                child: Text(cityLabel(city, l10n)),
-                              ),
-                          ],
-                          onChanged: (value) => setState(() => _city = value),
-                        ),
-                ),
-              ],
+                  if (multiBranch) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _Selector(
+                        key: const Key('regionSelector'),
+                        icon: Icons.place_outlined,
+                        label: _region ?? l10n.allRegions,
+                        onTap: () =>
+                            _pickRegion(ref.read(regionsProvider).value ?? []),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 height: 92,
@@ -347,12 +397,67 @@ class _BookingLimitHint extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final counts = ref.watch(bookingCountsProvider);
-    if (counts == null || counts.total < BookingLimits.total - 2) {
+    if (counts == null) {
       return const SizedBox.shrink();
     }
     return const Padding(
       padding: EdgeInsetsDirectional.only(top: AppSpacing.lg),
       child: TotalBookingCounter(),
+    );
+  }
+}
+
+/// A compact picker field: icon, current choice, chevron. Opens a bottom sheet.
+class _Selector extends StatelessWidget {
+  const _Selector({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: const BorderSide(color: AppColors.inputBorder),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: SizedBox(
+          height: AppSizes.button,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: AppColors.primary),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: AppColors.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -13,3 +13,6 @@ Notes
 - Before 03 uses a mock `/clinics/nile-smile` route added to the mock only, because #19's mock had none.
 - 08 before is the confirm screen with nothing about limits (the old app only showed the backend error). After has the counter, the red notice and the disabled button.
 - The mock has no clinic logo or cover, so the clinic shows the initial placeholder and the pale cover.
+- 12 to 16 are `after` only, rendered with the phase 2 mock switches on and a signed-in user (780x2600): 12 results with all features, 13 clinic page signed in (doctors inline, Directions, "x of 3" counter), 14 settings with every entry visible (family, waiting list, records, notifications, language, support), 15 slots with a slot picked ("Continue · ..."), 16 confirm with the family-member picker.
+- Not in the data the API gives us, so left out: nearest slot on the doctor card, a clinic rating, and the region beside the clinic (the city is shown instead).
+- WhatsApp on the clinic page uses the clinic phone (assumption).

@@ -10,7 +10,10 @@ import '../../../core/network/failure.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/clinic_chip.dart';
 import '../../../shared/widgets/error_view.dart';
+import '../../../shared/widgets/doctor_card.dart';
 import '../../booking/presentation/booking_limits.dart';
+import '../../search/domain/doctor_query.dart';
+import '../../search/presentation/search_providers.dart';
 import '../data/clinic_repository.dart';
 import '../domain/clinic_page.dart';
 
@@ -139,10 +142,10 @@ class ClinicScreen extends ConsumerWidget {
                     ],
                     const SizedBox(height: AppSpacing.md),
                     ClinicBookingCounter(clinicId: clinic.id),
-                    if (phone.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      Row(
-                        children: [
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      children: [
+                        if (phone.isNotEmpty) ...[
                           Expanded(
                             child: OutlinedButton.icon(
                               key: const Key('callClinic'),
@@ -152,30 +155,47 @@ class ClinicScreen extends ConsumerWidget {
                               label: Text(l10n.callClinic),
                             ),
                           ),
-                          if (whatsapp.isNotEmpty) ...[
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                key: const Key('whatsappClinic'),
-                                style: OutlinedButton.styleFrom(
-                                  backgroundColor: AppColors.successSoft,
-                                  foregroundColor: AppColors.success,
-                                  side: const BorderSide(
-                                    color: AppColors.successSoft,
-                                  ),
-                                ),
-                                onPressed: () => launchUrl(
-                                  Uri.https('wa.me', '/$whatsapp'),
-                                  mode: LaunchMode.externalApplication,
-                                ),
-                                icon: const Icon(Icons.chat_outlined),
-                                label: Text(l10n.whatsappClinic),
-                              ),
-                            ),
-                          ],
+                          const SizedBox(width: AppSpacing.sm),
                         ],
+                        if (whatsapp.isNotEmpty) ...[
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              key: const Key('whatsappClinic'),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColors.successSoft,
+                                foregroundColor: AppColors.success,
+                                side: const BorderSide(
+                                  color: AppColors.successSoft,
+                                ),
+                              ),
+                              onPressed: () => launchUrl(
+                                Uri.https('wa.me', '/$whatsapp'),
+                                mode: LaunchMode.externalApplication,
+                              ),
+                              icon: const Icon(Icons.chat_outlined),
+                              label: Text(l10n.whatsappClinic),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: const Key('getDirections'),
+                        onPressed: () => launchUrl(
+                          Uri.https('www.google.com', '/maps/search/', {
+                            'api': '1',
+                            'query': [clinic.name, ?clinic.address].join(', '),
+                          }),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        icon: const Icon(Icons.directions_outlined),
+                        label: Text(l10n.getDirections),
                       ),
-                    ],
+                    ),
                     const SizedBox(height: AppSpacing.xl),
                     Text(
                       l10n.clinicDoctorsTitle,
@@ -184,17 +204,7 @@ class ClinicScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    FilledButton.icon(
-                      key: const Key('clinicDoctors'),
-                      onPressed: () => context.push(
-                        Uri(
-                          path: '/doctors',
-                          queryParameters: {'clinic': clinic.slug},
-                        ).toString(),
-                      ),
-                      icon: const Icon(Icons.people_outline),
-                      label: Text(l10n.clinicDoctorsTitle),
-                    ),
+                    _ClinicDoctors(slug: clinic.slug),
                   ],
                 ),
               ),
@@ -239,6 +249,42 @@ class _RoundBack extends StatelessWidget {
             textDirection: Directionality.of(context),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The clinic's doctors, listed on the clinic page itself (first page).
+class _ClinicDoctors extends ConsumerWidget {
+  const _ClinicDoctors({required this.slug});
+
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(doctorListProvider(DoctorQuery(clinic: slug)));
+    return list.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => ErrorView(
+        error: error,
+        onRetry: () =>
+            ref.invalidate(doctorListProvider(DoctorQuery(clinic: slug))),
+      ),
+      data: (page) => Column(
+        key: const Key('clinicDoctors'),
+        children: [
+          for (final doctor in page.items) ...[
+            DoctorCard(
+              showClinic: false,
+              doctor: doctor,
+              onTap: () => context.push('/doctors/${doctor.slug}'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+        ],
       ),
     );
   }

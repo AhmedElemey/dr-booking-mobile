@@ -159,7 +159,7 @@ void main() {
   group('multiBranch', () {
     testWidgets('on: the city filter shows', (tester) async {
       await pumpMoonlight(tester);
-      expect(find.byKey(const Key('cityField')), findsOneWidget);
+      expect(find.byKey(const Key('regionSelector')), findsOneWidget);
     });
 
     testWidgets('off: the city filter is hidden', (tester) async {
@@ -168,7 +168,7 @@ void main() {
         overrides: [featuresOverride((f) => f.copyWith(multiBranch: false))],
       );
       expect(find.byKey(const Key('searchField')), findsOneWidget);
-      expect(find.byKey(const Key('cityField')), findsNothing);
+      expect(find.byKey(const Key('regionSelector')), findsNothing);
     });
   });
 

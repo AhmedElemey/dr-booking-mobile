@@ -365,10 +365,14 @@ void main() {
       await tester.tap(find.byKey(const Key('confirmBooking')));
       await tester.pumpAndSettle();
       expect(repo.bodies.single['familyMemberId'], 'fam-1');
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await tester.pumpAndSettle();
       expect(
         find.textContaining('no longer available', skipOffstage: false),
         findsOneWidget,
       );
+      await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
+      await tester.pumpAndSettle();
       await _scrollTo(tester, const Key('for-me'));
       expect(
         tester.widget<ChoiceChip>(find.byKey(const Key('for-me'))).selected,

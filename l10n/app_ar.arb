@@ -41,7 +41,7 @@
   "nameRequired": "من فضلك أدخل اسمك.",
   "finish": "إنهاء",
   "homeHeadline": "ابحث عن طبيب أسنان واحجز في دقائق",
-  "searchHint": "ابحث باسم الطبيب",
+  "searchHint": "ابحث عن دكتور أو عيادة أو تخصص",
   "cityLabel": "المدينة",
   "allCities": "كل المدن",
   "regionLabel": "المنطقة",
@@ -325,34 +325,40 @@
   "@activeBookingsCounter": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@clinicBookingsCounter": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@limitReachedClinic": {
     "placeholders": {
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@limitReachedTotal": {
     "placeholders": {
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -361,7 +367,34 @@
   "@clinicDoctorsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sendBookingRequest": "إرسال طلب الحجز",
+  "pendingNotice": "طلبك بانتظار تأكيد العيادة. الدفع في العيادة وقت الزيارة.",
+  "stepOf": "خطوة {current} من {total}",
+  "allSpecialties": "كل التخصصات",
+  "supportTitle": "الدعم",
+  "continueWith": "متابعة · {summary}",
+  "doctorsAtClinic": "الأطباء",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@continueWith": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
       }
     }
   }

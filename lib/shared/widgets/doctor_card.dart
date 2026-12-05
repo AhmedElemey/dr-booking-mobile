@@ -11,7 +11,15 @@ import 'pill.dart';
 import 'rating_stars.dart';
 
 class DoctorCard extends ConsumerWidget {
-  const DoctorCard({super.key, required this.doctor, required this.onTap});
+  const DoctorCard({
+    super.key,
+    required this.doctor,
+    required this.onTap,
+    this.showClinic = true,
+  });
+
+  /// Hidden on the clinic's own page, where the clinic is already the topic.
+  final bool showClinic;
 
   final Doctor doctor;
   final VoidCallback onTap;
@@ -77,9 +85,12 @@ class DoctorCard extends ConsumerWidget {
                             ],
                           ),
                         ],
-                        if (doctor.clinic != null) ...[
+                        if (showClinic && doctor.clinic != null) ...[
                           const SizedBox(height: 6),
-                          ClinicChip(name: doctor.clinic!.name),
+                          ClinicChip(
+                            name: doctor.clinic!.name,
+                            subtitle: doctor.clinic!.city,
+                          ),
                         ],
                         if (doctor.consultationFeeEgp != null) ...[
                           const SizedBox(height: 10),

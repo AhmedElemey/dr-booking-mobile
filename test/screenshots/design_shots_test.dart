@@ -15,17 +15,19 @@ import 'package:go_router/go_router.dart';
 import 'package:moonlight/app.dart';
 import 'package:moonlight/core/config/env.dart';
 import 'package:moonlight/core/config/env_provider.dart';
+import 'package:moonlight/core/format/arabic_digits.dart';
 import 'package:moonlight/core/storage/local_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fixed_features.dart';
-import '../support/pump_app.dart' show pumpUi;
+import '../support/pump_app.dart' show pumpUi, signInViaUi;
 
 const _dir = String.fromEnvironment('SHOT_DIR');
 const _prefix = String.fromEnvironment('SHOT_PREFIX', defaultValue: 'after');
 const _fontDir = String.fromEnvironment('FONT_DIR');
 
 Future<void> _loadFonts(String lang) async {
+  useArabicIndicDigits();
   WidgetsApp.debugAllowBannerOverride = false;
   Future<ByteData> read(String path) async =>
       ByteData.sublistView(File(path).readAsBytesSync());
@@ -73,8 +75,14 @@ Future<void> _shot(
 GoRouter _router(WidgetTester tester) =>
     GoRouter.of(tester.element(find.byType(Scaffold).first));
 
-Future<void> _pumpApp(WidgetTester tester, GlobalKey key, String lang) async {
-  tester.view.physicalSize = const Size(780, 1688);
+Future<void> _pumpApp(
+  WidgetTester tester,
+  GlobalKey key,
+  String lang, {
+  bool phase2 = false,
+  double height = 1688,
+}) async {
+  tester.view.physicalSize = Size(780, height);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({'language': lang});
@@ -84,12 +92,16 @@ Future<void> _pumpApp(WidgetTester tester, GlobalKey key, String lang) async {
       overrides: [
         envProvider.overrideWithValue(Env.mock),
         localSettingsProvider.overrideWithValue(LocalSettings(prefs)),
-        featuresOverride((f) => f),
+        if (!phase2) featuresOverride((f) => f),
       ],
       child: RepaintBoundary(key: key, child: const MoonlightApp()),
     ),
   );
   await tester.pumpAndSettle();
+  if (phase2) {
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _pickSlotAndContinue(WidgetTester tester) async {
@@ -163,5 +175,37 @@ void main() {
       await tester.pumpAndSettle();
       await _shot(tester, key, lang, '11-settings');
     }, skip: _dir.isEmpty);
+  }
+  for (final lang in ['ar', 'en']) {
+    // Every feature switch on, a taller screen: settings entries, the family
+    // picker on confirm, ratings on the doctor card, the clinic page signed in.
+    testWidgets('screenshots with all features $lang', (tester) async {
+      await _loadFonts(lang);
+      final key = GlobalKey();
+      await _pumpApp(tester, key, lang, phase2: true, height: 2600);
+      _router(tester).go('/login');
+      await tester.pumpAndSettle();
+      await signInViaUi(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      _router(tester).go('/doctors');
+      await tester.pumpAndSettle();
+      await _shot(tester, key, lang, '12-results-all-features');
+
+      _router(tester).go('/clinics/nile-smile');
+      await tester.pumpAndSettle();
+      await _shot(tester, key, lang, '13-clinic-signed-in');
+
+      _router(tester).go('/settings');
+      await tester.pumpAndSettle();
+      await _shot(tester, key, lang, '14-settings-all-features');
+
+      _router(tester).go('/doctors/mona-hassan/slots');
+      await tester.pumpAndSettle();
+      await _shot(tester, key, lang, '15-slots-picked');
+      await _pickSlotAndContinue(tester);
+      await _shot(tester, key, lang, '16-confirm-family');
+    }, skip: _dir.isEmpty || _prefix == 'before');
   }
 }

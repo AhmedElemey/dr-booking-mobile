@@ -72,7 +72,7 @@
   "nameRequired": "Please enter your name.",
   "finish": "Finish",
   "homeHeadline": "Find a dentist and book in minutes",
-  "searchHint": "Search by doctor name",
+  "searchHint": "Search for a doctor, clinic or specialty",
   "cityLabel": "City",
   "allCities": "All cities",
   "regionLabel": "Region",
@@ -476,34 +476,40 @@
   "@activeBookingsCounter": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@clinicBookingsCounter": {
     "placeholders": {
       "active": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@limitReachedClinic": {
     "placeholders": {
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "@limitReachedTotal": {
     "placeholders": {
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -512,7 +518,34 @@
   "@clinicDoctorsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sendBookingRequest": "Send booking request",
+  "pendingNotice": "Your request is waiting for the clinic's confirmation. Pay at the clinic at the time of the visit.",
+  "stepOf": "Step {current} of {total}",
+  "allSpecialties": "All specialties",
+  "supportTitle": "Support",
+  "continueWith": "Continue · {summary}",
+  "doctorsAtClinic": "Doctors",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@continueWith": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
       }
     }
   }
