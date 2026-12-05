@@ -40,11 +40,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            manifestPlaceholders["appName"] = "Dr booking Dev"
+            manifestPlaceholders["appName"] = "Dr-booking Dev"
         }
         create("prod") {
             dimension = "env"
-            manifestPlaceholders["appName"] = "Dr booking"
+            manifestPlaceholders["appName"] = "Dr-booking"
         }
     }
 

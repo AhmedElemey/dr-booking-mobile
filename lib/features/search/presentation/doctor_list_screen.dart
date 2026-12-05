@@ -79,6 +79,45 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     );
   }
 
+  Future<void> _pickRegion(List<String> regions) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<String?>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.regionLabel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              key: const Key('region-any'),
+              title: Text(l10n.allRegions),
+              selected: _query.region == null,
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            for (final region in regions)
+              ListTile(
+                key: Key('region-$region'),
+                title: Text(region),
+                selected: _query.region == region,
+                onTap: () => Navigator.of(context).pop(region),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(
+      () => _query = _query.copyWith(
+        region: () => picked.isEmpty ? null : picked,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -98,9 +137,12 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
         ?.where((i) => i.id == _query.insuranceProviderId)
         .firstOrNull
         ?.name;
+    final regions = ref.watch(regionsProvider).value ?? const <String>[];
     final hasFilters =
         _query.specialtyId != null ||
         _query.city != null ||
+        _query.region != null ||
+        _query.clinic != null ||
         _query.insuranceProviderId != null;
 
     return Scaffold(
@@ -121,6 +163,19 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               ),
             ),
           ),
+          if (regions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ActionChip(
+                  key: const Key('regionFilter'),
+                  avatar: const Icon(Icons.map_outlined, size: 18),
+                  label: Text(_query.region ?? l10n.regionLabel),
+                  onPressed: () => _pickRegion(regions),
+                ),
+              ),
+            ),
           if (insuranceOn && insurers != null && insurers.isNotEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
@@ -158,6 +213,22 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                         label: Text(cityLabel(_query.city!, l10n)),
                         onDeleted: () => setState(
                           () => _query = _query.copyWith(city: () => null),
+                        ),
+                      ),
+                    if (_query.region != null)
+                      InputChip(
+                        key: const Key('regionChip'),
+                        label: Text(_query.region!),
+                        onDeleted: () => setState(
+                          () => _query = _query.copyWith(region: () => null),
+                        ),
+                      ),
+                    if (_query.clinic != null)
+                      InputChip(
+                        key: const Key('clinicChip'),
+                        label: Text(l10n.clinicLabel),
+                        onDeleted: () => setState(
+                          () => _query = _query.copyWith(clinic: () => null),
                         ),
                       ),
                     if (_query.insuranceProviderId != null)

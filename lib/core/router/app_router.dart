@@ -31,6 +31,7 @@ import '../config/clinic_features.dart';
 import '../push/push_service.dart';
 import '../storage/local_settings.dart';
 import 'app_shell.dart';
+import '../../features/clinic/presentation/clinic_screen.dart';
 
 /// Whether a location is only for signed-in patients. Everything up to the
 /// confirm step is open to guests; the confirm screen asks for login itself.
@@ -228,6 +229,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             initialQuery: DoctorQuery(
               specialtyId: q['specialtyId'],
               city: q['city'],
+              region: q['region'],
+              clinic: q['clinic'],
               text: q['q'],
             ),
           );
@@ -251,6 +254,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/clinics/:slug',
+        builder: (context, state) =>
+            ClinicScreen(slug: state.pathParameters['slug']!),
       ),
       GoRoute(
         path: '/family',

@@ -138,7 +138,24 @@ class _ProfileBody extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(clinic.name, style: theme.textTheme.titleSmall),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          clinic.name,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                      if (clinic.slug != null)
+                        IconButton(
+                          key: const Key('openClinicPage'),
+                          tooltip: l10n.clinicLabel,
+                          icon: const Icon(Icons.chevron_right),
+                          onPressed: () =>
+                              context.push('/clinics/${clinic.slug}'),
+                        ),
+                    ],
+                  ),
                   if ((clinic.address ?? '').isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Row(
