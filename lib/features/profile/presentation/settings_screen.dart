@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moonlight/core/config/support_phone.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -140,22 +141,23 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 24),
-          Card(
-            child: ListTile(
-              key: const Key('openSupport'),
-              leading: const Icon(Icons.support_agent_outlined),
-              title: Text(l10n.supportTitle),
-              subtitle: Directionality(
-                textDirection: TextDirection.ltr,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(Brand.supportPhone),
+          if (hasSupportPhone)
+            Card(
+              child: ListTile(
+                key: const Key('openSupport'),
+                leading: const Icon(Icons.support_agent_outlined),
+                title: Text(l10n.supportTitle),
+                subtitle: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(Brand.supportPhone),
+                  ),
                 ),
+                onTap: () =>
+                    launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
               ),
-              onTap: () =>
-                  launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
             ),
-          ),
           if (user != null) ...[
             const SizedBox(height: 32),
             OutlinedButton.icon(

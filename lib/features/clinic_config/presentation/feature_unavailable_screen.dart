@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moonlight/core/config/support_phone.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -41,13 +42,14 @@ class AppUnavailableScreen extends ConsumerWidget {
                 style: theme.textTheme.bodyLarge,
               ),
               const SizedBox(height: 32),
-              FilledButton.icon(
-                key: const Key('callClinicUnavailable'),
-                onPressed: () =>
-                    launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
-                icon: const Icon(Icons.call_outlined),
-                label: Text(l10n.callClinic),
-              ),
+              if (hasSupportPhone)
+                FilledButton.icon(
+                  key: const Key('callClinicUnavailable'),
+                  onPressed: () =>
+                      launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
+                  icon: const Icon(Icons.call_outlined),
+                  label: Text(l10n.callClinic),
+                ),
               const SizedBox(height: 8),
               OutlinedButton(
                 key: const Key('retryFeatures'),

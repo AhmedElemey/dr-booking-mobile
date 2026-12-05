@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonlight/core/config/support_phone.dart';
 import 'package:moonlight/features/clinic/presentation/clinic_screen.dart';
 
 void main() {
@@ -10,5 +11,8 @@ void main() {
     expect(whatsappNumber('0223456789'), '');
     expect(whatsappNumber('+966 50 123 4567'), '');
     expect(whatsappNumber(''), '');
+  });
+  test('a real support number is configured', () {
+    expect(hasSupportPhone, isTrue);
   });
 }
