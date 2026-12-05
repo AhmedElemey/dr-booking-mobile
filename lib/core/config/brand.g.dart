@@ -9,7 +9,7 @@ import 'clinic_features.dart';
 abstract final class Brand {
   static const slug = 'drbooking';
   static const nameAr = 'دكتور بوكينج';
-  static const nameEn = 'Dr booking';
+  static const nameEn = 'Dr-booking';
   static const taglineAr = 'احجز طبيب أسنانك في دقيقة';
   static const taglineEn = 'Book your dentist in a minute';
   static const primary = Color(0xFF3F3CCF);

@@ -2,6 +2,7 @@ class Clinic {
   const Clinic({
     required this.id,
     required this.name,
+    this.slug,
     this.address,
     this.city,
     this.phone,
@@ -11,6 +12,9 @@ class Clinic {
   });
 
   final String id;
+
+  /// The clinic's page address (`/clinics/{slug}`); null on older payloads.
+  final String? slug;
   final String name;
   final String? address;
   final String? city;
@@ -24,6 +28,7 @@ class Clinic {
 
   factory Clinic.fromJson(Map<String, dynamic> json) => Clinic(
     id: json['id'] as String,
+    slug: json['slug'] as String?,
     name: json['name'] as String,
     address: json['address'] as String?,
     city: json['city'] as String?,

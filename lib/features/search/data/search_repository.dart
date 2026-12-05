@@ -33,6 +33,15 @@ class SearchRepository {
     ];
   });
 
+  /// The governorates clinics are grouped by, for the region filter.
+  ApiResult<List<String>> regions() => guardApi(() async {
+    final response = await _dio.get<List<dynamic>>('/regions');
+    return [
+      for (final r in response.data!)
+        if (r is String) r else (r as Map<String, dynamic>)['name'] as String,
+    ];
+  });
+
   ApiResult<Paged<Doctor>> doctors(DoctorQuery query, {int page = 1}) =>
       guardApi(() async {
         final text = query.text?.trim();
@@ -41,6 +50,8 @@ class SearchRepository {
           queryParameters: {
             'specialtyId': ?query.specialtyId,
             'city': ?query.city,
+            'region': ?query.region,
+            'clinic': ?query.clinic,
             'insuranceProviderId': ?query.insuranceProviderId,
             if (text != null && text.isNotEmpty) 'q': text,
             'page': page,

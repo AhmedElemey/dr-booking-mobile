@@ -410,6 +410,9 @@ class MockApiAdapter implements HttpClientAdapter {
         ],
       );
     }
+    if (method == 'GET' && path == '/regions') {
+      return (200, [lang == 'en' ? 'Cairo' : 'القاهرة']);
+    }
     if (method == 'GET' && path == '/cities') {
       return (200, [lang == 'en' ? 'Cairo' : 'القاهرة']);
     }

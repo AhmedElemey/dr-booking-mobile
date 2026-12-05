@@ -20,6 +20,11 @@ final citiesProvider = FutureProvider.autoDispose<List<String>>((ref) {
   return ref.watch(searchRepositoryProvider).cities().unwrap();
 });
 
+final regionsProvider = FutureProvider.autoDispose<List<String>>((ref) {
+  ref.watch(localeProvider);
+  return ref.watch(searchRepositoryProvider).regions().unwrap();
+});
+
 class DoctorListNotifier extends PagedNotifier<Doctor> {
   DoctorListNotifier(this.query);
 
