@@ -105,14 +105,14 @@ def tab_bar():
     return None
 
 def go_home():
-    """The tab bar only exists on tab screens, so leave any pushed page first."""
+    """A pushed screen keeps the tab bar visible but swallows taps on it, so leave it first."""
     for _ in range(5):
+        if tap("Back", exact=True, wait=2):
+            continue
         x = tab_bar()
         if x:
             adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
             return True
-        if not tap("Back", exact=True, wait=2):
-            adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
     return False
 
 go_home()
@@ -193,6 +193,8 @@ if OTP:
     tap("Appointments", wait=3)
     step("appointments-after-booking")
     if booked:
+        tap("Confirmed", "Dr Bakly", wait=4)
+        step("appointment-detail")
         if tap("Cancel", wait=3):
             step("cancel-dialog")
             tap("Yes", "Confirm", "Cancel appointment", "OK", wait=5)
