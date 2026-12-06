@@ -98,12 +98,21 @@ step("doctor-slots")
 scroll()
 step("doctor-more")
 
-def go_home():
-    """The tab bar is on every tab screen, so tapping its first tab is the way home."""
+def tab_bar():
     for x in nodes():
         if "Tab 1 of 3" in x["label"] or "\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u0628\u0648\u064a\u0628 \u0661" in x["label"]:
+            return x
+    return None
+
+def go_home():
+    """The tab bar only exists on tab screens, so leave any pushed page first."""
+    for _ in range(5):
+        x = tab_bar()
+        if x:
             adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
             return True
+        if not tap("Back", exact=True, wait=2):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
     return False
 
 go_home()
@@ -160,11 +169,13 @@ if OTP:
                     break
                 scroll()
                 step(f"slot-scroll-{attempt}")
-            for lbl in ("Confirm booking", "Confirm", "Book now", "Book", "Continue"):
-                if tap(lbl, wait=6):
-                    step("after-confirm")
-                    booked = True
-                    break
+            if tap("Continue", wait=6):
+                step("confirm-step")
+                for lbl in ("Confirm booking", "Confirm", "Pay at clinic", "Book now", "Sign in to confirm"):
+                    if tap(lbl, wait=6):
+                        step("after-confirm")
+                        booked = True
+                        break
             if not booked:
                 step("no-confirm-button")
         else:
