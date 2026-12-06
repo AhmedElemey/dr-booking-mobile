@@ -150,7 +150,7 @@ def slot_chips():
 
 booked = False
 if OTP:
-    home_tab()
+    go_home()
     tap("All dentists", exact=True, wait=3)
     cards = doctor_cards()
     say("cards:", [c["label"][:40] for c in cards][:6])
@@ -171,17 +171,19 @@ if OTP:
                 step(f"slot-scroll-{attempt}")
             if tap("Continue", wait=6):
                 step("confirm-step")
-                for lbl in ("Confirm booking", "Confirm", "Pay at clinic", "Book now", "Sign in to confirm"):
+                for lbl in ("Send booking request", "Confirm and book", "Pay at clinic", "Sign in to confirm"):
                     if tap(lbl, wait=6):
                         step("after-confirm")
                         booked = True
+                        tap("Done", "View my appointment", "View appointment", "Close", wait=4)
+                        step("booking-done")
                         break
             if not booked:
                 step("no-confirm-button")
         else:
             step("no-book-button")
     say("booked:", booked)
-    home_tab()
+    go_home()
     tap("Appointments", wait=3)
     step("appointments-after-booking")
     if booked:
@@ -191,7 +193,7 @@ if OTP:
             step("after-cancel")
         else:
             step("no-cancel-button")
-    home_tab()
+    go_home()
 
 # ---- records: My health and Family members, from Settings
 tap("Settings", wait=3)
