@@ -43,10 +43,10 @@ void main() {
       await pump(tester, lang);
       await tester.pumpAndSettle();
 
-      // The card's bottom row used to hold a Spacer next to the date's Flexible,
-      // so the two split the leftover width and the date always truncated. Test
-      // fonts are square-width, so the date still wraps here; what must hold is
-      // that nothing else competes with it for that row's space.
+      // The bottom row used to hold a Spacer beside the date's Flexible, so the
+      // two split the leftover width and the date always truncated. Test fonts
+      // are square-width, so the date still wraps here; what must hold is that
+      // nothing competes with it for that row's space.
       expect(
         find.descendant(
           of: find.byType(OfferCard),
