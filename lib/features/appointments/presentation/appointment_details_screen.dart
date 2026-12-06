@@ -254,7 +254,7 @@ class _Body extends StatelessWidget {
                         // Shrinks to fit rather than wrapping mid-word: on a
                         // 320px phone "Directions" was breaking into
                         // "Direction" and "s" beside the call button.
-                        label: const FittedBox(
+                        label: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(l10n.getDirections),
                         ),
