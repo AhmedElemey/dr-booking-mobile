@@ -91,16 +91,24 @@ step("home-en")
 # ---- guest: list, doctor page, slots
 tap("All dentists", exact=True)
 step("dentist-list")
-doctor = [x for x in nodes() if x["label"].startswith("Dr") and not x["label"].startswith("Dr-booking")]
-if doctor:
-    adb("shell", "input", "tap", str(doctor[0]["x"]), str(doctor[0]["y"])); time.sleep(3)
-    say("opened doctor:", doctor[0]["label"][:50].replace("\n", " | "))
+tap("years of experience", wait=4)
 step("doctor-page")
 scroll()
 step("doctor-slots")
+scroll()
+step("doctor-more")
+
+def go_home():
+    for _ in range(5):
+        if any("Tab 1 of 3" in x["label"] for x in nodes()):
+            return True
+        if not tap("Back", exact=True, wait=2):
+            adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
+    return False
+
+go_home()
 
 # ---- sign in (Appointments tab asks for it)
-back(); back()
 tap("Appointments", wait=3)
 step("appointments-signedout")
 tap("Sign in", "Log in", "Continue", wait=3)
