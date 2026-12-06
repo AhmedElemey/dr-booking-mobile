@@ -5,7 +5,7 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "shots"
 OTP = os.environ.get("TEST_OTP", "")
-PHONE = "01000000088"  # fake patient
+PHONE = "01000000091"  # fake patient; rotate when the per-phone code limit is hit
 subprocess.run(["mkdir", "-p", OUT])
 n = 0
 log = open(f"{OUT}/log.txt", "w")
@@ -129,6 +129,10 @@ if OTP:
     type_into_field(OTP)
     tap("Verify", "Continue", "Confirm", "Sign in", wait=6)  # the code auto-submits, so this may find nothing
     step("after-signin")
+    signed_in = not any("Welcome to Dr-booking" in x["label"] for x in nodes())
+    say("SIGNED IN:", signed_in)
+    if not signed_in:
+        say("LOGIN BLOCKED:", [x["label"] for x in nodes() if "attempt" in x["label"].lower() or "wait" in x["label"].lower()][:2])
     tap("Appointments", wait=3)
     step("appointments-signedin")
     tap("Settings", wait=3)
@@ -171,7 +175,9 @@ if OTP:
                 step(f"slot-scroll-{attempt}")
             if tap("Continue", wait=6):
                 step("confirm-step")
-                for lbl in ("Send booking request", "Confirm and book", "Pay at clinic", "Sign in to confirm"):
+                if any("Sign in to confirm" in x["label"] for x in nodes()):
+                    say("NOT SIGNED IN AT CONFIRM: the confirm step still asks for a phone number")
+                for lbl in ("Send booking request", "Confirm and book", "Pay at clinic"):
                     if tap(lbl, wait=6):
                         step("after-confirm")
                         booked = True
