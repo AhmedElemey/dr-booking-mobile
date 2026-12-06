@@ -40,7 +40,9 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           fi
-      - run: flutter build apk --debug --flavor dev -t lib/main_dev.dart
+      # The APK is for a real phone, not the emulator: Env.dev's default is the emulator address, so the test
+      # backend is named on the build line.
+      - run: flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com
       # The APK this job already builds is handed out as a downloadable artifact, so a
       # phone can be pointed at it without anyone rebuilding locally.
       - name: Keep the dev debug APK
@@ -49,3 +51,4 @@ jobs:
           name: dev-debug-apk
           path: build/app/outputs/flutter-apk/app-dev-debug.apk
           if-no-files-found: error
+          retention-days: 14
