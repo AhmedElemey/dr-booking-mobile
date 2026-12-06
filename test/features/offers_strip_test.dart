@@ -26,7 +26,11 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const Scaffold(
           body: Center(
-            child: SizedBox(width: 264, height: 176, child: OfferCard(offer: offer)),
+            child: SizedBox(
+              width: 264,
+              height: 176,
+              child: OfferCard(offer: offer),
+            ),
           ),
         ),
       ),
@@ -34,7 +38,9 @@ void main() {
   );
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('the validity date fits beside the code ($lang)', (tester) async {
+    testWidgets('the validity date fits beside the code ($lang)', (
+      tester,
+    ) async {
       await pump(tester, lang);
       await tester.pumpAndSettle();
 
