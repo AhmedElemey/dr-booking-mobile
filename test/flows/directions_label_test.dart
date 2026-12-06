@@ -18,16 +18,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('getDirections')), findsOneWidget);
-    final fitted = tester.widget<FittedBox>(
-      find
-          .ancestor(
-            of: find.text('Directions'),
-            matching: find.byType(FittedBox),
-          )
-          .first,
-    );
+    final label = find.text('Directions');
+    final boxes = find.ancestor(of: label, matching: find.byType(FittedBox));
+    final fitted = tester.widget<FittedBox>(boxes.first);
     expect(fitted.fit, BoxFit.scaleDown);
     // A single line is about 20px; a wrapped label is about 40.
-    expect(tester.getSize(find.text('Directions')).height, lessThan(30));
+    expect(tester.getSize(label).height, lessThan(30));
   });
 }
