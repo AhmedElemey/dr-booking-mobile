@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/locale_controller.dart';
 import '../../../core/push/push_registrar.dart';
+import '../../profile/data/profile_repository.dart';
 import '../data/auth_repository.dart';
 import '../domain/app_user.dart';
 
@@ -14,6 +16,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     final user = (await repo.me()).toNullable();
     if (user != null && user.isPatient) {
       _registerPush();
+      await _syncLanguage(user);
       return user;
     }
     return null;
@@ -28,6 +31,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     }
     state = AsyncData(user);
     _registerPush();
+    await _syncLanguage(user);
     return true;
   }
 
@@ -44,6 +48,16 @@ class AuthController extends AsyncNotifier<AppUser?> {
   void sessionExpired() {
     if (state.isLoading) return;
     state = const AsyncData(null);
+  }
+
+  /// The language picked on the first screen, or from the header, is the
+  /// patient's real preference: the profile follows it, because server-side
+  /// messages (push and SMS) are written in the profile language. Best effort:
+  /// a failed update never blocks sign-in.
+  Future<void> _syncLanguage(AppUser user) async {
+    final local = ref.read(localeProvider).languageCode;
+    if (local == user.preferredLanguage) return;
+    await ref.read(profileRepositoryProvider).updateMe(preferredLanguage: local);
   }
 
   void _registerPush() {
