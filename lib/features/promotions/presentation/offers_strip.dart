@@ -124,10 +124,11 @@ class OfferCard extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     if (offer.validTo != null)
                       Flexible(
                         child: Text(
+                          key: const Key('offer-valid-until'),
                           l10n.offerValidUntil(
                             DateFormat.MMMd(locale)
                                 .format(ClinicTime.parseDate(offer.validTo!)),
