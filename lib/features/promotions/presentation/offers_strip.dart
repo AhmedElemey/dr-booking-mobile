@@ -103,8 +103,10 @@ class OfferCard extends ConsumerWidget {
                   ),
                 const Spacer(),
                 Row(
+                  key: const Key('offer-bottom-row'),
                   children: [
                     DecoratedBox(
+                      key: const Key('offer-code-chip'),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(8),

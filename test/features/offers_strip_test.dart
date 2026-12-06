@@ -44,17 +44,21 @@ void main() {
       await tester.pumpAndSettle();
 
       // The bottom row used to hold a Spacer beside the date's Flexible, so the
-      // two split the leftover width and the date always truncated. Test fonts
-      // are square-width, so the date still wraps here; what must hold is that
-      // nothing competes with it for that row's space.
-      expect(
-        find.descendant(
-          of: find.byType(OfferCard),
-          matching: find.byType(Spacer),
-        ),
-        findsNothing,
+      // two split the leftover width and the date always truncated. The date
+      // must be allowed every pixel the code chip leaves, minus the 8px gap.
+      final row = tester.renderObject<RenderBox>(
+        find.byKey(const Key('offer-bottom-row')),
       );
-      expect(find.byKey(const Key('offer-valid-until')), findsOneWidget);
+      final chip = tester.renderObject<RenderBox>(
+        find.byKey(const Key('offer-code-chip')),
+      );
+      final date = tester.renderObject<RenderBox>(
+        find.byKey(const Key('offer-valid-until')),
+      );
+      expect(
+        date.constraints.maxWidth,
+        moreOrLessEquals(row.size.width - chip.size.width - 8),
+      );
     });
   }
 }
