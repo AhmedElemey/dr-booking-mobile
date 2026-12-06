@@ -41,3 +41,11 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           fi
       - run: flutter build apk --debug --flavor dev -t lib/main_dev.dart
+      # The APK this job already builds is handed out as a downloadable artifact, so a
+      # phone can be pointed at it without anyone rebuilding locally.
+      - name: Keep the dev debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-debug-apk
+          path: build/app/outputs/flutter-apk/app-dev-debug.apk
+          if-no-files-found: error
