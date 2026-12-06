@@ -181,7 +181,7 @@ if OTP:
                     if tap(lbl, wait=6):
                         step("after-confirm")
                         booked = True
-                        tap("Done", "View my appointment", "View appointment", "Close", wait=4)
+                        tap("View", "Done", "Close", wait=4)
                         step("booking-done")
                         break
             if not booked:
