@@ -251,7 +251,13 @@ class _Body extends StatelessWidget {
                           mode: LaunchMode.externalApplication,
                         ),
                         icon: const Icon(Icons.directions_outlined),
-                        label: Text(l10n.getDirections),
+                        // Shrinks to fit rather than wrapping mid-word: on a
+                        // 320px phone "Directions" was breaking into
+                        // "Direction" and "s" beside the call button.
+                        label: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(l10n.getDirections),
+                        ),
                       ),
                     ),
                   ],
