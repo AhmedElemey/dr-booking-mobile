@@ -57,7 +57,8 @@ class AuthController extends AsyncNotifier<AppUser?> {
   Future<void> _syncLanguage(AppUser user) async {
     final local = ref.read(localeProvider).languageCode;
     if (local == user.preferredLanguage) return;
-    await ref.read(profileRepositoryProvider).updateMe(preferredLanguage: local);
+    final profile = ref.read(profileRepositoryProvider);
+    await profile.updateMe(preferredLanguage: local);
   }
 
   void _registerPush() {
