@@ -125,6 +125,44 @@ if OTP:
     tap("Settings", wait=3)
     step("settings-signedin")
 
+# ---- booking and cancel (signed in): find a doctor that has open slots
+def doctor_cards():
+    return sorted([x for x in nodes() if "years of experience" in x["label"]], key=lambda x: x["y"])
+
+if OTP:
+    go_home()
+    tap("All dentists", exact=True)
+    booked = False
+    for i in range(6):
+        cards = doctor_cards()
+        if i >= len(cards):
+            break
+        adb("shell", "input", "tap", str(cards[i]["x"]), str(cards[i]["y"])); time.sleep(4)
+        if not tap("Book an appointment", wait=4):
+            tap("Back", exact=True); continue
+        step(f"slot-picker-{i}")
+        slots = [x for x in nodes() if re.search(r"\b\d{1,2}:\d{2}\b", x["label"]) and "checkbox" in x["cls"].lower() or re.fullmatch(r"\d{1,2}:\d{2}( ?[AP]M)?", x["label"])]
+        say("slot nodes:", [x["label"] for x in slots][:6])
+        if slots:
+            adb("shell", "input", "tap", str(slots[0]["x"]), str(slots[0]["y"])); time.sleep(2)
+            step("slot-chosen")
+            scroll()
+            tap("Confirm booking", "Confirm", "Book now", "Book", wait=5)
+            step("after-confirm")
+            booked = True
+            break
+        tap("Back", exact=True); tap("Back", exact=True)
+    say("booked:", booked)
+    go_home()
+    tap("Appointments", wait=3)
+    step("appointments-after-booking")
+    if booked:
+        tap("Cancel", wait=3)
+        step("cancel-dialog")
+        tap("Yes", "Confirm", "Cancel appointment", wait=4)
+        step("after-cancel")
+    go_home()
+
 # ---- language switch and RTL
 tap("Find a doctor", wait=3)
 tap("العربية", exact=True, wait=3)
