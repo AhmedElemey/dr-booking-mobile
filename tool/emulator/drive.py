@@ -1,13 +1,24 @@
-"""Drives the dev APK on the emulator with adb: taps by visible text, screenshots every step.
-Flutter exposes its semantics to uiautomator, so labels show up as text or content-desc."""
-import re, subprocess, sys, time, xml.etree.ElementTree as ET
+"""Drives the dev APK on the emulator with adb: taps by visible label, screenshots every step.
+Flutter exposes its semantics to uiautomator, so labels show up as text or content-desc.
+The test OTP comes from the TEST_OTP env (a repo secret); it is never printed and no screenshot is taken while it is typed."""
+import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "shots"
+OTP = os.environ.get("TEST_OTP", "")
+PHONE = "01000000088"  # fake patient
 subprocess.run(["mkdir", "-p", OUT])
 n = 0
+log = open(f"{OUT}/log.txt", "w")
 
-def adb(*a, **k):
-    return subprocess.run(["adb", *a], capture_output=True, text=True, **k).stdout
+def say(*a):
+    s = " ".join(str(x) for x in a)
+    if OTP:
+        s = s.replace(OTP, "******")
+    print(s, flush=True)
+    log.write(s + "\n"); log.flush()
+
+def adb(*a):
+    return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
 
 def shot(name):
     global n
@@ -18,46 +29,99 @@ def shot(name):
 def nodes():
     adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
     xml = adb("shell", "cat", "/sdcard/ui.xml")
-    open(f"{OUT}/{n:02d}-ui.xml", "w").write(xml)
     try:
         root = ET.fromstring(xml[xml.index("<"):])
     except Exception:
         return []
     out = []
     for e in root.iter("node"):
-        label = (e.get("text") or "") + " " + (e.get("content-desc") or "")
+        label = ((e.get("text") or "") + " " + (e.get("content-desc") or "")).strip()
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", e.get("bounds") or "")
-        if label.strip() and m:
+        if m:
             x1, y1, x2, y2 = map(int, m.groups())
-            out.append((label.strip(), (x1 + x2) // 2, (y1 + y2) // 2))
+            out.append({"label": label, "x": (x1 + x2) // 2, "y": (y1 + y2) // 2, "cls": e.get("class") or "", "y1": y1})
     return out
 
-def tap(*words, wait=2.5):
-    for _ in range(4):
-        for label, x, y in nodes():
-            if any(w.lower() in label.lower() for w in words):
-                adb("shell", "input", "tap", str(x), str(y))
+def labels():
+    return [x["label"].replace("\n", " | ")[:70] for x in nodes() if x["label"]]
+
+def tap(*words, exact=False, wait=2.5, skip_header=False):
+    for _ in range(3):
+        for x in nodes():
+            l = x["label"].lower()
+            if not l:
+                continue
+            if any((l == w.lower()) if exact else (w.lower() in l) for w in words):
+                adb("shell", "input", "tap", str(x["x"]), str(x["y"]))
                 time.sleep(wait)
-                print("tapped", label)
+                say("tapped:", x["label"][:50].replace("\n", " | "))
                 return True
         time.sleep(2)
-    print("NOT FOUND", words)
+    say("NOT FOUND:", words)
     return False
 
-def labels():
-    return [l for l, _, _ in nodes()]
+def type_into_field(text, index=0):
+    fields = [x for x in nodes() if "EditText" in x["cls"]]
+    if len(fields) <= index:
+        say("NO FIELD", index, "found", len(fields))
+        return False
+    adb("shell", "input", "tap", str(fields[index]["x"]), str(fields[index]["y"]))
+    time.sleep(1)
+    adb("shell", "input", "text", text)
+    time.sleep(1)
+    return True
+
+def back():
+    adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
+
+def scroll():
+    adb("shell", "input", "swipe", "160", "480", "160", "160", "300"); time.sleep(1.5)
+
+def step(name):
+    shot(name)
+    say(f"[{n:02d} {name}]", labels()[:22])
 
 adb("shell", "pm", "grant", "com.drbooking.app.dev", "android.permission.POST_NOTIFICATIONS")
 adb("shell", "monkey", "-p", "com.drbooking.app.dev", "-c", "android.intent.category.LAUNCHER", "1")
-time.sleep(12)
-shot("launch")
-print("launch labels:", labels()[:20])
-tap("English")
-shot("after-english")
-print("home labels (en):", labels()[:30])
-tap("Find", "Search", "Doctors", "dentist")
-shot("search")
-print("search labels:", labels()[:30])
-adb("shell", "input", "keyevent", "KEYCODE_BACK")
-time.sleep(2)
-shot("back")
+time.sleep(14)
+step("launch")
+tap("English", exact=True)
+step("home-en")
+
+# ---- guest: list, doctor page, slots
+tap("All dentists", exact=True)
+step("dentist-list")
+doctor = [x for x in nodes() if x["label"].startswith("Dr") and not x["label"].startswith("Dr-booking")]
+if doctor:
+    adb("shell", "input", "tap", str(doctor[0]["x"]), str(doctor[0]["y"])); time.sleep(3)
+    say("opened doctor:", doctor[0]["label"][:50].replace("\n", " | "))
+step("doctor-page")
+scroll()
+step("doctor-slots")
+
+# ---- sign in (Appointments tab asks for it)
+back(); back()
+tap("Appointments", wait=3)
+step("appointments-signedout")
+tap("Sign in", "Log in", "Continue", wait=3)
+step("login-screen")
+type_into_field(PHONE)
+tap("Send", "Continue", "Next", "Get code", wait=4)
+step("otp-screen")
+if OTP:
+    type_into_field(OTP)
+    tap("Verify", "Continue", "Confirm", "Sign in", wait=6)
+    step("after-signin")
+    tap("Appointments", wait=3)
+    step("appointments-signedin")
+    tap("Settings", wait=3)
+    step("settings-signedin")
+
+# ---- language switch and RTL
+tap("Find a doctor", wait=3)
+tap("العربية", exact=True, wait=3)
+step("home-ar-rtl")
+for tab in ("المواعيد", "الإعدادات"):
+    tap(tab, wait=3)
+    step("ar-" + tab)
+say("done")

@@ -35,6 +35,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Run on an emulator
+        env:
+          TEST_OTP: ${{ secrets.TEST_OTP }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -43,7 +45,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r build/app/outputs/flutter-apk/app-dev-debug.apk
-            python3 tool/emulator/drive.py shots
+            TEST_OTP="$TEST_OTP" python3 tool/emulator/drive.py shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
