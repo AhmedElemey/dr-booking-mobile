@@ -195,6 +195,10 @@ if OTP:
     if booked:
         tap("Confirmed", "Dr Bakly", wait=4)
         step("appointment-detail")
+        scroll()
+        step("appointment-detail-scrolled")
+        if any("call the clinic" in x["label"].lower() or "call to change" in x["label"].lower() for x in nodes()):
+            say("CANCEL NOT OFFERED IN THE APP: the screen tells the patient to call the clinic")
         if tap("Cancel", wait=3):
             step("cancel-dialog")
             tap("Yes", "Confirm", "Cancel appointment", "OK", wait=5)
