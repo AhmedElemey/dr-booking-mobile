@@ -99,11 +99,11 @@ scroll()
 step("doctor-more")
 
 def go_home():
-    for _ in range(5):
-        if any("Tab 1 of 3" in x["label"] for x in nodes()):
+    """The tab bar is on every tab screen, so tapping its first tab is the way home."""
+    for x in nodes():
+        if "Tab 1 of 3" in x["label"] or "\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u0628\u0648\u064a\u0628 \u0661" in x["label"]:
+            adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
             return True
-        if not tap("Back", exact=True, wait=2):
-            adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(2)
     return False
 
 go_home()
@@ -118,56 +118,85 @@ tap("Send", "Continue", "Next", "Get code", wait=4)
 step("otp-screen")
 if OTP:
     type_into_field(OTP)
-    tap("Verify", "Continue", "Confirm", "Sign in", wait=6)
+    tap("Verify", "Continue", "Confirm", "Sign in", wait=6)  # the code auto-submits, so this may find nothing
     step("after-signin")
     tap("Appointments", wait=3)
     step("appointments-signedin")
     tap("Settings", wait=3)
     step("settings-signedin")
 
-# ---- booking and cancel (signed in): find a doctor that has open slots
+# ---- booking and cancel (signed in): the doctor with open slots is Dr Bakly Regression
 def doctor_cards():
     return sorted([x for x in nodes() if "years of experience" in x["label"]], key=lambda x: x["y"])
 
+def home_tab():
+    for x in nodes():
+        if "Tab 1 of 3" in x["label"] or "\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u0628\u0648\u064a\u0628 \u0661" in x["label"]:
+            adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
+            return True
+    return False
+
+def slot_chips():
+    return [x for x in nodes() if re.match(r"^\d{1,2}:\d{2}", x["label"].strip())]
+
+booked = False
 if OTP:
-    go_home()
-    tap("All dentists", exact=True)
-    booked = False
-    for i in range(6):
-        cards = doctor_cards()
-        if i >= len(cards):
-            break
-        adb("shell", "input", "tap", str(cards[i]["x"]), str(cards[i]["y"])); time.sleep(4)
-        if not tap("Book an appointment", wait=4):
-            tap("Back", exact=True); continue
-        step(f"slot-picker-{i}")
-        slots = [x for x in nodes() if re.search(r"\b\d{1,2}:\d{2}\b", x["label"]) and "checkbox" in x["cls"].lower() or re.fullmatch(r"\d{1,2}:\d{2}( ?[AP]M)?", x["label"])]
-        say("slot nodes:", [x["label"] for x in slots][:6])
-        if slots:
-            adb("shell", "input", "tap", str(slots[0]["x"]), str(slots[0]["y"])); time.sleep(2)
-            step("slot-chosen")
-            scroll()
-            tap("Confirm booking", "Confirm", "Book now", "Book", wait=5)
-            step("after-confirm")
-            booked = True
-            break
-        tap("Back", exact=True); tap("Back", exact=True)
+    home_tab()
+    tap("All dentists", exact=True, wait=3)
+    cards = doctor_cards()
+    say("cards:", [c["label"][:40] for c in cards][:6])
+    target = next((c for c in cards if "bakly" in c["label"].lower()), cards[0] if cards else None)
+    if target:
+        adb("shell", "input", "tap", str(target["x"]), str(target["y"])); time.sleep(4)
+        step("booking-doctor")
+        if tap("Book an appointment", wait=6):
+            step("slot-picker")
+            for attempt in range(3):
+                slots = slot_chips()
+                say("slot chips:", [x["label"] for x in slots][:8])
+                if slots:
+                    adb("shell", "input", "tap", str(slots[0]["x"]), str(slots[0]["y"])); time.sleep(2)
+                    step("slot-chosen")
+                    break
+                scroll()
+                step(f"slot-scroll-{attempt}")
+            for lbl in ("Confirm booking", "Confirm", "Book now", "Book", "Continue"):
+                if tap(lbl, wait=6):
+                    step("after-confirm")
+                    booked = True
+                    break
+            if not booked:
+                step("no-confirm-button")
+        else:
+            step("no-book-button")
     say("booked:", booked)
-    go_home()
+    home_tab()
     tap("Appointments", wait=3)
     step("appointments-after-booking")
     if booked:
-        tap("Cancel", wait=3)
-        step("cancel-dialog")
-        tap("Yes", "Confirm", "Cancel appointment", wait=4)
-        step("after-cancel")
-    go_home()
+        if tap("Cancel", wait=3):
+            step("cancel-dialog")
+            tap("Yes", "Confirm", "Cancel appointment", "OK", wait=5)
+            step("after-cancel")
+        else:
+            step("no-cancel-button")
+    home_tab()
+
+# ---- records: My health and Family members, from Settings
+tap("Settings", wait=3)
+if tap("My health", wait=4):
+    step("records-my-health")
+    back()
+if tap("Family members", wait=4):
+    step("records-family")
+    back()
+step("settings-after-records")
 
 # ---- language switch and RTL
 tap("Find a doctor", wait=3)
-tap("العربية", exact=True, wait=3)
+tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=3)
 step("home-ar-rtl")
-for tab in ("المواعيد", "الإعدادات"):
+for name, tab in (("appointments", "\u0645\u0648\u0627\u0639\u064a\u062f\u064a"), ("settings", "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a")):
     tap(tab, wait=3)
-    step("ar-" + tab)
+    step("ar-" + name)
 say("done")
