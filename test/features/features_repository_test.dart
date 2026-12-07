@@ -56,6 +56,40 @@ void main() {
       expect(FeaturesRepository(testDio(adapter), settings).cached(), fetched);
     });
 
+    test('a pinned build asks for that clinic\'s switches', () async {
+      final adapter = FakeAdapter(
+        (_) => jsonResponse(_body(defaults.toJson())),
+      );
+      final repo = FeaturesRepository(
+        testDio(adapter),
+        await _settings(),
+        clinicId: '355dfa48-2495-46a6-87c5-152f82b886f7',
+      );
+
+      await repo.fetch();
+
+      expect(adapter.requests.single.path, '/features');
+      expect(adapter.requests.single.queryParameters, {
+        'clinicId': '355dfa48-2495-46a6-87c5-152f82b886f7',
+      });
+    });
+
+    test('an unpinned build asks for the deployment switches', () async {
+      final adapter = FakeAdapter(
+        (_) => jsonResponse(_body(defaults.toJson())),
+      );
+      final repo = FeaturesRepository(
+        testDio(adapter),
+        await _settings(),
+        clinicId: '',
+      );
+
+      await repo.fetch();
+
+      expect(adapter.requests.single.path, '/features');
+      expect(adapter.requests.single.queryParameters, isEmpty);
+    });
+
     test(
       'missing keys fall back to defaults and unknown keys are ignored',
       () async {
