@@ -103,8 +103,10 @@ class OfferCard extends ConsumerWidget {
                   ),
                 const Spacer(),
                 Row(
+                  key: const Key('offer-bottom-row'),
                   children: [
                     DecoratedBox(
+                      key: const Key('offer-code-chip'),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(8),
@@ -124,10 +126,11 @@ class OfferCard extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     if (offer.validTo != null)
                       Flexible(
                         child: Text(
+                          key: const Key('offer-valid-until'),
                           l10n.offerValidUntil(
                             DateFormat.MMMd(locale)
                                 .format(ClinicTime.parseDate(offer.validTo!)),
