@@ -401,6 +401,10 @@ if wl_target:
         if tap("Join the waiting list", wait=5):
             step("waiting-join-form")
             joined = tap("OK", exact=True, wait=7)
+            step("waiting-date-picker")
+            if any("Pick the day" in l for l in labels()):
+                if tap("10, Thursday", wait=2) or tap("10,", wait=2):
+                    tap("OK", exact=True, wait=7)
             step("waiting-joined")
             need(joined, "the waiting list can be joined from the slot screen")
             tap("Done", "Close", "OK", wait=3)
@@ -411,7 +415,8 @@ if wl_target:
             tap("Settings", wait=3)
             if tap("My waiting list", wait=5):
                 step("waiting-list-screen")
-                need(any("bakly" in l.lower() or "waiting" in l.lower() for l in labels()),
+                need(any("waiting" in l.lower() and "left" not in l.lower() for l in labels())
+                     or any("bakly" in l.lower() for l in labels()),
                      "the joined day shows in My waiting list")
                 if tap("Leave", "Remove", "Cancel", wait=4):
                     step("waiting-left")
