@@ -364,6 +364,17 @@ for name, tab in (("appointments", "\u0645\u0648\u0627\u0639\u064a\u062f\u064a")
     else:
         need(ok and any("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a" in l for l in labs),
              "the Arabic settings tab opens")
+# ---- the appointment screens in Arabic: past tab holds the appointment this run cancelled
+go_home()
+tap("\u0645\u0648\u0627\u0639\u064a\u062f\u064a", wait=3)
+if tap("\u0627\u0644\u0633\u0627\u0628\u0642\u0629", wait=4):
+    step("ar-past")
+    if tap("\u0628\u0643\u0644\u064a", wait=4):
+        step("ar-appointment-detail")
+        scroll()
+        step("ar-appointment-detail-scrolled")
+        need(any("\u0645\u0644\u063a" in l or "\u0625\u0644\u063a\u0627\u0621" in l for l in labels()),
+             "the Arabic appointment screen shows the cancelled state")
 dump_logcat("end")
 say("done")
 if FAILS:
