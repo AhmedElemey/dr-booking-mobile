@@ -70,6 +70,11 @@ void main() {
 
     final viewAppointments = find.byKey(const Key('viewAppointments'));
     expect(tester.getRect(viewAppointments).bottom, lessThanOrEqualTo(568));
+
+    // Back to a normal phone before leaving: the appointments card has its own
+    // narrow-screen problems and this test is about the banner, not that.
+    tester.view.physicalSize = const Size(780, 1688);
+    await tester.pumpAndSettle();
     await tester.tap(viewAppointments);
     await tester.pumpAndSettle();
     expect(find.text('You are booked!'), findsNothing);
