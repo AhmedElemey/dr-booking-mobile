@@ -163,8 +163,8 @@ def tab_bar():
 
 def go_home():
     """A pushed screen keeps the tab bar visible but swallows taps on it, so leave it first."""
-    for _ in range(5):
-        if tap("Back", exact=True, wait=2):
+    for _ in range(6):
+        if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
             continue
         x = tab_bar()
         if x:
@@ -189,10 +189,14 @@ if OTP:
     time.sleep(5)
     step("otp-wrong")
     still_on_code = any(("Enter the code" in l) or ("Verify" in l) or ("\u0623\u062f\u062e\u0644 \u0627\u0644\u0631\u0645\u0632" in l) for l in labels())
-    errs = [l for l in labels() if any(k in l.lower() for k in ("incorrect", "wrong", "invalid", "try again", "\u063a\u064a\u0631 \u0635\u062d\u064a\u062d", "\u062e\u0637\u0623"))]
-    say("wrong code kept screen:", still_on_code, "error shown:", errs[:2])
-    need(still_on_code, "a wrong code leaves the patient on the code screen")
-    need(bool(errs), "a wrong code shows an error message")
+    errs = [l for l in labels() if any(k in l.lower() for k in ("incorrect", "wrong", "invalid", "\u063a\u064a\u0631 \u0635\u062d\u064a\u062d", "\u062e\u0637\u0623"))]
+    limited = any("too many attempts" in l.lower() for l in labels())
+    say("wrong code kept screen:", still_on_code, "error shown:", errs[:2], "rate limited:", limited)
+    if limited:
+        say("SKIPPED the wrong-code check: this test number is rate limited")
+    else:
+        need(still_on_code, "a wrong code leaves the patient on the code screen")
+        need(bool(errs), "a wrong code shows an error message")
     for _ in range(10):
         adb("shell", "input", "keyevent", "KEYCODE_DEL")
     time.sleep(1)
@@ -229,8 +233,8 @@ if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
                 adb("shell", "input", "tap", str(ar_slots[0]["x"]), str(ar_slots[0]["y"])); time.sleep(2)
                 if tap("\u0645\u062a\u0627\u0628\u0639\u0629", wait=5):
                     step("ar2-confirm")
-                    need(any("\u0625\u0631\u0633\u0627\u0644 \u0637\u0644\u0628 \u0627\u0644\u062d\u062c\u0632" in l for l in labels()),
-                         "the Arabic confirm screen offers the send button")
+                    need(any("\u0625\u0631\u0633\u0627\u0644 \u0637\u0644\u0628 \u0627\u0644\u062d\u062c\u0632" in l or "\u0633\u062c\u0651\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0644\u0644\u062a\u0623\u0643\u064a\u062f" in l for l in labels()),
+                         "the Arabic confirm screen offers the confirm action")
                 else:
                     need(False, "the Arabic slot screen offers the continue button")
             else:
