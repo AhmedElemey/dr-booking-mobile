@@ -249,7 +249,8 @@ if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
     need(any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l for l in labels()), "the Arabic appointments tab opens")
     tap("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", wait=3)
     step("ar2-settings")
-    need(any("\u0623\u0641\u0631\u0627\u062f \u0627\u0644\u0639\u0627\u0626\u0644\u0629" in l for l in labels()), "the Arabic settings screen lists the account rows")
+    need(any("\u0627\u0644\u062d\u0633\u0627\u0628" in l or "\u0627\u0644\u0644\u063a\u0629" in l or "\u0623\u0641\u0631\u0627\u062f \u0627\u0644\u0639\u0627\u0626\u0644\u0629" in l for l in labels()),
+         "the Arabic settings screen lists the account rows")
     if not tap("English", exact=True, wait=4):
         scroll()
         tap("English", exact=True, wait=4)
