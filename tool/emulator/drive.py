@@ -288,6 +288,27 @@ if OTP:
                 step(f"slot-scroll-{attempt}")
             if tap("Continue", wait=6):
                 step("confirm-step")
+                # the patient leaves the app on the confirm step and comes back
+                adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(4)
+                adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(9)
+                ensure_app()
+                step("resumed-on-confirm")
+                on_confirm = any("Confirm booking" in l for l in labels())
+                say("draft survived backgrounding:", on_confirm)
+                need(on_confirm, "the booking draft survives the app being backgrounded on the confirm step")
+                if not on_confirm:
+                    go_home()
+                    tap("All dentists", exact=True, wait=3)
+                    again = doctor_cards()
+                    pick = next((c for c in again if "bakly" in c["label"].lower()), again[0] if again else None)
+                    if pick:
+                        adb("shell", "input", "tap", str(pick["x"]), str(pick["y"])); time.sleep(4)
+                        if tap("Book an appointment", wait=6):
+                            chips = slot_chips()
+                            if chips:
+                                adb("shell", "input", "tap", str(chips[0]["x"]), str(chips[0]["y"])); time.sleep(2)
+                                tap("Continue", wait=6)
+                                step("confirm-step-again")
                 if any("Sign in to confirm" in x["label"] for x in nodes()):
                     say("NOT SIGNED IN AT CONFIRM: the confirm step still asks for a phone number")
                 node = None
