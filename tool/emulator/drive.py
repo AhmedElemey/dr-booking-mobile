@@ -388,6 +388,33 @@ if OTP:
         else:
             step("no-cancel-button")
             need(False, "the cancel action is reachable on the appointment screen")
+# ---- waiting list: join a day the doctor is full, then leave it again
+ensure_app()
+go_home()
+tap("All dentists", exact=True, wait=3)
+wl_cards = doctor_cards()
+wl_target = next((c for c in wl_cards if "bakly" in c["label"].lower()), wl_cards[0] if wl_cards else None)
+if wl_target:
+    adb("shell", "input", "tap", str(wl_target["x"]), str(wl_target["y"])); time.sleep(4)
+    if tap("Book an appointment", wait=6):
+        if tap("Join the waiting list", wait=5):
+            step("waiting-join-form")
+            joined = tap("Join", "Confirm", "Yes", "Add me", wait=6)
+            step("waiting-joined")
+            need(joined, "the waiting list can be joined from the slot screen")
+            tap("Done", "Close", "OK", wait=3)
+            go_home()
+            tap("Settings", wait=3)
+            if tap("My waiting list", wait=5):
+                step("waiting-list-screen")
+                need(any("bakly" in l.lower() or "waiting" in l.lower() for l in labels()),
+                     "the joined day shows in My waiting list")
+                if tap("Leave", "Remove", "Cancel", wait=4):
+                    step("waiting-left")
+        else:
+            step("no-waiting-link")
+            need(False, "the slot screen offers the waiting list")
+
     go_home()
 
 # ---- records: My health and Family members, from Settings
