@@ -468,8 +468,11 @@ if wl_target:
             joined = tap("OK", exact=True, wait=7)
             step("waiting-date-picker")
             if any("Pick the day" in l for l in labels()):
-                if tap("10, Thursday", wait=2) or tap("10,", wait=2):
-                    tap("OK", exact=True, wait=7)
+                # only days with no free slots are selectable, so pick a day after the doctor's open ones
+                for day in ("11, Friday", "12, Saturday", "13, Sunday", "14, Monday"):
+                    if tap(day, wait=2):
+                        tap("OK", exact=True, wait=7)
+                        break
             step("waiting-joined")
             need(joined, "the waiting list can be joined from the slot screen")
             tap("Done", "Close", "OK", wait=3)
