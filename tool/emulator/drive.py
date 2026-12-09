@@ -413,10 +413,10 @@ if tap("\u0627\u0644\u0633\u0627\u0628\u0642\u0629", wait=4):
     step("ar-past")
     if tap("\u0628\u0643\u0644\u064a", wait=4):
         step("ar-appointment-detail")
+        need(any("\u0645\u0644\u063a" in l or "\u0623\u0644\u063a" in l for l in labels()),
+             "the Arabic appointment screen shows the cancelled state")
         scroll()
         step("ar-appointment-detail-scrolled")
-        need(any("\u0645\u0644\u063a" in l or "\u0625\u0644\u063a\u0627\u0621" in l for l in labels()),
-             "the Arabic appointment screen shows the cancelled state")
 dump_logcat("end")
 say("done")
 if FAILS:
