@@ -386,6 +386,8 @@ if OTP:
             tap("Yes", "Confirm", "Cancel appointment", "OK", wait=5)
             step("after-cancel")
             need(any("cancelled" in l.lower() or "ملغ" in l for l in labels()), "the appointment reads as cancelled afterwards")
+            need(not any("Cancel appointment" in l for l in labels()),
+                 "a cancelled appointment no longer offers the cancel action")
         else:
             step("no-cancel-button")
             need(False, "the cancel action is reachable on the appointment screen")
