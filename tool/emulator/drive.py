@@ -118,18 +118,33 @@ def nodes():
 def labels():
     return [x["label"].replace("\n", " | ")[:70] for x in nodes() if x["label"]]
 
+def screen_size():
+    m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+    return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
+
 def tap(*words, exact=False, wait=2.5, skip_header=False):
-    for _ in range(3):
+    # A node can be in the tree while its centre sits below the fold, and
+    # `input tap` at that y does nothing at all. Scroll the target into the
+    # viewport before tapping instead of reporting a tap that never happened.
+    sw, sh = screen_size()
+    for attempt in range(4):
+        offscreen = False
         for x in nodes():
             l = x["label"].lower()
             if not l:
                 continue
             if any((l == w.lower()) if exact else (w.lower() in l) for w in words):
+                if not (0 <= x["x"] < sw and 0 <= x["y"] < sh):
+                    offscreen = True
+                    continue
                 adb("shell", "input", "tap", str(x["x"]), str(x["y"]))
                 time.sleep(wait)
                 say("tapped:", x["label"][:50].replace("\n", " | "))
                 return True
-        time.sleep(2)
+        if offscreen:
+            scroll()
+        else:
+            time.sleep(2)
     say("NOT FOUND:", words)
     return False
 
