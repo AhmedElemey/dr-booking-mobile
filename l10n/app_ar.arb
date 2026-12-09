@@ -313,6 +313,7 @@
   "errBookingMemberRefused": "هذا الفرد من العائلة لم يعد متاحًا. اختر صاحب الزيارة.",
   "couldNotOpenAttachment": "تعذر فتح الملف. تحقق من الاتصال وحاول مرة أخرى.",
   "pushViewAction": "عرض",
+  "pushAppointmentUpdated": "تم تحديث موعدك.",
   "activeBookingsCounter": "حجوزاتك النشطة: {active} من {max}",
   "clinicBookingsCounter": "حجوزاتك عند هذه العيادة: {active} من {max}",
   "limitReachedClinic": "وصلت للحد الأقصى ({max} حجوزات نشطة) عند هذه العيادة. ألغِ موعدًا من مواعيدي علشان تحجز موعد جديد.",
