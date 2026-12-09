@@ -48,6 +48,33 @@ void main() {
     expect(find.byKey(const Key('addToCalendar')), findsOneWidget);
   });
 
+  testWidgets('a notification banner does not cover the confirmation actions', (
+    tester,
+  ) async {
+    await _bookAndLandOnSuccess(tester);
+    tester.view.physicalSize = const Size(640, 1136);
+    tester.view.devicePixelRatio = 2;
+    await tester.pumpAndSettle();
+
+    // What a foreground push looks like: a floating snackbar with an action.
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+        .showSnackBar(
+          SnackBar(
+            content: const Text('Appointment confirmed'),
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(label: 'View', onPressed: () {}),
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    final viewAppointments = find.byKey(const Key('viewAppointments'));
+    expect(tester.getRect(viewAppointments).bottom, lessThanOrEqualTo(568));
+    await tester.tap(viewAppointments);
+    await tester.pumpAndSettle();
+    expect(find.text('You are booked!'), findsNothing);
+  });
+
   testWidgets('system back on the confirmation screen opens the appointments', (
     tester,
   ) async {
