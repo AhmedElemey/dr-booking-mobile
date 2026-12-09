@@ -288,22 +288,26 @@ if OTP:
             if rs:
                 adb("shell", "input", "tap", str(rs[0]["x"]), str(rs[0]["y"])); time.sleep(2)
                 step("reschedule-chosen")
-                tap("Continue", wait=6)
-                step("reschedule-confirm")
-                for lbl in ("Send booking request", "Confirm and book", "Save", "Confirm"):
-                    if tap(lbl, wait=7):
-                        break
+                moved = tap("Move appointment", wait=8)
                 step("reschedule-done")
-                tap("View", "Done", "Close", wait=4)
-                step("reschedule-appointment")
-                after = [l for l in labels() if re.search(r"\d{1,2}:\d{2}", l)]
-                say("time before:", before[:2], "after:", after[:2])
-                need(after and after != before, "the reschedule moved the appointment to a new time")
+                need(moved, "the reschedule screen offers a move action")
+                if moved:
+                    tap("View", "Done", "Close", wait=4)
+                    step("reschedule-after")
             else:
                 need(False, "the reschedule screen offers another slot")
         else:
             need(False, "the reschedule action is reachable on the appointment screen")
+        # come back to the appointment detail whatever happened above, then read the time
+        go_home()
+        tap("Appointments", wait=3)
+        tap("Confirmed", "Dr Bakly", wait=4)
         scroll()
+        step("appointment-detail-after-reschedule")
+        on_detail = any("Appointment" in l for l in labels())
+        after = [l for l in labels() if re.search(r"\d{1,2}:\d{2}", l)]
+        say("time before:", before[:2], "after:", after[:2], "on detail:", on_detail)
+        need(on_detail and bool(after) and after != before, "the reschedule moved the appointment to a new time")
         if any("call the clinic" in x["label"].lower() or "call to change" in x["label"].lower() for x in nodes()):
             say("CANCEL NOT OFFERED IN THE APP: the screen tells the patient to call the clinic")
         if tap("Cancel", wait=3):
