@@ -6,9 +6,11 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 OUT = sys.argv[1] if len(sys.argv) > 1 else "shots"
 OTP = os.environ.get("TEST_OTP", "")
 PHONE = "01000000091"  # fake patient; rotate when the per-phone code limit is hit
+PKG = "com.drbooking.app.dev"
 subprocess.run(["mkdir", "-p", OUT])
 n = 0
 log = open(f"{OUT}/log.txt", "w")
+FAILS = []
 
 def say(*a):
     s = " ".join(str(x) for x in a)
@@ -19,6 +21,26 @@ def say(*a):
 
 def adb(*a):
     return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
+
+def need(cond, what):
+    """A checkpoint the run depends on. Missing it fails the job instead of logging and carrying on."""
+    if not cond:
+        FAILS.append(what)
+        say("FAIL:", what)
+    return bool(cond)
+
+def in_app():
+    focus = adb("shell", "dumpsys", "window")
+    return PKG in focus
+
+def ensure_app():
+    """The app can be killed or backgrounded under it mid-run; bring it back before a phase that needs it."""
+    if in_app():
+        return True
+    say("app was not in the foreground, relaunching")
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(12)
+    return in_app()
 
 def shot(name):
     global n
@@ -82,11 +104,13 @@ def step(name):
     say(f"[{n:02d} {name}]", labels()[:22])
 
 adb("shell", "pm", "grant", "com.drbooking.app.dev", "android.permission.POST_NOTIFICATIONS")
-adb("shell", "monkey", "-p", "com.drbooking.app.dev", "-c", "android.intent.category.LAUNCHER", "1")
+adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 time.sleep(14)
 step("launch")
+need(in_app(), "the app is running after launch")
 tap("English", exact=True)
 step("home-en")
+need(any("Find a doctor" in l or "All dentists" in l for l in labels()), "the English home screen renders")
 
 # ---- guest: list, doctor page, slots
 tap("All dentists", exact=True)
@@ -131,6 +155,7 @@ if OTP:
     step("after-signin")
     signed_in = not any("Welcome to Dr-booking" in x["label"] for x in nodes())
     say("SIGNED IN:", signed_in)
+    need(signed_in, "the OTP sign-in completed")
     if not signed_in:
         say("LOGIN BLOCKED:", [x["label"] for x in nodes() if "attempt" in x["label"].lower() or "wait" in x["label"].lower()][:2])
     tap("Appointments", wait=3)
@@ -189,6 +214,7 @@ if OTP:
         else:
             step("no-book-button")
     say("booked:", booked)
+    need(booked, "an appointment was booked through the app")
     go_home()
     tap("Appointments", wait=3)
     step("appointments-after-booking")
@@ -203,25 +229,45 @@ if OTP:
             step("cancel-dialog")
             tap("Yes", "Confirm", "Cancel appointment", "OK", wait=5)
             step("after-cancel")
+            need(any("cancelled" in l.lower() or "ملغ" in l for l in labels()), "the appointment reads as cancelled afterwards")
         else:
             step("no-cancel-button")
+            need(False, "the cancel action is reachable on the appointment screen")
     go_home()
 
 # ---- records: My health and Family members, from Settings
+ensure_app()
 tap("Settings", wait=3)
-if tap("My health", wait=4):
+if tap("My health", wait=5):
     step("records-my-health")
+    need(not any("Offers and news" in l for l in labels()), "tapping My health leaves the Settings screen")
+    need(any("record" in l.lower() or "health" in l.lower() for l in labels()), "the My health screen shows record content")
     back()
-if tap("Family members", wait=4):
+else:
+    need(False, "the My health row is present in Settings")
+if tap("Family members", wait=5):
     step("records-family")
     back()
+else:
+    need(False, "the Family members row is present in Settings")
 step("settings-after-records")
 
 # ---- language switch and RTL
+ensure_app()
 tap("Find a doctor", wait=3)
-tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=3)
-step("home-ar-rtl")
+if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
+    step("home-ar-rtl")
+    need(any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l or "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a" in l for l in labels()), "the app switched to Arabic")
+else:
+    need(False, "the Arabic language switch is reachable from the home screen")
 for name, tab in (("appointments", "\u0645\u0648\u0627\u0639\u064a\u062f\u064a"), ("settings", "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a")):
-    tap(tab, wait=3)
-    step("ar-" + name)
+    if tap(tab, wait=3):
+        step("ar-" + name)
+        need(True, "")
+    else:
+        step("ar-" + name)
+        need(False, f"the Arabic {name} tab opens")
 say("done")
+if FAILS:
+    say("FAILED STEPS:", FAILS)
+    sys.exit(1)
