@@ -517,6 +517,20 @@ else:
     need(False, "the Family members row is present in Settings")
 step("settings-after-records")
 
+# ---- a search that matches nothing says so
+ensure_app()
+go_home()
+if tap("Search for a doctor, clinic or specialty", wait=3) or tap("Search", exact=True, wait=3):
+    type_into_field("zzzzzz")
+    time.sleep(4)
+    step("search-empty")
+    labs = labels()
+    said = [l for l in labs if ("no " in l.lower() and ("result" in l.lower() or "doctor" in l.lower() or "match" in l.lower())) or "لا توجد" in l or "لم نجد" in l]
+    say("empty search says:", said[:2])
+    need(bool(said), "a search with no matches tells the patient")
+else:
+    need(False, "the search field is reachable from the home screen")
+
 # ---- language switch and RTL
 ensure_app()
 tap("Find a doctor", wait=3)
@@ -551,6 +565,13 @@ if tap("\u0627\u0644\u0633\u0627\u0628\u0642\u0629", wait=4):
              "the Arabic appointment screen shows the cancelled state")
         scroll()
         step("ar-appointment-detail-scrolled")
+# ---- the chosen language survives a restart
+adb("shell", "am", "force-stop", PKG); time.sleep(3)
+adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(11)
+ensure_app()
+step("after-restart")
+need(any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l or "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a" in l for l in labels()),
+     "the app keeps the chosen language after a restart")
 dump_logcat("end")
 say("done")
 if FAILS:
