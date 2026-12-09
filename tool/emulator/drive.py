@@ -33,6 +33,23 @@ def in_app():
     focus = adb("shell", "dumpsys", "window")
     return PKG in focus
 
+def dump_state(tag):
+    """Who is in front and is our process alive: a screen that vanishes needs this before any guess."""
+    say("state:", tag)
+    say("  pid:", (adb("shell", "pidof", PKG) or "none").strip())
+    act = adb("shell", "dumpsys", "activity", "activities")
+    for line in act.splitlines():
+        if "mResumedActivity" in line or "topResumedActivity" in line:
+            say("  resumed:", line.strip()[:160])
+            break
+    pid = (adb("shell", "pidof", PKG) or "").strip()
+    if pid:
+        out = adb("logcat", "-d", "-v", "brief", "--pid", pid, "-t", "400")
+        with open(f"{OUT}/applog-{tag}.txt", "w") as f:
+            f.write(out)
+        for line in out.splitlines()[-40:]:
+            say("  app:", line[:180])
+
 def dump_logcat(tag):
     """Keep the device log around a step: a crash leaves its stack here even when the app just vanishes."""
     out = adb("logcat", "-d", "-v", "brief", "-t", "1200")
@@ -250,14 +267,16 @@ if OTP:
 # ---- records: My health and Family members, from Settings
 ensure_app()
 tap("Settings", wait=3)
-if tap("My health", wait=5):
+say("records row present:", any(l.strip().lower() in ("my records", "سجلاتي الطبية") for l in labels()))
+if tap("My records", "My health", wait=5):
     step("records-my-health")
     dump_logcat("my-health")
-    need(not any("Offers and news" in l for l in labels()), "tapping My health leaves the Settings screen")
-    need(any("record" in l.lower() or "health" in l.lower() for l in labels()), "the My health screen shows record content")
+    dump_state("my-health")
+    need(not any("Offers and news" in l for l in labels()), "tapping the records row leaves the Settings screen")
+    need(any("record" in l.lower() or "health" in l.lower() for l in labels()), "the records screen shows record content")
     back()
 else:
-    need(False, "the My health row is present in Settings")
+    need(False, "the My records row is present in Settings")
 ensure_app()
 tap("Settings", wait=3)
 if tap("Family members", wait=5):
