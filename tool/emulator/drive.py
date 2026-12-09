@@ -82,8 +82,26 @@ def shot(name):
         f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 
 def nodes():
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    xml = adb("shell", "cat", "/sdcard/ui.xml")
+    # uiautomator refuses to dump while the screen is animating and leaves the
+    # previous file in place, so a stale dump silently sends every later tap to
+    # the wrong coordinates. Remove the file first, retry, and return nothing
+    # rather than old bounds when the dump keeps failing.
+    xml = ""
+    for _ in range(3):
+        subprocess.run(["adb", "shell", "rm", "-f", "/sdcard/ui.xml"], capture_output=True)
+        r = subprocess.run(
+            ["adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml"],
+            capture_output=True, text=True,
+        )
+        if "dumped" in (r.stdout + r.stderr).lower():
+            xml = adb("shell", "cat", "/sdcard/ui.xml")
+            if "<hierarchy" in xml:
+                break
+        xml = ""
+        time.sleep(1.5)
+    if "<hierarchy" not in xml:
+        say("UI DUMP FAILED")
+        return []
     try:
         root = ET.fromstring(xml[xml.index("<"):])
     except Exception:
