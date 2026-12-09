@@ -167,7 +167,9 @@ def scroll():
 
 def step(name):
     shot(name)
-    say(f"[{n:02d} {name}]", labels()[:22])
+    labs = labels()
+    say(f"[{n:02d} {name}]", labs[:22])
+    return labs
 
 adb("shell", "pm", "grant", "com.drbooking.app.dev", "android.permission.POST_NOTIFICATIONS")
 adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
@@ -194,16 +196,28 @@ def tab_bar():
             return x
     return None
 
+HOME_MARKERS = (
+    "Search for a doctor, clinic or specialty",
+    "\u0627\u0628\u062d\u062b \u0639\u0646 \u0637\u0628\u064a\u0628",
+    "Your active bookings",
+    "\u062d\u062c\u0648\u0632\u0627\u062a\u0643 \u0627\u0644\u0646\u0634\u0637\u0629",
+)
+
+def at_home():
+    return any(any(m in l for m in HOME_MARKERS) for l in labels())
+
 def go_home():
-    """A pushed screen keeps the tab bar visible but swallows taps on it, so leave it first."""
-    for _ in range(6):
+    """A pushed screen keeps the tab bar visible but swallows taps on it, so leave it first.
+    Only the home screen has the search field, so stop when that is on screen."""
+    for _ in range(8):
+        if at_home():
+            return True
         if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
             continue
         x = tab_bar()
         if x:
             adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
-            return True
-    return False
+    return at_home()
 
 go_home()
 
@@ -489,8 +503,7 @@ if free:
                     taken = api("POST", "/api/v1/appointments", {"slotId": victim["id"]}, other_tok)
                     say("another patient took the slot:", bool(taken.get("id")))
                     tap("Send booking request", wait=2)
-                    step("race-after-send")
-                    labs = labels()
+                    labs = step("race-after-send")
                     told = [l for l in labs if any(k in l.lower() for k in ("taken", "just booked", "another patient", "no longer"))]
                     back_on_slots = any("Pick a time" in l for l in labs)
                     say("slot-taken message:", told[:2], "back on the slot list:", back_on_slots)
@@ -551,8 +564,16 @@ if wl_target:
 # ---- records: My health and Family members, from Settings
 ensure_app()
 tap("Settings", wait=3)
+try:
+    records_on = bool((api("GET", "/api/v1/features").get("features") or {}).get("patientRecords"))
+except Exception as e:
+    records_on = True
+    say("could not read the clinic features:", e)
+say("patientRecords on:", records_on)
 say("records row present:", any(l.strip().lower() in ("my records", "سجلاتي الطبية") for l in labels()))
-if tap("My records", "My health", wait=5):
+if not records_on:
+    say("skipping the records check: the clinic has patientRecords off")
+elif tap("My records", "My health", wait=5):
     step("records-my-health")
     dump_logcat("my-health")
     dump_state("my-health")
