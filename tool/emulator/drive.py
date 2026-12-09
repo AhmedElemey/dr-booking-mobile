@@ -183,6 +183,19 @@ type_into_field(PHONE)
 tap("Send", "Continue", "Next", "Get code", wait=4)
 step("otp-screen")
 if OTP:
+    # a wrong code first: the patient must stay on the code screen and be told it is wrong
+    wrong = "000000" if OTP != "000000" else "111111"
+    type_into_field(wrong)
+    time.sleep(5)
+    step("otp-wrong")
+    still_on_code = any(("Enter the code" in l) or ("Verify" in l) or ("\u0623\u062f\u062e\u0644 \u0627\u0644\u0631\u0645\u0632" in l) for l in labels())
+    errs = [l for l in labels() if any(k in l.lower() for k in ("incorrect", "wrong", "invalid", "try again", "\u063a\u064a\u0631 \u0635\u062d\u064a\u062d", "\u062e\u0637\u0623"))]
+    say("wrong code kept screen:", still_on_code, "error shown:", errs[:2])
+    need(still_on_code, "a wrong code leaves the patient on the code screen")
+    need(bool(errs), "a wrong code shows an error message")
+    for _ in range(10):
+        adb("shell", "input", "keyevent", "KEYCODE_DEL")
+    time.sleep(1)
     type_into_field(OTP)
     tap("Verify", "Continue", "Confirm", "Sign in", wait=6)  # the code auto-submits, so this may find nothing
     step("after-signin")
@@ -235,13 +248,20 @@ if OTP:
                 step("confirm-step")
                 if any("Sign in to confirm" in x["label"] for x in nodes()):
                     say("NOT SIGNED IN AT CONFIRM: the confirm step still asks for a phone number")
+                node = None
                 for lbl in ("Send booking request", "Confirm and book", "Pay at clinic"):
-                    if tap(lbl, wait=6):
-                        step("after-confirm")
-                        booked = True
-                        tap("View", "Done", "Close", wait=4)
-                        step("booking-done")
+                    node = next((x for x in nodes() if lbl.lower() in x["label"].lower()), None)
+                    if node:
                         break
+                if node:
+                    # the edge case: two taps on confirm as fast as the phone can send them
+                    adb("shell", "input", "tap", str(node["x"]), str(node["y"]))
+                    adb("shell", "input", "tap", str(node["x"]), str(node["y"]))
+                    time.sleep(7)
+                    step("after-confirm")
+                    booked = True
+                    tap("View", "Done", "Close", wait=4)
+                    step("booking-done")
             if not booked:
                 step("no-confirm-button")
         else:
@@ -251,11 +271,39 @@ if OTP:
     go_home()
     tap("Appointments", wait=3)
     step("appointments-after-booking")
+    counts = [re.search(r"(\d+)\s+of\s+6", l) for l in labels()]
+    counts = [m.group(1) for m in counts if m]
+    say("active bookings after the double tap:", counts[:2])
+    need(counts[:1] == ["1"], "a double tap on the confirm button creates exactly one appointment")
     if booked:
         tap("Confirmed", "Dr Bakly", wait=4)
         step("appointment-detail")
         scroll()
         step("appointment-detail-scrolled")
+        before = [l for l in labels() if re.search(r"\d{1,2}:\d{2}", l)]
+        if tap("Reschedule", wait=5):
+            step("reschedule-picker")
+            rs = slot_chips()
+            say("reschedule slots:", [x["label"] for x in rs][:8])
+            if rs:
+                adb("shell", "input", "tap", str(rs[0]["x"]), str(rs[0]["y"])); time.sleep(2)
+                step("reschedule-chosen")
+                tap("Continue", wait=6)
+                step("reschedule-confirm")
+                for lbl in ("Send booking request", "Confirm and book", "Save", "Confirm"):
+                    if tap(lbl, wait=7):
+                        break
+                step("reschedule-done")
+                tap("View", "Done", "Close", wait=4)
+                step("reschedule-appointment")
+                after = [l for l in labels() if re.search(r"\d{1,2}:\d{2}", l)]
+                say("time before:", before[:2], "after:", after[:2])
+                need(after and after != before, "the reschedule moved the appointment to a new time")
+            else:
+                need(False, "the reschedule screen offers another slot")
+        else:
+            need(False, "the reschedule action is reachable on the appointment screen")
+        scroll()
         if any("call the clinic" in x["label"].lower() or "call to change" in x["label"].lower() for x in nodes()):
             say("CANCEL NOT OFFERED IN THE APP: the screen tells the patient to call the clinic")
         if tap("Cancel", wait=3):
