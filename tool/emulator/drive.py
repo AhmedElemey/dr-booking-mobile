@@ -33,6 +33,18 @@ def in_app():
     focus = adb("shell", "dumpsys", "window")
     return PKG in focus
 
+def dump_logcat(tag):
+    """Keep the device log around a step: a crash leaves its stack here even when the app just vanishes."""
+    out = adb("logcat", "-d", "-v", "brief", "-t", "1200")
+    path = f"{OUT}/logcat-{tag}.txt"
+    with open(path, "w") as f:
+        f.write(out)
+    say("logcat saved:", path, "lines:", len(out.splitlines()))
+    for line in out.splitlines():
+        low = line.lower()
+        if "fatal" in low or "exception" in low or "crash" in low or " drbooking" in low:
+            say("  logcat:", line[:180])
+
 def ensure_app():
     """The app can be killed or backgrounded under it mid-run; bring it back before a phase that needs it."""
     if in_app():
@@ -240,11 +252,14 @@ ensure_app()
 tap("Settings", wait=3)
 if tap("My health", wait=5):
     step("records-my-health")
+    dump_logcat("my-health")
     need(not any("Offers and news" in l for l in labels()), "tapping My health leaves the Settings screen")
     need(any("record" in l.lower() or "health" in l.lower() for l in labels()), "the My health screen shows record content")
     back()
 else:
     need(False, "the My health row is present in Settings")
+ensure_app()
+tap("Settings", wait=3)
 if tap("Family members", wait=5):
     step("records-family")
     back()
@@ -267,6 +282,7 @@ for name, tab in (("appointments", "\u0645\u0648\u0627\u0639\u064a\u062f\u064a")
     else:
         step("ar-" + name)
         need(False, f"the Arabic {name} tab opens")
+dump_logcat("end")
 say("done")
 if FAILS:
     say("FAILED STEPS:", FAILS)
