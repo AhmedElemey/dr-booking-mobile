@@ -343,6 +343,11 @@ if OTP:
                 step(f"slot-scroll-{attempt}")
             if tap("Continue", wait=6):
                 step("confirm-step")
+                # probe: what sits below the fold on the confirm step (coupon,
+                # note, payment), so the next pass can check the coupon path
+                for _ in range(3):
+                    scroll()
+                say("confirm screen after scrolling:", labels()[:26])
                 # the patient leaves the app on the confirm step and comes back
                 adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(4)
                 adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(9)
