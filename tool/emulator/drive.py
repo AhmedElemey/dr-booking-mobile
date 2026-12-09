@@ -165,6 +165,13 @@ def back():
 def scroll():
     adb("shell", "input", "swipe", "160", "480", "160", "160", "300"); time.sleep(1.5)
 
+def scroll_top():
+    """Back to the top of a list: a ListView only builds what is on screen, so a
+    scrolled list hides rows (the account card, for one) from the dump."""
+    for _ in range(3):
+        adb("shell", "input", "swipe", "160", "200", "160", "620", "250")
+        time.sleep(0.8)
+
 def step(name):
     shot(name)
     labs = labels()
@@ -258,6 +265,7 @@ if OTP:
     tap("Appointments", wait=3)
     step("appointments-signedin")
     tap("Settings", wait=3)
+    scroll_top()
     step("settings-signedin")
 
 # ---- Arabic browse pass: every screen before the booking, in Arabic
@@ -493,7 +501,9 @@ free = free_slots()
 say("free slots before the race:", [s.get("local") for s in free][:4])
 if free:
     victim = free[0]
-    tap("All dentists", exact=True, wait=3)
+    if not tap("All dentists", exact=True, wait=3):
+        go_home()
+        tap("All dentists", exact=True, wait=3)
     race_cards = doctor_cards()
     race_pick = next((c for c in race_cards if "bakly" in c["label"].lower()), race_cards[0] if race_cards else None)
     if race_pick:
@@ -553,6 +563,7 @@ if wl_target:
                 say("the join sheet was still open and was dismissed")
             go_home()
             tap("Settings", wait=3)
+            scroll_top()
             if tap("My waiting list", wait=5):
                 step("waiting-list-screen")
                 need(any("waiting" in l.lower() and "left" not in l.lower() for l in labels())
@@ -569,6 +580,7 @@ if wl_target:
 # ---- records: My health and Family members, from Settings
 ensure_app()
 tap("Settings", wait=3)
+scroll_top()
 try:
     records_on = bool((api("GET", "/api/v1/features").get("features") or {}).get("patientRecords"))
 except Exception as e:
