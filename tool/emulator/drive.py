@@ -577,6 +577,46 @@ if wl_target:
 
     go_home()
 
+# ---- a stale screen: the clinic cancels the visit while the app is asleep
+ensure_app()
+go_home()
+try:
+    mine_tok = api_token(PHONE)
+    before = [a for a in api("GET", "/api/v1/appointments?pageSize=50", None, mine_tok).get("items", [])
+              if a["status"] in ("Confirmed", "Pending")]
+except Exception as e:
+    before = []
+    say("could not read my appointments:", e)
+if before:
+    victim = before[0]
+    say("backgrounding on a stale appointment:", victim["id"], victim.get("startsAtLocal"))
+    adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(20)
+    try:
+        api("POST", "/api/v1/appointments/" + victim["id"] + "/cancel", None, mine_tok)
+        say("the clinic cancelled it while the app was away")
+    except Exception as e:
+        say("cancel from the api failed:", e)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(9)
+    ensure_app()
+    tap("Appointments", wait=4)
+    step("after-long-background")
+    shown = labels()
+    stale = any("Confirmed" in l or "\u0645\u0624\u0643\u062f" in l for l in shown)
+    say("the list still shows it as confirmed:", stale)
+    if tap("Cancel appointment", wait=5):
+        step("stale-cancel-dialog")
+        tap("Yes", "Confirm", "Cancel appointment", "OK", wait=5)
+        step("stale-cancel-result")
+        after = labels()
+        told = [l for l in after if any(k in l.lower() for k in ("cancel", "already", "gone", "error", "wrong", "failed")) or "\u0645\u0644\u063a" in l]
+        say("after cancelling a visit the clinic already cancelled:", told[:3])
+        need(any("cancel" in l.lower() or "\u0645\u0644\u063a" in l for l in after),
+             "a cancel the clinic already did ends on a clear state, not a dead button")
+    else:
+        say("no cancel action on the stale screen")
+else:
+    say("no active appointment to make stale")
+
 # ---- records: My health and Family members, from Settings
 ensure_app()
 tap("Settings", wait=3)
