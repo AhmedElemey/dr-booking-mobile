@@ -209,6 +209,48 @@ if OTP:
     tap("Settings", wait=3)
     step("settings-signedin")
 
+# ---- Arabic browse pass: every screen before the booking, in Arabic
+go_home()
+if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
+    step("ar2-home")
+    need(any("\u0643\u0644 \u0627\u0644\u0623\u0637\u0628\u0627\u0621" in l for l in labels()), "the home screen switches to Arabic")
+    tap("\u0643\u0644 \u0627\u0644\u0623\u0637\u0628\u0627\u0621", exact=True, wait=3)
+    step("ar2-dentists")
+    ar_cards = [x for x in nodes() if "\u0628\u0643\u0644\u064a" in x["label"]]
+    say("ar cards:", [c["label"][:40] for c in ar_cards][:4])
+    if ar_cards:
+        adb("shell", "input", "tap", str(ar_cards[0]["x"]), str(ar_cards[0]["y"])); time.sleep(4)
+        step("ar2-doctor")
+        if tap("\u0627\u062d\u062c\u0632 \u0645\u0648\u0639\u062f", wait=6):
+            step("ar2-slots")
+            ar_slots = [x for x in nodes() if re.match(r"^[\d\u0660-\u0669]{1,2}[:.]", x["label"].strip())]
+            say("ar slots:", [x["label"] for x in ar_slots][:6])
+            if ar_slots:
+                adb("shell", "input", "tap", str(ar_slots[0]["x"]), str(ar_slots[0]["y"])); time.sleep(2)
+                if tap("\u0645\u062a\u0627\u0628\u0639\u0629", wait=5):
+                    step("ar2-confirm")
+                    need(any("\u0625\u0631\u0633\u0627\u0644 \u0637\u0644\u0628 \u0627\u0644\u062d\u062c\u0632" in l for l in labels()),
+                         "the Arabic confirm screen offers the send button")
+                else:
+                    need(False, "the Arabic slot screen offers the continue button")
+            else:
+                need(False, "the Arabic slot screen lists times")
+        else:
+            need(False, "the Arabic doctor page offers the booking button")
+    else:
+        need(False, "the Arabic dentist list shows the test doctor")
+    go_home()
+    tap("\u0645\u0648\u0627\u0639\u064a\u062f\u064a", wait=3)
+    step("ar2-appointments")
+    need(any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l for l in labels()), "the Arabic appointments tab opens")
+    tap("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", wait=3)
+    step("ar2-settings")
+    need(any("\u0623\u0641\u0631\u0627\u062f \u0627\u0644\u0639\u0627\u0626\u0644\u0629" in l for l in labels()), "the Arabic settings screen lists the account rows")
+    if tap("English", exact=True, wait=4):
+        step("back-to-english")
+else:
+    need(False, "the Arabic language switch is reachable from the home screen")
+
 # ---- booking and cancel (signed in): the doctor with open slots is Dr Bakly Regression
 def doctor_cards():
     return sorted([x for x in nodes() if "years of experience" in x["label"]], key=lambda x: x["y"])
