@@ -617,6 +617,16 @@ if before:
 else:
     say("no active appointment to make stale")
 
+# ---- a very long name with Arabic and emoji must not break the account card
+LONG_NAME = "\u0623\u062d\u0645\u062f \u0639\u0628\u062f \u0627\u0644\u0631\u062d\u0645\u0646 \u0645\u062d\u0645\u062f \u0627\u0644\u0633\u064a\u062f \u0627\u0644\u0637\u0648\u064a\u0644 \u062c\u062f\u064b\u0627 \U0001F9B7\u2728 Dr. Test-Name-Very-Long-Indeed-2026"
+try:
+    name_tok = api_token(PHONE)
+    api("PUT", "/api/v1/me", {"fullName": LONG_NAME}, name_tok)
+    say("set a long arabic name with emoji")
+except Exception as e:
+    name_tok = None
+    say("could not set the long name:", e)
+
 # ---- records: My health and Family members, from Settings
 ensure_app()
 tap("Settings", wait=3)
@@ -627,6 +637,8 @@ except Exception as e:
     records_on = True
     say("could not read the clinic features:", e)
 say("patientRecords on:", records_on)
+step("settings-long-name")
+say("long name shown:", [l for l in labels() if "\U0001F9B7" in l or "Test-Name" in l or "\u0623\u062d\u0645\u062f" in l][:2])
 say("records row present:", any(l.strip().lower() in ("my records", "سجلاتي الطبية") for l in labels()))
 if not records_on:
     say("skipping the records check: the clinic has patientRecords off")
@@ -662,6 +674,13 @@ if tap("Search for a doctor, clinic or specialty", wait=3) or tap("Search", exac
     need(bool(said), "a search with no matches tells the patient")
 else:
     need(False, "the search field is reachable from the home screen")
+
+if name_tok:
+    try:
+        api("PUT", "/api/v1/me", {"fullName": "Claude Live Test"}, name_tok)
+        say("restored the test name")
+    except Exception as e:
+        say("could not restore the name:", e)
 
 # ---- language switch and RTL
 ensure_app()
