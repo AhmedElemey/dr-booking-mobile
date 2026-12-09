@@ -331,7 +331,12 @@ if OTP:
                     time.sleep(7)
                     step("after-confirm")
                     booked = True
-                    tap("View", "Done", "Close", wait=4)
+                    # the confirmation actions live at the end of the scroll (PR #30 pins
+                    # them); swipe until the primary action is on screen and tap it
+                    for _ in range(3):
+                        if tap("Go to My appointments", wait=5):
+                            break
+                        scroll()
                     step("booking-done")
             if not booked:
                 step("no-confirm-button")
@@ -339,8 +344,8 @@ if OTP:
             step("no-book-button")
     say("booked:", booked)
     need(booked, "an appointment was booked through the app")
-    go_home()
-    tap("Appointments", wait=3)
+    if not tap("Appointments", wait=3):
+        go_home(); tap("Appointments", wait=3)
     step("appointments-after-booking")
     counts = [re.search(r"(\d+)\s+of\s+6", l) for l in labels()]
     counts = [m.group(1) for m in counts if m]
@@ -434,7 +439,7 @@ if free:
                     other_tok = api_token(OTHER)
                     taken = api("POST", "/api/v1/appointments", {"slotId": victim["id"]}, other_tok)
                     say("another patient took the slot:", bool(taken.get("id")))
-                    tap("Send booking request", wait=4)
+                    tap("Send booking request", wait=2)
                     step("race-after-send")
                     labs = labels()
                     told = [l for l in labs if any(k in l.lower() for k in ("taken", "just booked", "another patient", "no longer"))]
