@@ -5,7 +5,7 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "shots"
 OTP = os.environ.get("TEST_OTP", "")
-PHONE = "01000000021"  # fake patient; rotate when the per-phone code limit is hit
+PHONE = "01000000088"  # fake patient; rotate when the per-phone code limit is hit
 PKG = "com.drbooking.app.dev"
 subprocess.run(["mkdir", "-p", OUT])
 n = 0
