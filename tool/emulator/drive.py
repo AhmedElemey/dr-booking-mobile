@@ -122,11 +122,22 @@ def screen_size():
     m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
     return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
 
+def dismiss_banner():
+    """A foreground push floats a banner over the bottom of the screen; it sits
+    on top of whatever action is there, so swipe it away before tapping."""
+    labs = labels()
+    if any("Appointment confirmed" in l for l in labs) and "View" in labs:
+        adb("shell", "input", "swipe", "300", "592", "20", "592", "200")
+        time.sleep(1.2)
+        return not any("Appointment confirmed" in l for l in labels())
+    return True
+
 def tap(*words, exact=False, wait=2.5, skip_header=False):
     # A node can be in the tree while its centre sits below the fold, and
     # `input tap` at that y does nothing at all. Scroll the target into the
     # viewport before tapping instead of reporting a tap that never happened.
     sw, sh = screen_size()
+    dismiss_banner()
     for attempt in range(4):
         offscreen = False
         for x in nodes():
@@ -144,7 +155,9 @@ def tap(*words, exact=False, wait=2.5, skip_header=False):
         if offscreen:
             scroll()
         else:
-            time.sleep(2)
+            # A ListView does not build what is below the fold, so a missing
+            # action may simply be further down the page.
+            scroll()
     say("NOT FOUND:", words)
     return False
 
@@ -637,6 +650,13 @@ except Exception as e:
     records_on = True
     say("could not read the clinic features:", e)
 say("patientRecords on:", records_on)
+if name_tok:
+    # the app holds the profile it loaded at sign-in, so read it again
+    adb("shell", "am", "force-stop", PKG); time.sleep(3)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(11)
+    ensure_app()
+    tap("Settings", wait=4)
+    scroll_top()
 step("settings-long-name")
 say("long name shown:", [l for l in labels() if "\U0001F9B7" in l or "Test-Name" in l or "\u0623\u062d\u0645\u062f" in l][:2])
 say("records row present:", any(l.strip().lower() in ("my records", "سجلاتي الطبية") for l in labels()))
