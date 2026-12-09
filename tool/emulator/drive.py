@@ -232,6 +232,9 @@ def go_home():
     for _ in range(8):
         if at_home():
             return True
+        scroll_top()
+        if at_home():
+            return True
         if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
             continue
         x = tab_bar()
@@ -600,6 +603,17 @@ try:
 except Exception as e:
     before = []
     say("could not read my appointments:", e)
+if not before:
+    # nothing active, so make one to leave stale
+    try:
+        free = free_slots()
+        if free:
+            made = api("POST", "/api/v1/appointments", {"slotId": free[0]["id"]}, mine_tok)
+            before = [made]
+            say("booked one from the api to leave stale:", made.get("id"))
+    except Exception as e:
+        say("could not book one from the api:", e)
+
 if before:
     victim = before[0]
     say("backgrounding on a stale appointment:", victim["id"], victim.get("startsAtLocal"))
