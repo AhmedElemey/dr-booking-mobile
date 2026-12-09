@@ -389,6 +389,69 @@ if OTP:
         else:
             step("no-cancel-button")
             need(False, "the cancel action is reachable on the appointment screen")
+# ---- slot taken mid-booking: another patient takes the slot while this one is on the confirm step
+import json as _json, urllib.request
+
+BASE = "https://moonlight-backend-test.onrender.com"
+OTHER = "+201000000091"
+
+def api(method, path, body=None, token=None):
+    data = _json.dumps(body).encode() if body is not None else None
+    headers = {"content-type": "application/json"}
+    if token:
+        headers["authorization"] = "Bearer " + token
+    req = urllib.request.Request(BASE + path, data=data, method=method, headers=headers)
+    with urllib.request.urlopen(req, timeout=40) as r:
+        raw = r.read().decode()
+        return _json.loads(raw) if raw.strip() else {}
+
+def api_token(phone):
+    return api("POST", "/api/v1/auth/otp/verify", {"phone": phone, "code": OTP})["accessToken"]
+
+def free_slots():
+    j = api("GET", "/api/v1/doctors/dr-bakly-regression/slots?days=7")
+    return [s for d in j.get("days", []) for s in d.get("slots", [])]
+
+ensure_app()
+go_home()
+free = free_slots()
+say("free slots before the race:", [s.get("local") for s in free][:4])
+if free:
+    victim = free[0]
+    tap("All dentists", exact=True, wait=3)
+    race_cards = doctor_cards()
+    race_pick = next((c for c in race_cards if "bakly" in c["label"].lower()), race_cards[0] if race_cards else None)
+    if race_pick:
+        adb("shell", "input", "tap", str(race_pick["x"]), str(race_pick["y"])); time.sleep(4)
+        if tap("Book an appointment", wait=6):
+            chips = slot_chips()
+            if chips:
+                adb("shell", "input", "tap", str(chips[0]["x"]), str(chips[0]["y"])); time.sleep(2)
+                if tap("Continue", wait=6):
+                    step("race-confirm")
+                    other_tok = api_token(OTHER)
+                    taken = api("POST", "/api/v1/appointments", {"slotId": victim["id"]}, other_tok)
+                    say("another patient took the slot:", bool(taken.get("id")))
+                    tap("Send booking request", wait=4)
+                    step("race-after-send")
+                    labs = labels()
+                    told = [l for l in labs if any(k in l.lower() for k in ("taken", "just booked", "another patient", "no longer"))]
+                    back_on_slots = any("Pick a time" in l for l in labs)
+                    say("slot-taken message:", told[:2], "back on the slot list:", back_on_slots)
+                    need(bool(told), "the app says the slot was taken while the patient was confirming")
+                    need(back_on_slots, "the app sends the patient back to pick another time")
+                    if taken.get("id"):
+                        api("POST", "/api/v1/appointments/" + taken["id"] + "/cancel", None, other_tok)
+                        say("cleaned up the other patient's booking")
+                else:
+                    need(False, "the race pass reached the confirm step")
+        else:
+            need(False, "the race pass reached the booking button")
+    else:
+        need(False, "the race pass found the test doctor")
+else:
+    need(False, "the race pass found a free slot to race for")
+
 # ---- waiting list: join a day the doctor is full, then leave it again
 ensure_app()
 go_home()
