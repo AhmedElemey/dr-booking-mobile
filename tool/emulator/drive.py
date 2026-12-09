@@ -250,8 +250,11 @@ if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
     tap("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a", wait=3)
     step("ar2-settings")
     need(any("\u0623\u0641\u0631\u0627\u062f \u0627\u0644\u0639\u0627\u0626\u0644\u0629" in l for l in labels()), "the Arabic settings screen lists the account rows")
-    if tap("English", exact=True, wait=4):
-        step("back-to-english")
+    if not tap("English", exact=True, wait=4):
+        scroll()
+        tap("English", exact=True, wait=4)
+    step("back-to-english")
+    need(any("Find a doctor" in l or "All dentists" in l for l in labels()), "the app switches back to English")
 else:
     need(False, "the Arabic language switch is reachable from the home screen")
 
@@ -413,7 +416,9 @@ step("settings-after-records")
 # ---- language switch and RTL
 ensure_app()
 tap("Find a doctor", wait=3)
-if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
+if any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l for l in labels()):
+    step("home-ar-rtl")
+elif tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
     step("home-ar-rtl")
     need(any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l or "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a" in l for l in labels()), "the app switched to Arabic")
 else:
