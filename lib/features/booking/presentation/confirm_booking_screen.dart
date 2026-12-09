@@ -150,6 +150,14 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       if (issue == BookingIssue.familyMember) {
         ref.invalidate(familyMembersProvider);
       }
+      if (failure.code == Failure.network) {
+        // The inline message sits at the end of a scrolling body, below the
+        // fold on a phone, so a failed request would look like a tap that did
+        // nothing. Say it where the patient is looking; the draft is kept.
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.failureMessage(failure))));
+      }
       if (failure.code == 'CLINIC_CLOSED') {
         ref.invalidate(doctorSlotsProvider(draft.doctor.slug));
         context.go('/doctors/${draft.doctor.slug}/slots');
