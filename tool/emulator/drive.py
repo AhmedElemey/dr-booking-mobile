@@ -364,6 +364,22 @@ if OTP:
                     time.sleep(7)
                     step("after-confirm")
                     booked = True
+                    # Probe: is the confirmation banner sitting over the actions,
+                    # and does a tap on the primary action move the route at all?
+                    sw, sh = screen_size()
+                    for i in range(6):
+                        labs = labels()
+                        btn = next(
+                            (x for x in nodes()
+                             if "go to my appointments" in x["label"].lower()), None)
+                        banner = any("Appointment confirmed" in l for l in labs)
+                        say(f"probe {i}: banner={banner} banner_visible={'View' in labs} "
+                            f"button_y={btn['y'] if btn else None} screen_h={sh}")
+                        if i == 0 and btn and 0 <= btn["y"] < sh:
+                            adb("shell", "input", "tap", str(btn["x"]), str(btn["y"]))
+                            time.sleep(4)
+                            say("after the probe tap:", labels()[:6])
+                        time.sleep(3)
                     # the confirmation actions live at the end of the scroll (PR #30 pins
                     # them); swipe until the primary action is on screen and tap it
                     for _ in range(3):
