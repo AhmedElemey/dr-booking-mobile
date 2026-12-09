@@ -5,7 +5,7 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "shots"
 OTP = os.environ.get("TEST_OTP", "")
-PHONE = "01000000091"  # fake patient; rotate when the per-phone code limit is hit
+PHONE = "01000000021"  # fake patient; rotate when the per-phone code limit is hit
 PKG = "com.drbooking.app.dev"
 subprocess.run(["mkdir", "-p", OUT])
 n = 0
@@ -300,12 +300,18 @@ if tap("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", exact=True, wait=4):
 else:
     need(False, "the Arabic language switch is reachable from the home screen")
 for name, tab in (("appointments", "\u0645\u0648\u0627\u0639\u064a\u062f\u064a"), ("settings", "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a")):
-    if tap(tab, wait=3):
-        step("ar-" + name)
-        need(True, "")
+    go_home()
+    ensure_app()
+    ok = tap(tab, wait=3)
+    step("ar-" + name)
+    labs = labels()
+    signed_out = any("\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0645\u0632" in l for l in labs)
+    if name == "appointments":
+        need(ok and (any("\u0645\u0648\u0627\u0639\u064a\u062f\u064a" in l for l in labs) or signed_out),
+             "the Arabic appointments tab opens (or asks to sign in)")
     else:
-        step("ar-" + name)
-        need(False, f"the Arabic {name} tab opens")
+        need(ok and any("\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a" in l for l in labs),
+             "the Arabic settings tab opens")
 dump_logcat("end")
 say("done")
 if FAILS:
