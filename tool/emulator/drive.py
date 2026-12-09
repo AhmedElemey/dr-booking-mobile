@@ -400,10 +400,13 @@ if wl_target:
     if tap("Book an appointment", wait=6):
         if tap("Join the waiting list", wait=5):
             step("waiting-join-form")
-            joined = tap("Join", "Confirm", "Yes", "Add me", wait=6)
+            joined = tap("OK", exact=True, wait=7)
             step("waiting-joined")
             need(joined, "the waiting list can be joined from the slot screen")
             tap("Done", "Close", "OK", wait=3)
+            if any("Dismiss" in l for l in labels()):
+                tap("Cancel", exact=True, wait=3)
+                say("the join sheet was still open and was dismissed")
             go_home()
             tap("Settings", wait=3)
             if tap("My waiting list", wait=5):
