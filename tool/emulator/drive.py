@@ -30,8 +30,12 @@ def need(cond, what):
     return bool(cond)
 
 def in_app():
-    focus = adb("shell", "dumpsys", "window")
-    return PKG in focus
+    """True only when our activity is the resumed one: dumpsys window still lists a backgrounded app."""
+    act = adb("shell", "dumpsys", "activity", "activities")
+    for line in act.splitlines():
+        if "topResumedActivity" in line or "mResumedActivity" in line:
+            return PKG in line
+    return False
 
 def dump_state(tag):
     """Who is in front and is our process alive: a screen that vanishes needs this before any guess."""
@@ -274,11 +278,12 @@ if tap("My records", "My health", wait=5):
     dump_state("my-health")
     need(not any("Offers and news" in l for l in labels()), "tapping the records row leaves the Settings screen")
     need(any("record" in l.lower() or "health" in l.lower() for l in labels()), "the records screen shows record content")
-    back()
 else:
     need(False, "the My records row is present in Settings")
 ensure_app()
-tap("Settings", wait=3)
+if not tap("Settings", wait=3):
+    go_home()
+    tap("Settings", wait=3)
 if tap("Family members", wait=5):
     step("records-family")
     back()
