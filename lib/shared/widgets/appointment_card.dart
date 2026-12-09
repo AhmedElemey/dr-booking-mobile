@@ -133,7 +133,12 @@ class AppointmentCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              StatusChip(status: appointment.status),
+              // A long status next to the doctor's details squeezes the text
+              // column to nothing on a 320dp phone and overflows the card.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 116),
+                child: StatusChip(status: appointment.status),
+              ),
             ],
           ),
         ),

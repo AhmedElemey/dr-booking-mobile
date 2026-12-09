@@ -80,11 +80,29 @@ class ClinicChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) => _chip(
+        context,
+        theme,
+        // The logo alone is wider than the space a squeezed card leaves for the
+        // chip, so drop it rather than overflow.
+        showLogo: constraints.maxWidth >= 64,
+      ),
+    );
+  }
+
+  Widget _chip(
+    BuildContext context,
+    ThemeData theme, {
+    required bool showLogo,
+  }) {
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ClinicLogo(name: name, logoUrl: logoUrl, size: 28),
-        const SizedBox(width: AppSpacing.sm),
+        if (showLogo) ...[
+          ClinicLogo(name: name, logoUrl: logoUrl, size: 28),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
