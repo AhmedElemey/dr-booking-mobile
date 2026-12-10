@@ -25,6 +25,7 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
     with WidgetsBindingObserver {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<ForegroundPush>? _foregroundPush;
+  Timer? _bannerTimer;
 
   @override
   void initState() {
@@ -39,6 +40,7 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
   @override
   void dispose() {
     _foregroundPush?.cancel();
+    _bannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -66,6 +68,15 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
                 ),
         ),
       );
+    // A banner that carries an action never times out while accessible
+    // navigation is on: Flutter leaves it for the reader to dismiss. With that
+    // setting the confirmation banner stayed over the screen for as long as the
+    // app stayed open, so give it a life of its own, long enough to read and act
+    // on.
+    _bannerTimer?.cancel();
+    _bannerTimer = Timer(const Duration(seconds: 8), () {
+      _messengerKey.currentState?.hideCurrentSnackBar();
+    });
   }
 
   /// The scaffold messenger sits above the app's localizations, so the label
