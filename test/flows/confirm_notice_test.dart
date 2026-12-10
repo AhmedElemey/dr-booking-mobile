@@ -18,9 +18,7 @@ Future<void> _toConfirm(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the confirm notice never promises a wait the clinic does not do', (
-    tester,
-  ) async {
+  testWidgets('the confirm notice never promises a wait', (tester) async {
     await pumpMoonlight(tester, phase2: true);
     await tester.tap(find.byIcon(Icons.event_note_outlined));
     await tester.pumpAndSettle();
