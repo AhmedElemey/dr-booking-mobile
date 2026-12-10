@@ -18,5 +18,15 @@ for _ in $(seq 1 45); do
   sleep 2
 done
 curl -fsS http://127.0.0.1:5267/health -o "${RUNNER_TEMP}/isolated-health.json"
-adb install -r build/app/outputs/flutter-apk/app-dev-debug.apk
+apk=build/app/outputs/flutter-apk/app-dev-debug.apk
+sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK missing}}
+aapt=$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)
+badging=$("$aapt" dump badging "$apk")
+export EMULATOR_APP_ID EMULATOR_APP_ACTIVITY
+EMULATOR_APP_ID=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+EMULATOR_APP_ACTIVITY=$(sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" <<< "$badging")
+[[ -n "$EMULATOR_APP_ID" && -n "$EMULATOR_APP_ACTIVITY" ]]
+adb install -r "$apk"
+adb shell pm path "$EMULATOR_APP_ID"
+echo "Testing APK activity $EMULATOR_APP_ID/$EMULATOR_APP_ACTIVITY"
 python3 tool/emulator/isolated_registration.py shots

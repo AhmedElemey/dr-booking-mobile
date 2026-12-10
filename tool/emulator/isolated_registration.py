@@ -7,6 +7,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+package = os.environ['EMULATOR_APP_ID']
+activity = os.environ['EMULATOR_APP_ACTIVITY']
 
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True)
@@ -87,7 +89,10 @@ def input_field(label, value, hide_keyboard=True):
 
 
 def launch():
-    adb('shell', 'am', 'start', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-p', 'com.drbooking.app.dev')
+    opened = adb('shell', 'am', 'start', '-W', '-n', f'{package}/{activity}')
+    if 'Status: ok' not in opened:
+        say(opened.strip())
+        raise AssertionError('explicit APK activity launch')
     item = until(lambda n: 'EditText' in n['cls'] or n['label'] == 'English', 'language-or-home')
     if item['label'] == 'English':
         tap(item)
@@ -111,14 +116,15 @@ def empty_search():
 
 
 def register():
-    adb('shell', 'am', 'force-stop', 'com.drbooking.app.dev')
-    adb('shell', 'pm', 'clear', 'com.drbooking.app.dev')
+    adb('shell', 'am', 'force-stop', package)
+    adb('shell', 'pm', 'clear', package)
     launch()
     tap(until(lambda n: n['label'].strip().lower().startswith('appointments'), 'appointments-tab'))
     until(visible('Send code'), 'login-form')
     input_field('phone-field', '01000000099')
     tap(until(visible('Send code'), 'send-code'))
     until(visible('Resend code'), 'otp-screen')
+    tap(until(lambda n: 'EditText' in n['cls'], 'otp-entry'))
     # Only this runner's generated fixture code, never printed. Disable screenshots until verification succeeds.
     gesture('text', os.environ['ISOLATED_OTP'])
     until(visible('One last thing'), 'new-patient-profile', capture=False)
@@ -136,6 +142,6 @@ for name, probe in [('empty search', empty_search), ('new patient registration',
         say('PASS:', name)
     except (AssertionError, subprocess.CalledProcessError) as error:
         failed.append(name)
-        say('FAIL:', name, type(error).__name__)
+        say('FAIL:', name, str(error) if isinstance(error, AssertionError) else 'adb command failed')
 if failed:
     raise SystemExit('Failed checkpoints: ' + ', '.join(failed))
