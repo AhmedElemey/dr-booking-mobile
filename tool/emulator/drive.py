@@ -769,16 +769,19 @@ step("settings-after-records")
 # ---- a search that matches nothing says so
 ensure_app()
 go_home()
-tap("Search for a doctor, clinic or specialty", wait=2)
-if type_into_field("zzzzzz"):
-    time.sleep(4)
-    step("search-empty")
-    labs = labels()
-    said = [l for l in labs if ("no " in l.lower() and ("result" in l.lower() or "doctor" in l.lower() or "match" in l.lower())) or "لا توجد" in l or "لم نجد" in l]
-    say("empty search says:", said[:2])
-    need(bool(said), "a search with no matches tells the patient")
-else:
-    need(False, "the search field is reachable from the home screen")
+# The search box is not an EditText node and its hint is truncated in the
+# semantics tree ("Search for a doctor, cli..."), so it is tapped by the part of
+# the hint that does exist and the text goes to whatever took focus.
+time.sleep(6)  # the headline paints before the search box does
+reached = tap("Search for a doctor", "\u0627\u0628\u062d\u062b \u0639\u0646 \u0637\u0628\u064a\u0628", wait=2)
+if reached:
+    adb("shell", "input", "text", "zzzzzz"); time.sleep(4)
+step("search-empty")
+labs = labels()
+said = [l for l in labs if ("no " in l.lower() and ("result" in l.lower() or "doctor" in l.lower() or "match" in l.lower())) or "\u0644\u0627 \u062a\u0648\u062c\u062f" in l or "\u0644\u0645 \u0646\u062c\u062f" in l]
+say("empty search says:", said[:2])
+need(reached, "the search field is reachable from the home screen")
+need(bool(said), "a search with no matches tells the patient")
 
 if name_tok:
     try:
