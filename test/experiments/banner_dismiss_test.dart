@@ -40,9 +40,7 @@ void main() {
   testWidgets('the banner clears itself with animations off', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(
-      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await showBanner(tester);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
