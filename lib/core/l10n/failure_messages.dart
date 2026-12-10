@@ -26,7 +26,10 @@ extension FailureMessage on AppLocalizations {
       'INVALID_TRANSITION' => errInvalidTransition,
       'BOOKING_LIMIT' => errBookingLimit,
       'PHONE_IN_USE' => errPhoneInUse,
-      'RATE_LIMITED' => errRateLimited,
+      'RATE_LIMITED' =>
+        error.retryAfter == null
+            ? errRateLimited
+            : errRateLimitedWait(_waitMinutes(error.retryAfter!)),
       'INTERNAL_ERROR' => errServer,
       'CLINIC_CLOSED' => errClinicClosed,
       'COUPON_INVALID' => couponReasonMessage(CouponReason.parse(error.reason)),
@@ -40,6 +43,10 @@ extension FailureMessage on AppLocalizations {
       _ => errUnknown,
     };
   }
+
+  /// Whole minutes, rounded up, so a wait under a minute never reads as zero.
+  int _waitMinutes(Duration wait) =>
+      wait.inSeconds <= 60 ? 1 : (wait.inSeconds / 60).ceil();
 
   /// Why a coupon code was refused (`reason` of `POST /coupons/validate`).
   String couponReasonMessage(CouponReason? reason) => switch (reason) {

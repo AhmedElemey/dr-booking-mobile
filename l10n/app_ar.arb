@@ -146,6 +146,15 @@
   "errOtpInvalid": "الرمز غير صحيح.",
   "errOtpExpired": "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
   "errRateLimited": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "errRateLimitedWait": "محاولات كثيرة. حاول مرة أخرى بعد {minutes} دقيقة.",
+  "@errRateLimitedWait": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "errSlotTaken": "تم حجز هذا الموعد للتو. اختر موعدًا آخر.",
   "errSlotUnavailable": "هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.",
   "errCancelWindow": "اقترب موعد الحجز ولا يمكن تعديله هنا. من فضلك اتصل بالعيادة.",

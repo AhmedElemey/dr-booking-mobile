@@ -199,6 +199,15 @@
   "errOtpInvalid": "That code is incorrect.",
   "errOtpExpired": "That code has expired. Request a new one.",
   "errRateLimited": "Too many attempts. Please wait a bit and try again.",
+  "errRateLimitedWait": "Too many attempts. Try again in {minutes} minutes.",
+  "@errRateLimitedWait": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "errSlotTaken": "Someone just booked this time. Please pick another one.",
   "errSlotUnavailable": "This time is no longer available. Please pick another one.",
   "errCancelWindow": "It's too close to the appointment to change it here. Please call the clinic.",

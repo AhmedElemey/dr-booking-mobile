@@ -10,6 +10,7 @@ class Failure implements Exception {
     this.detail,
     this.feature,
     this.reason,
+    this.retryAfter,
     this.fieldErrors = const {},
   });
 
@@ -27,6 +28,10 @@ class Failure implements Exception {
 
   /// For `COUPON_INVALID`: why the code was refused (`Expired`, `Exhausted`...).
   final String? reason;
+
+  /// For `RATE_LIMITED`: how long the server asked the caller to wait, read off
+  /// its `Retry-After` header. Null when the server did not say.
+  final Duration? retryAfter;
   final Map<String, List<String>> fieldErrors;
 
   factory Failure.fromDio(DioException error) {
@@ -43,10 +48,15 @@ class Failure implements Exception {
         detail: data['detail'] as String?,
         feature: data['feature'] as String?,
         reason: data['reason'] as String?,
+        retryAfter: _retryAfter(response),
         fieldErrors: _fieldErrors(data['errors']),
       );
     }
-    return Failure(code: _codeForStatus(status), statusCode: status);
+    return Failure(
+      code: _codeForStatus(status),
+      statusCode: status,
+      retryAfter: _retryAfter(response),
+    );
   }
 
   static String _codeForStatus(int? status) => switch (status) {
@@ -57,6 +67,16 @@ class Failure implements Exception {
     final s? when s >= 500 => 'INTERNAL_ERROR',
     _ => unknown,
   };
+
+  /// The `Retry-After` header in seconds. The API answers a refusal with the
+  /// number of seconds left, so a message can say the real wait.
+  static Duration? _retryAfter(Response<dynamic> response) {
+    final seconds = int.tryParse(
+      (response.headers.value('retry-after') ?? '').trim(),
+    );
+    if (seconds == null || seconds <= 0) return null;
+    return Duration(seconds: seconds);
+  }
 
   static Map<String, List<String>> _fieldErrors(Object? raw) {
     if (raw is! Map) return const {};
