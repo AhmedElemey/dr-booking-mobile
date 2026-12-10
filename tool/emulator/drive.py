@@ -216,11 +216,12 @@ def tab_bar():
             return x
     return None
 
+# Only the home tab carries the search field. "Your active bookings" is on the
+# appointments tab as well, so counting it as home made go_home() stop one tab
+# early and every later step looked for the search box on the wrong screen.
 HOME_MARKERS = (
     "Search for a doctor, clinic or specialty",
     "\u0627\u0628\u062d\u062b \u0639\u0646 \u0637\u0628\u064a\u0628",
-    "Your active bookings",
-    "\u062d\u062c\u0648\u0632\u0627\u062a\u0643 \u0627\u0644\u0646\u0634\u0637\u0629",
 )
 
 def at_home():
