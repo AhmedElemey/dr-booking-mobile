@@ -773,6 +773,7 @@ go_home()
 # semantics tree ("Search for a doctor, cli..."), so it is tapped by the part of
 # the hint that does exist and the text goes to whatever took focus.
 time.sleep(6)  # the headline paints before the search box does
+scroll_top()   # the home feed restores scrolled, which puts the search box above the fold
 reached = tap("Search for a doctor", "\u0627\u0628\u062d\u062b \u0639\u0646 \u0637\u0628\u064a\u0628", wait=2)
 if reached:
     adb("shell", "input", "text", "zzzzzz"); time.sleep(4)
