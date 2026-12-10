@@ -538,7 +538,7 @@
     }
   },
   "sendBookingRequest": "Send booking request",
-  "pendingNotice": "Your request is waiting for the clinic's confirmation. Pay at the clinic at the time of the visit.",
+  "pendingNotice": "Pay at the clinic at the time of the visit. The appointment status shows in My appointments.",
   "stepOf": "Step {current} of {total}",
   "allSpecialties": "All specialties",
   "supportTitle": "Support",

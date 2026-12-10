@@ -380,7 +380,7 @@
     }
   },
   "sendBookingRequest": "إرسال طلب الحجز",
-  "pendingNotice": "طلبك بانتظار تأكيد العيادة. الدفع في العيادة وقت الزيارة.",
+  "pendingNotice": "الدفع في العيادة وقت الزيارة. حالة الحجز تظهر في مواعيدي.",
   "stepOf": "خطوة {current} من {total}",
   "allSpecialties": "كل التخصصات",
   "supportTitle": "الدعم",

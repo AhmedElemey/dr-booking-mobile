@@ -188,7 +188,9 @@ class BookingLimitNotice extends StatelessWidget {
   }
 }
 
-/// Yellow notice on the confirm screen: the request waits for the clinic.
+/// Yellow notice on the confirm screen: payment and where the status shows.
+/// The wording has to hold for an auto-confirming clinic and for one that
+/// reviews each request, so it never promises a wait.
 class PendingConfirmationNotice extends StatelessWidget {
   const PendingConfirmationNotice({super.key});
 
