@@ -91,15 +91,16 @@ def input_field(label, value, hide_keyboard=True):
 def launch():
     opened = adb('shell', 'am', 'start', '-W', '-n', f'{package}/{activity}')
     if 'Status: ok' not in opened:
-        say(opened.strip())
-        raise AssertionError('explicit APK activity launch')
-    item = until(lambda n: 'EditText' in n['cls'] or n['label'] == 'English', 'language-or-home')
+        say('ADB did not confirm launch before its timeout; waiting for the actual UI')
+    item = until(lambda n: 'EditText' in n['cls'] or n['label'] == 'English', 'language-or-home', duration=65)
     if item['label'] == 'English':
         tap(item)
     return until(lambda n: 'EditText' in n['cls'], 'home-search')
 
 
 def empty_search():
+    adb('shell', 'am', 'force-stop', package)
+    adb('shell', 'pm', 'clear', package)
     home = launch()
     checkpoint('01-fresh-home')
     tap(home)
@@ -136,7 +137,7 @@ def register():
 
 
 failed = []
-for name, probe in [('empty search', empty_search), ('new patient registration', register)]:
+for name, probe in [('new patient registration', register), ('empty search', empty_search)]:
     try:
         probe()
         say('PASS:', name)
