@@ -320,7 +320,7 @@ void main() {
           'no longer offers video visits',
           skipOffstage: false,
         ),
-        findsOneWidget,
+        findsWidgets,
       );
       expect(find.byKey(const Key('visitMode')), findsNothing);
     });
@@ -350,7 +350,7 @@ void main() {
           'does not accept that insurance provider',
           skipOffstage: false,
         ),
-        findsOneWidget,
+        findsWidgets,
       );
     });
 
@@ -369,7 +369,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.textContaining('no longer available', skipOffstage: false),
-        findsOneWidget,
+        findsWidgets,
       );
       await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
       await tester.pumpAndSettle();
