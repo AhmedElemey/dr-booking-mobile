@@ -11,6 +11,7 @@ import 'core/l10n/locale_controller.dart';
 import 'core/push/push_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/appointments/presentation/appointments_providers.dart';
 import 'features/clinic_config/presentation/features_controller.dart';
 import 'features/payments/presentation/payment_flow.dart';
 
@@ -25,6 +26,7 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
     with WidgetsBindingObserver {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<ForegroundPush>? _foregroundPush;
+  Timer? _bannerTimer;
 
   @override
   void initState() {
@@ -39,6 +41,7 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
   @override
   void dispose() {
     _foregroundPush?.cancel();
+    _bannerTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -66,6 +69,15 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
                 ),
         ),
       );
+    // A banner that carries an action never times out while accessible
+    // navigation is on: Flutter leaves it for the reader to dismiss. With that
+    // setting the confirmation banner stayed over the screen for as long as the
+    // app stayed open, so give it a life of its own, long enough to read and act
+    // on.
+    _bannerTimer?.cancel();
+    _bannerTimer = Timer(const Duration(seconds: 8), () {
+      _messengerKey.currentState?.hideCurrentSnackBar();
+    });
   }
 
   /// The scaffold messenger sits above the app's localizations, so the label
@@ -87,6 +99,10 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
     if (state == AppLifecycleState.resumed) {
       ref.read(featuresProvider.notifier).refresh();
       ref.read(paymentFlowProvider.notifier).refreshPending();
+      // The clinic can cancel or move a visit while the app is away. A card
+      // that still says "Confirmed" for a visit that no longer exists is worse
+      // than the brief spinner a re-read costs.
+      ref.read(appointmentsRevisionProvider.notifier).bump();
     }
   }
 
