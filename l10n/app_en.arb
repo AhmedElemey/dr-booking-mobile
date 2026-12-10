@@ -176,7 +176,7 @@
   "guestSettingsPrompt": "Sign in to book and manage appointments.",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "This permanently deletes your account and signs you out on every device. If you have clinic history, contact support for help.",
+  "deleteAccountBody": "If deletion can go ahead, it signs you out everywhere, cancels upcoming visits, and leaves eligible past visits with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
   "accountDeleted": "Your account was deleted.",
   "loggedOut": "You are logged out.",
   "errNetwork": "Can't reach {brand}. Check your connection and try again.",
