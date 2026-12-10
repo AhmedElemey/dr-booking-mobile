@@ -14,8 +14,8 @@ abstract final class Brand {
   static const clinicId = '';
   static const nameAr = 'دكتور بوكينج';
   static const nameEn = 'Dr-booking';
-  static const taglineAr = 'احجز طبيب أسنانك في دقيقة';
-  static const taglineEn = 'Book your dentist in a minute';
+  static const taglineAr = 'احجز موعدًا مع طبيب في دقيقة';
+  static const taglineEn = 'Book your doctor in a minute';
   static const primary = Color(0xFF0F766E);
   static const accent = Color(0xFFCCFBF1);
   static const supportPhone = '+201019816854';

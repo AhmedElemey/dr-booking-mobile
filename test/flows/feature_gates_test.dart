@@ -123,7 +123,7 @@ void main() {
 
       expect(find.byKey(const Key('chooseEnglish')), findsNothing);
       expect(find.byKey(const Key('switchLanguage')), findsNothing);
-      expect(find.text('ابحث عن طبيب أسنان واحجز في دقائق'), findsOneWidget);
+      expect(find.text('ابحث عن طبيب واحجز في دقائق'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.byType(Scaffold).first)),
         TextDirection.rtl,
@@ -140,7 +140,7 @@ void main() {
           featuresOverride((f) => f.copyWith(englishLanguage: false)),
         ],
       );
-      expect(find.text('ابحث عن طبيب أسنان واحجز في دقائق'), findsOneWidget);
+      expect(find.text('ابحث عن طبيب واحجز في دقائق'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
