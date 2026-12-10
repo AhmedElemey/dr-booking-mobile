@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/core/config/brand.g.dart';
 import 'package:moonlight/core/config/env.dart';
 import 'package:moonlight/core/mock/mock_api_adapter.dart';
+import 'package:moonlight/core/storage/token_store.dart';
 import 'package:moonlight/features/auth/data/auth_repository.dart';
 import 'package:moonlight/features/auth/domain/app_user.dart';
 import 'package:moonlight/features/auth/presentation/auth_controller.dart';
 
+import '../support/fake_adapter.dart';
 import '../support/pump_app.dart';
 
 Future<void> _goToLogin(WidgetTester tester) async {
@@ -52,6 +54,48 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final flavor in AppFlavor.values) {
+    testWidgets('demo code toast visibility for $flavor', (tester) async {
+      var requests = 0;
+      final adapter = FakeAdapter(
+        (_) =>
+            jsonResponse({'demoCode': requests++ == 0 ? '012345' : '065432'}),
+      );
+      await pumpMoonlight(
+        tester,
+        env: Env(
+          flavor: flavor,
+          apiBaseUrl: 'https://mock.drbooking.local',
+          useMockApi: true,
+        ),
+        overrides: [
+          authRepositoryProvider.overrideWithValue(
+            AuthRepository(testDio(adapter), InMemoryTokenStore()),
+          ),
+        ],
+      );
+      await _goToLogin(tester);
+      await tester.enterText(
+        find.byKey(const Key('phoneField')),
+        '01000000099',
+      );
+      await tester.tap(find.byKey(const Key('sendCode')));
+      await pumpUi(tester);
+      expect(find.byKey(const Key('otpField')), findsOneWidget);
+      expect(
+        find.text('Demo code: 012345'),
+        flavor == AppFlavor.dev ? findsOneWidget : findsNothing,
+      );
+      await tester.pump(const Duration(seconds: 61));
+      await tester.tap(find.byKey(const Key('resendCode')));
+      await pumpUi(tester);
+      expect(
+        find.text('Demo code: 065432'),
+        flavor == AppFlavor.dev ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('a guest redirected to login can leave it without signing in', (
     tester,

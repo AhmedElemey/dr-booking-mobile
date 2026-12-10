@@ -11,6 +11,7 @@ import '../../../core/config/brand_l10n.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../data/auth_repository.dart';
 import '../domain/phone_number.dart';
+import 'demo_otp_toast.dart';
 
 /// Step 1 of login: the patient's Egyptian mobile number.
 class PhoneScreen extends ConsumerStatefulWidget {
@@ -52,8 +53,9 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
         _sending = false;
         _error = l10n.failureMessage(failure);
       }),
-      (_) {
+      (code) {
         setState(() => _sending = false);
+        showDemoOtpToast(context, ref, code);
         final from = widget.from;
         context.push(
           Uri(

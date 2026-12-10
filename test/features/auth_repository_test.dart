@@ -15,9 +15,22 @@ void main() {
       final result = await repo.requestOtp('+201012345678');
 
       expect(result.isRight(), isTrue);
+      expect(result.fold((_) => 'unexpected error', (code) => code), isNull);
       final request = adapter.requests.single;
       expect(request.path, '/auth/otp/request');
       expect(request.data, {'phone': '+201012345678'});
+    });
+
+    test('requestOtp extracts only a valid demo code', () async {
+      for (final payload in ['012345', 'not-a-code', 123456]) {
+        final adapter = FakeAdapter((_) => jsonResponse({'demoCode': payload}));
+        final repo = AuthRepository(testDio(adapter), InMemoryTokenStore());
+        final result = await repo.requestOtp('+201000000099');
+        expect(
+          result.fold((_) => 'unexpected error', (code) => code),
+          payload == '012345' ? '012345' : null,
+        );
+      }
     });
 
     test('verifyOtp stores the tokens and returns the user', () async {

@@ -41,6 +41,8 @@
   "phoneLabel": "Mobile number",
   "phoneHint": "01012345678",
   "phoneInvalid": "Enter a valid Egyptian mobile number.",
+  "demoOtpCode": "Demo code: {code}",
+  "@demoOtpCode": {"placeholders": {"code": {"type": "String"}}},
   "sendCode": "Send code",
   "continueAsGuest": "Continue as guest",
   "otpTitle": "Enter the code",

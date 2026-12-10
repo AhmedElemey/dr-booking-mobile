@@ -15,6 +15,8 @@ import '../data/auth_repository.dart';
 import '../domain/phone_number.dart';
 import 'auth_controller.dart';
 
+import 'demo_otp_toast.dart';
+
 /// Step 2 of login: the 6-digit code. On success the router's auth redirect
 /// moves on (to the profile form for new users, otherwise back to `from`).
 class OtpScreen extends ConsumerStatefulWidget {
@@ -118,8 +120,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     if (!mounted) return;
     result.fold(
       (failure) => setState(() => _error = l10n.failureMessage(failure)),
-      (_) {
+      (code) {
         setState(() => _error = null);
+        showDemoOtpToast(context, ref, code);
         _startTimer();
       },
     );

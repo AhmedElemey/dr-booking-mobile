@@ -25,6 +25,7 @@
   "phoneLabel": "رقم الهاتف المحمول",
   "phoneHint": "01012345678",
   "phoneInvalid": "أدخل رقم هاتف محمول مصري صحيح.",
+  "demoOtpCode": "كود الاختبار: {code}",
   "sendCode": "إرسال الرمز",
   "continueAsGuest": "المتابعة كزائر",
   "otpTitle": "أدخل رمز التحقق",

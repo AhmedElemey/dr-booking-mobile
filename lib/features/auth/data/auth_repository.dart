@@ -21,12 +21,14 @@ class AuthRepository {
 
   static final _anonymous = Options(extra: {skipAuthKey: true});
 
-  ApiResult<void> requestOtp(String phone) => guardApi(() async {
-    await _dio.post<void>(
+  ApiResult<String?> requestOtp(String phone) => guardApi(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
       '/auth/otp/request',
       data: {'phone': phone},
       options: _anonymous,
     );
+    final code = response.data?['demoCode'];
+    return code is String && RegExp(r'^[0-9]{6}$').hasMatch(code) ? code : null;
   });
 
   /// Verifies the code, stores the token pair and returns the user.
