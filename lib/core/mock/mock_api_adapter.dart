@@ -1182,9 +1182,14 @@ class MockApiAdapter implements HttpClientAdapter {
 
   List<Map<String, dynamic>> _promotions(String lang) {
     final now = _clinicNow();
+    // Every demo offer belongs to the one mock clinic, and says so.
+    final clinic = _clinicJson(lang);
     return [
       for (final o in mockOffers)
         {
+          'clinicId': clinic['id'],
+          'clinicName': clinic['name'],
+          'clinicSlug': clinic['slug'],
           'code': o.code,
           'title': lang == 'en' ? o.titleEn : o.titleAr,
           'description': lang == 'en' ? o.descriptionEn : o.descriptionAr,

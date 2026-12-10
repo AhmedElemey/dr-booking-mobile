@@ -11,16 +11,32 @@ final promotionsProvider = FutureProvider.autoDispose<List<Promotion>>((ref) {
   return ref.watch(promotionsRepositoryProvider).offers().unwrap();
 });
 
-/// A code the patient picked from an offer; the confirm screen starts with it.
-class SelectedCouponController extends Notifier<String?> {
-  @override
-  String? build() => null;
+/// A code the patient picked from an offer, with the clinic it belongs to: a
+/// code works only at its own clinic, so the confirm step may only start with
+/// it when the doctor being booked is in that clinic.
+class SelectedCoupon {
+  const SelectedCoupon({required this.code, this.clinicId});
 
-  void select(String code) => state = code;
+  final String code;
+  final String? clinicId;
+}
+
+/// Whether a picked code may be pre-filled for a doctor in [clinicId]. A code
+/// with no clinic (older payloads) keeps the old behaviour.
+bool couponAppliesToClinic(SelectedCoupon? saved, String? clinicId) =>
+    saved != null && (saved.clinicId == null || saved.clinicId == clinicId);
+
+class SelectedCouponController extends Notifier<SelectedCoupon?> {
+  @override
+  SelectedCoupon? build() => null;
+
+  void select(String code, {String? clinicId}) =>
+      state = SelectedCoupon(code: code, clinicId: clinicId);
+
   void clear() => state = null;
 }
 
 final selectedCouponProvider =
-    NotifierProvider<SelectedCouponController, String?>(
+    NotifierProvider<SelectedCouponController, SelectedCoupon?>(
       SelectedCouponController.new,
     );

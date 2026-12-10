@@ -355,6 +355,15 @@
     }
   },
   "offersTitle": "Offers",
+  "offerAtClinic": "Only at {clinic}",
+  "@offerAtClinic": {
+    "placeholders": {
+      "clinic": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicOffersTitle": "Offers at this clinic",
   "offerCode": "Code {code}",
   "@offerCode": {
     "placeholders": {
