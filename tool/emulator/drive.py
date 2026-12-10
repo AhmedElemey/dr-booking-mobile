@@ -241,41 +241,41 @@ def dismiss_snackbar():
     return not left
 
 
-def go_home():
-    """A pushed screen keeps the tab bar visible but swallows taps on it, so leave it first.
-    Only the home screen has the search field, so stop when that is on screen."""
-    for _ in range(8):
+def wait_for_home(seconds=40):
+    """Poll for the one anchor every screen reaches after a restart: the home tab's search field."""
+    deadline = time.time() + seconds
+    while time.time() < deadline:
         if at_home():
             return True
-        scroll_top()
-        if at_home():
+        time.sleep(3)
+    return False
+
+
+def go_home(attempts=2):
+    """Reach the home tab, or fail the run loudly.
+
+    A pushed screen keeps the tab bar visible but swallows taps on it, and the
+    waiting-list screen carries no Back label at all. Tapping and scrolling on
+    such a screen burned minutes per call, so two runs died at the job timeout
+    instead of reporting a result. Try one cheap way out, then restart the app
+    and wait for the home anchor: bounded, and a missing anchor is a failed
+    step with a screenshot rather than a silent hang.
+    """
+    if at_home():
+        return True
+    if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2) and wait_for_home(8):
+        return True
+    for _ in range(attempts):
+        say("go_home: restarting the app to reach the home tab")
+        adb("shell", "am", "force-stop", PKG); time.sleep(2)
+        adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+        if wait_for_home(40):
             return True
-        if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
-            continue
-        # The tab bar's own node swallows a tap from time to time; the tab's
-        # label does not, and every tab label ends with its position.
-        if tap("Tab 1 of 3", "\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u0628\u0648\u064a\u0628 \u0661", wait=3):
-            continue
-        x = tab_bar()
-        if x:
-            adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
-    # Nothing on screen leads home: the waiting-list screen keeps neither a Back
-    # label nor the tab label, so the walk sat there until the job timed out.
-    # Restart the app instead of retrying a screen that cannot move.
-    say("go_home: no way back on screen, restarting the app")
-    adb("shell", "am", "force-stop", PKG); time.sleep(2)
-    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(9)
-    ensure_app()
-    for _ in range(3):
-        if at_home():
-            return True
-        scroll_top()
-        if at_home():
-            return True
-        if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
-            continue
-        time.sleep(2)
-    return at_home()
+    shot("go-home-no-anchor")
+    dump_state("go-home-no-anchor")
+    need(False, "the app reaches its home screen after a restart (search field on the home tab)")
+    return False
+
 
 go_home()
 
@@ -740,7 +740,7 @@ if name_tok:
     scroll_top()
 step("settings-long-name")
 say("long name shown:", [l for l in labels() if "\U0001F9B7" in l or "Test-Name" in l or "\u0623\u062d\u0645\u062f" in l][:2])
-say("records row present:", any(l.strip().lower() in ("my records", "سجلاتي الطبية") for l in labels()))
+say("records row present:", any(l.strip().lower() in ("my health", "my records", "سجلاتي الطبية") for l in labels()))
 if not records_on:
     say("skipping the records check: the clinic has patientRecords off")
 elif tap("My records", "My health", wait=5):
