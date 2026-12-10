@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/core/l10n/failure_messages.dart';
 import 'package:moonlight/core/l10n/generated/app_localizations.dart';
