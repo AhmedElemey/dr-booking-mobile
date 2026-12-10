@@ -17,6 +17,9 @@ class Promotion {
     this.validTo,
     this.doctorId,
     this.serviceId,
+    this.clinicId,
+    this.clinicName,
+    this.clinicSlug,
   });
 
   final String code;
@@ -30,6 +33,12 @@ class Promotion {
   final String? doctorId;
   final String? serviceId;
 
+  /// The clinic the code belongs to. A code works only there, so the card says
+  /// so and takes the patient into that clinic. Null on older payloads.
+  final String? clinicId;
+  final String? clinicName;
+  final String? clinicSlug;
+
   factory Promotion.fromJson(Map<String, dynamic> json) => Promotion(
     code: json['code'] as String,
     title: json['title'] as String,
@@ -39,6 +48,9 @@ class Promotion {
     validTo: (json['validTo'] as String?)?.substring(0, 10),
     doctorId: json['doctorId'] as String?,
     serviceId: json['serviceId'] as String?,
+    clinicId: json['clinicId'] as String?,
+    clinicName: json['clinicName'] as String?,
+    clinicSlug: json['clinicSlug'] as String?,
   );
 }
 

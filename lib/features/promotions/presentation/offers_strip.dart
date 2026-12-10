@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
@@ -30,7 +31,7 @@ class OffersStrip extends ConsumerWidget {
         Text(l10n.offersTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: 12),
         SizedBox(
-          height: 176,
+          height: 196,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: offers.length,
@@ -44,9 +45,13 @@ class OffersStrip extends ConsumerWidget {
 }
 
 class OfferCard extends ConsumerWidget {
-  const OfferCard({super.key, required this.offer});
+  const OfferCard({super.key, required this.offer, this.insideClinic = false});
 
   final Promotion offer;
+
+  /// True on the clinic's own page: the clinic is obvious there, and tapping
+  /// only picks the code up rather than opening the clinic again.
+  final bool insideClinic;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,7 +71,17 @@ class OfferCard extends ConsumerWidget {
         child: InkWell(
           key: Key('offer-${offer.code}'),
           onTap: () {
-            ref.read(selectedCouponProvider.notifier).select(offer.code);
+            ref
+                .read(selectedCouponProvider.notifier)
+                .select(offer.code, clinicId: offer.clinicId);
+            // A code belongs to one clinic: the card takes the patient there so
+            // the code is waiting in its place at checkout instead of being
+            // refused at another clinic.
+            final slug = offer.clinicSlug;
+            if (!insideClinic && slug != null && slug.isNotEmpty) {
+              context.push('/clinics/$slug');
+              return;
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(l10n.offerSaved(offer.code))),
             );
@@ -92,6 +107,20 @@ class OfferCard extends ConsumerWidget {
                     color: theme.colorScheme.onSecondaryContainer,
                   ),
                 ),
+                if (!insideClinic && (offer.clinicName ?? '').isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 2),
+                    child: Text(
+                      l10n.offerAtClinic(offer.clinicName!),
+                      key: const Key('offerClinic'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSecondaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 if ((offer.description ?? '').isNotEmpty)
                   Text(
                     offer.description!,

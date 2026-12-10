@@ -12,6 +12,9 @@ import '../../../shared/widgets/clinic_chip.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/doctor_card.dart';
 import '../../booking/presentation/booking_limits.dart';
+import '../../promotions/domain/promotion.dart';
+import '../../promotions/presentation/offers_strip.dart';
+import '../../promotions/presentation/promotions_providers.dart';
 import '../../search/domain/doctor_query.dart';
 import '../../search/presentation/search_providers.dart';
 import '../data/clinic_repository.dart';
@@ -197,6 +200,32 @@ class ClinicScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
+                    // The offers that belong to this clinic, in its own page: a
+                    // code shown here is valid here.
+                    if (_offersFor(ref, clinic.id).isNotEmpty) ...[
+                      Text(
+                        l10n.clinicOffersTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(
+                        height: 196,
+                        child: ListView.separated(
+                          key: const Key('clinicOffers'),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _offersFor(ref, clinic.id).length,
+                          separatorBuilder: (context, _) =>
+                              const SizedBox(width: 12),
+                          itemBuilder: (context, index) => OfferCard(
+                            offer: _offersFor(ref, clinic.id)[index],
+                            insideClinic: true,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                    ],
                     Text(
                       l10n.clinicDoctorsTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -214,6 +243,14 @@ class ClinicScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// The public offers that belong to this clinic. A code works only at the
+  /// clinic it was made for, so nothing from another clinic is listed here.
+  List<Promotion> _offersFor(WidgetRef ref, String clinicId) => [
+    for (final offer
+        in ref.watch(promotionsProvider).value ?? const <Promotion>[])
+      if (offer.clinicId == clinicId) offer,
+  ];
 
   /// Address, city and region, without repeating the ones that are empty.
   String _where(ClinicPage clinic) => [

@@ -53,7 +53,17 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
   InsuranceProvider? _insurer;
   String _couponCode = '';
   CouponValidation? _coupon;
-  late final String? _savedCoupon = ref.read(selectedCouponProvider);
+  late final SelectedCoupon? _savedCoupon = ref.read(selectedCouponProvider);
+
+  /// The picked offer's code, only when it belongs to the clinic being booked:
+  /// a code for another clinic is never put in front of the patient here.
+  String? get _initialCoupon =>
+      couponAppliesToClinic(
+        _savedCoupon,
+        ref.read(bookingDraftProvider)?.doctor.clinic?.id,
+      )
+      ? _savedCoupon!.code
+      : null;
   bool _booking = false;
   String? _error;
 
@@ -395,7 +405,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
             CouponField(
               doctorId: doctor.id,
               serviceId: _service?.id,
-              initialCode: _savedCoupon,
+              initialCode: _initialCoupon,
               canValidate: !isGuest,
               onNeedsSignIn: () => context.push(
                 Uri(

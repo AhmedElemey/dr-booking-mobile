@@ -252,6 +252,8 @@
   "ratingSemantics": "{rating} من 5 نجوم",
   "ratingCount": "({count})",
   "offersTitle": "العروض",
+  "offerAtClinic": "في {clinic} فقط",
+  "clinicOffersTitle": "عروض هذه العيادة",
   "offerCode": "الكود {code}",
   "offerValidUntil": "ساري حتى {date}",
   "offerPercent": "خصم {value}٪",
