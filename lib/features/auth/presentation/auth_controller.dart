@@ -2,7 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/push/push_registrar.dart';
+import '../../../core/network/failure.dart';
+import '../../appointments/presentation/appointments_providers.dart';
+import '../../booking/presentation/booking_providers.dart';
+import '../../family/presentation/family_providers.dart';
 import '../../profile/data/profile_repository.dart';
+import '../../records/presentation/records_screen.dart';
+import '../../waiting_list/presentation/waiting_list_providers.dart';
 import '../data/auth_repository.dart';
 import '../domain/app_user.dart';
 
@@ -42,6 +48,23 @@ class AuthController extends AsyncNotifier<AppUser?> {
     await ref.read(pushRegistrarProvider).onLogout();
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
+  }
+
+  /// The server must confirm deletion before we clear the local session.
+  ApiResult<void> deleteAccount() async {
+    final result = await ref.read(profileRepositoryProvider).deleteAccount();
+    if (result.isLeft()) return result;
+    await ref.read(authRepositoryProvider).clearTokens();
+    await ref.read(pushRegistrarProvider).onLogout(accountDeleted: true);
+    state = const AsyncData(null);
+    ref.invalidate(bookingDraftProvider);
+    ref.invalidate(lastBookingProvider);
+    ref.invalidate(appointmentListProvider);
+    ref.invalidate(appointmentProvider);
+    ref.invalidate(familyMembersProvider);
+    ref.invalidate(recordsProvider);
+    ref.invalidate(waitingListProvider);
+    return result;
   }
 
   /// The refresh token was rejected: back to guest, tokens already cleared.

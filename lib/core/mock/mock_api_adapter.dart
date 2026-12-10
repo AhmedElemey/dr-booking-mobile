@@ -497,6 +497,20 @@ class MockApiAdapter implements HttpClientAdapter {
       return (204, null);
     }
     if (path == '/me') {
+      if (method == 'DELETE') {
+        if (_user.phone != newUserPhone) {
+          throw _MockError(
+            409,
+            'ACCOUNT_DELETE_REQUIRES_SUPPORT',
+            lang == 'en'
+                ? 'This account has clinic history. Contact support for help deleting it.'
+                : 'لهذا الحساب سجل لدى العيادة. تواصل مع الدعم للمساعدة في حذفه.',
+          );
+        }
+        _validAccess = _validRefresh = null;
+        _user = _MockUser.demo();
+        return (204, null);
+      }
       if (method == 'PUT') {
         _user = _user.copyWith(
           fullName: body['fullName'] as String?,

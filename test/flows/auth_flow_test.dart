@@ -150,6 +150,74 @@ void main() {
     expect(find.text('My appointments'), findsOneWidget);
   });
 
+  Future<void> openDeleteAccount(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    final button = find.byKey(const Key('deleteAccount'));
+    await tester.scrollUntilVisible(
+      button,
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+  }
+
+  testWidgets('signup, cancel deletion, then delete and return to guest', (
+    tester,
+  ) async {
+    await pumpMoonlight(tester);
+    await _goToLogin(tester);
+    await signInViaUi(tester, phone: MockApiAdapter.newUserPhone);
+    await tester.enterText(
+      find.byKey(const Key('nameField')),
+      'REG Delete Test',
+    );
+    await tester.tap(find.byKey(const Key('saveName')));
+    await pumpUi(tester);
+    await tester.pumpAndSettle();
+    final repo = containerOf(tester).read(authRepositoryProvider);
+
+    await openDeleteAccount(tester);
+    await tester.tap(find.byKey(const Key('cancelDeleteAccount')));
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(repo.hasTokens), isTrue);
+    expect(find.byKey(const Key('settingsSignIn')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('deleteAccount')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmDeleteAccount')));
+    await pumpUi(tester, steps: 35);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settingsSignIn')), findsOneWidget);
+    expect(await tester.runAsync(repo.hasTokens), isFalse);
+  });
+
+  testWidgets(
+    'clinic history blocks deletion without signing the patient out',
+    (tester) async {
+      await pumpMoonlight(tester);
+      await _goToLogin(tester);
+      await signInViaUi(tester);
+      await openDeleteAccount(tester);
+      await tester.tap(find.byKey(const Key('confirmDeleteAccount')));
+      await pumpUi(tester);
+      expect(
+        find.textContaining('This account has clinic history.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('settingsSignIn')), findsNothing);
+      final repo = containerOf(tester).read(authRepositoryProvider);
+      expect(await tester.runAsync(repo.hasTokens), isTrue);
+    },
+  );
+
   testWidgets('logout returns to guest browsing', (tester) async {
     await pumpMoonlight(tester);
     await _goToLogin(tester);

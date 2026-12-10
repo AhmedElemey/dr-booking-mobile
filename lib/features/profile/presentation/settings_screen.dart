@@ -169,6 +169,7 @@ class SettingsScreen extends ConsumerWidget {
               icon: const Icon(Icons.logout),
               label: Text(l10n.logout),
             ),
+            if (user.isPatient) const _DeleteAccountButton(),
           ],
         ],
       ),
@@ -218,6 +219,73 @@ class SettingsScreen extends ConsumerWidget {
     if (confirmed != true) return;
     await ref.read(authControllerProvider.notifier).logout();
     messenger.showSnackBar(SnackBar(content: Text(l10n.loggedOut)));
+  }
+}
+
+class _DeleteAccountButton extends ConsumerStatefulWidget {
+  const _DeleteAccountButton();
+
+  @override
+  ConsumerState<_DeleteAccountButton> createState() =>
+      _DeleteAccountButtonState();
+}
+
+class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
+  bool _busy = false;
+
+  Future<void> _delete() async {
+    setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final controller = ref.read(authControllerProvider.notifier);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountBody),
+        actions: [
+          TextButton(
+            key: const Key('cancelDeleteAccount'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('confirmDeleteAccount'),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.deleteAccount),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (confirmed == true) {
+      final result = await controller.deleteAccount();
+      if (messenger.mounted) {
+        final message = result.fold(
+          l10n.failureMessage,
+          (_) => l10n.accountDeleted,
+        );
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextButton.icon(
+      key: const Key('deleteAccount'),
+      style: TextButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.error,
+      ),
+      onPressed: _busy ? null : _delete,
+      icon: const Icon(Icons.delete_outline),
+      label: Text(l10n.deleteAccount),
+    );
   }
 }
 
