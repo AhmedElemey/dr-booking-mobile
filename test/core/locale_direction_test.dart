@@ -21,7 +21,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(directionOf(tester), TextDirection.ltr);
-    expect(find.text('Find a dentist and book in minutes'), findsOneWidget);
+    expect(find.text('Find a doctor and book in minutes'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('language'), 'en');
   });
@@ -32,7 +32,7 @@ void main() {
     await pumpMoonlight(tester, language: 'ar');
 
     expect(directionOf(tester), TextDirection.rtl);
-    expect(find.text('ابحث عن طبيب أسنان واحجز في دقائق'), findsOneWidget);
+    expect(find.text('ابحث عن طبيب واحجز في دقائق'), findsOneWidget);
     expect(find.text('اختر لغتك'), findsNothing);
   });
 
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(directionOf(tester), TextDirection.ltr);
-    expect(find.text('Find a dentist and book in minutes'), findsOneWidget);
+    expect(find.text('Find a doctor and book in minutes'), findsOneWidget);
     // Server-provided catalog text reloads in the new language too.
     expect(find.text('General Dentistry'), findsOneWidget);
 

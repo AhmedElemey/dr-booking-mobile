@@ -3,8 +3,8 @@
   "slug": "drbooking",
   "name": { "ar": "دكتور بوكينج", "en": "Dr-booking" },
   "tagline": {
-    "ar": "احجز طبيب أسنانك في دقيقة",
-    "en": "Book your dentist in a minute"
+    "ar": "احجز موعدًا مع طبيب في دقيقة",
+    "en": "Book your doctor in a minute"
   },
   "colors": { "primary": "#0F766E", "accent": "#CCFBF1" },
   "logo": "branding/logo.svg",

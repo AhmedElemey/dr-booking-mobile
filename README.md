@@ -1,6 +1,6 @@
 # drbooking-mobile
 
-Patient app for Dr booking, a dentist reservation platform. Flutter with Riverpod, go_router, Dio and fpdart, organised as `lib/features/<feature>/{data,domain,presentation}`. The product spec lives in [moonlight-backend/docs/SPEC.md](https://github.com/AhmedElemey/moonlight-backend/blob/main/docs/SPEC.md).
+Patient app for Dr booking, a doctor booking platform. Flutter with Riverpod, go_router, Dio and fpdart, organised as `lib/features/<feature>/{data,domain,presentation}`. The product spec lives in [moonlight-backend/docs/SPEC.md](https://github.com/AhmedElemey/moonlight-backend/blob/main/docs/SPEC.md).
 
 ## Run
 
