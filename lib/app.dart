@@ -11,6 +11,7 @@ import 'core/l10n/locale_controller.dart';
 import 'core/push/push_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/appointments/presentation/appointments_providers.dart';
 import 'features/clinic_config/presentation/features_controller.dart';
 import 'features/payments/presentation/payment_flow.dart';
 
@@ -98,6 +99,10 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
     if (state == AppLifecycleState.resumed) {
       ref.read(featuresProvider.notifier).refresh();
       ref.read(paymentFlowProvider.notifier).refreshPending();
+      // The clinic can cancel or move a visit while the app is away. A card
+      // that still says "Confirmed" for a visit that no longer exists is worse
+      // than the brief spinner a re-read costs.
+      ref.read(appointmentsRevisionProvider.notifier).bump();
     }
   }
 
