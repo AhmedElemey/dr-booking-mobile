@@ -45,19 +45,13 @@ void main() {
     await tester.tap(find.byIcon(Icons.event_note_outlined));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const Key('phoneField')),
-      '01000000003',
-    );
+    await tester.enterText(find.byKey(const Key('phoneField')), '01000000003');
     await tester.tap(find.byKey(const Key('sendCode')));
     await pumpUi(tester);
     expect(find.text(message), findsOneWidget);
 
     // A different number is not the one that was limited.
-    await tester.enterText(
-      find.byKey(const Key('phoneField')),
-      '01000000004',
-    );
+    await tester.enterText(find.byKey(const Key('phoneField')), '01000000004');
     await tester.pump();
     expect(find.text(message), findsNothing);
 
