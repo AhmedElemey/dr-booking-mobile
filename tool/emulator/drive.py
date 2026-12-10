@@ -251,6 +251,10 @@ def go_home():
             return True
         if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
             continue
+        # The tab bar's own node swallows a tap from time to time; the tab's
+        # label does not, and every tab label ends with its position.
+        if tap("Tab 1 of 3", "\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u062a\u0628\u0648\u064a\u0628 \u0661", wait=3):
+            continue
         x = tab_bar()
         if x:
             adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
