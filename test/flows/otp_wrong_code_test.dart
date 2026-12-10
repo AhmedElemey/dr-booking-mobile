@@ -13,10 +13,7 @@ void main() {
     await pumpMoonlight(tester);
     await tester.tap(find.byIcon(Icons.event_note_outlined));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('phoneField')),
-      '01000000002',
-    );
+    await tester.enterText(find.byKey(const Key('phoneField')), '01000000002');
     await tester.tap(find.byKey(const Key('sendCode')));
     await pumpUi(tester);
     expect(find.byKey(const Key('otpField')), findsOneWidget);
