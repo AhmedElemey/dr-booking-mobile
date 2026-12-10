@@ -103,6 +103,10 @@ void main() {
         'androidApplicationId': 'com.smilecare.patient',
         'iosBundleId': 'com.smilecare.Patient',
       };
+      c['console'] = {
+        'url': 'https://console.example',
+        'clinicId': '11111111-2222-3333-4444-555555555555',
+      };
       (c['features'] as Map<String, dynamic>)
         ..['guestBrowsing'] = false
         ..['onlinePayments'] = true;
@@ -181,6 +185,10 @@ void main() {
 
     final brand = snapshot['lib/core/config/brand.g.dart']!;
     expect(brand, contains("static const nameEn = 'Smile Care';"));
+    expect(
+      brand,
+      contains("static const clinicId = '11111111-2222-3333-4444-"),
+    );
     expect(brand, contains("static const taglineEn = 'Your smile\\'s home';"));
     expect(brand, contains('Color(0xFF112233)'));
     expect(brand, contains('Color(0xFFAABBCC)'));

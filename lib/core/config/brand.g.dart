@@ -8,6 +8,10 @@ import 'clinic_features.dart';
 /// The clinic this build belongs to.
 abstract final class Brand {
   static const slug = 'drbooking';
+
+  /// The clinic whose switches this build asks for
+  /// (`GET /features?clinicId=`). Empty: the deployment.
+  static const clinicId = '';
   static const nameAr = 'دكتور بوكينج';
   static const nameEn = 'Dr-booking';
   static const taglineAr = 'احجز طبيب أسنانك في دقيقة';

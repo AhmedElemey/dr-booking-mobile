@@ -16,6 +16,7 @@ class FeaturesRepository {
     this._dio,
     this._settings, {
     this.defaults = Brand.defaultFeatures,
+    this.clinicId = Brand.clinicId,
   });
 
   final Dio _dio;
@@ -23,6 +24,11 @@ class FeaturesRepository {
 
   /// What applies when nothing has been fetched or cached yet.
   final ClinicFeatures defaults;
+
+  /// The clinic whose switches to ask for; empty asks the deployment for its
+  /// own. A clinic's own switches are an override the deployment value cannot
+  /// show, so a pinned build must name it.
+  final String clinicId;
 
   /// The cached switches, or [defaults] when there are none (or they are
   /// unreadable).
@@ -44,7 +50,10 @@ class FeaturesRepository {
   /// cached and the caller keeps what it has.
   Future<ClinicFeatures> fetch() async {
     final result = await guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>('/features');
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/features',
+        queryParameters: clinicId.isEmpty ? null : {'clinicId': clinicId},
+      );
       final body = response.data;
       final features = body?['features'];
       if (features is! Map<String, dynamic>) {

@@ -27,105 +27,137 @@ class BookingSuccessScreen extends ConsumerWidget {
     if (appointment == null) return const Scaffold();
     final isPending = appointment.status == AppointmentStatus.pending;
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.all(24),
-          children: [
-            const SizedBox(height: 24),
-            Icon(
-              Icons.check_circle,
-              size: 88,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isPending ? l10n.bookingPendingTitle : l10n.bookingConfirmedTitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isPending
-                  ? l10n.bookingPendingSubtitle
-                  : l10n.bookingConfirmedSubtitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 28),
-            Card(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      appointment.doctor.name,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 12),
-                    _Line(
-                      icon: Icons.event,
-                      text: ClinicTime.date(appointment.startsAtLocal, locale),
-                    ),
-                    _Line(
-                      icon: Icons.schedule,
-                      text: ClinicTime.time(appointment.startsAtLocal, locale),
-                    ),
-                    _Line(
-                      icon: Icons.local_hospital_outlined,
-                      text: appointment.clinic.name,
-                    ),
-                    if ((appointment.clinic.address ?? '').isNotEmpty)
-                      _Line(
-                        icon: Icons.place_outlined,
-                        text: appointment.clinic.address!,
+    return PopScope(
+      // Booking replaced the stack, so the system back gesture has nothing to
+      // pop. Without this the patient stays on the confirmation screen until
+      // they scroll down to a button.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        context.go('/appointments');
+      },
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsetsDirectional.all(24),
+            children: [
+              const SizedBox(height: 24),
+              Icon(
+                Icons.check_circle,
+                size: 88,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isPending
+                    ? l10n.bookingPendingTitle
+                    : l10n.bookingConfirmedTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isPending
+                    ? l10n.bookingPendingSubtitle
+                    : l10n.bookingConfirmedSubtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 28),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        appointment.doctor.name,
+                        style: theme.textTheme.titleLarge,
                       ),
-                    if (features.familyAccounts &&
-                        appointment.familyMember != null)
+                      const SizedBox(height: 12),
                       _Line(
-                        icon: Icons.family_restroom_outlined,
-                        text: l10n.forPersonLabel(appointment.familyMember!),
+                        icon: Icons.event,
+                        text: ClinicTime.date(
+                          appointment.startsAtLocal,
+                          locale,
+                        ),
                       ),
-                    if (features.videoConsultation && appointment.isVideo)
                       _Line(
-                        icon: Icons.videocam_outlined,
-                        text: l10n.videoVisit,
+                        icon: Icons.schedule,
+                        text: ClinicTime.time(
+                          appointment.startsAtLocal,
+                          locale,
+                        ),
                       ),
-                    if (!features.onlinePayments && !features.promotions)
                       _Line(
-                        icon: Icons.payments_outlined,
-                        text: l10n.payAtClinic,
+                        icon: Icons.local_hospital_outlined,
+                        text: appointment.clinic.name,
                       ),
-                  ],
+                      if ((appointment.clinic.address ?? '').isNotEmpty)
+                        _Line(
+                          icon: Icons.place_outlined,
+                          text: appointment.clinic.address!,
+                        ),
+                      if (features.familyAccounts &&
+                          appointment.familyMember != null)
+                        _Line(
+                          icon: Icons.family_restroom_outlined,
+                          text: l10n.forPersonLabel(appointment.familyMember!),
+                        ),
+                      if (features.videoConsultation && appointment.isVideo)
+                        _Line(
+                          icon: Icons.videocam_outlined,
+                          text: l10n.videoVisit,
+                        ),
+                      if (!features.onlinePayments && !features.promotions)
+                        _Line(
+                          icon: Icons.payments_outlined,
+                          text: l10n.payAtClinic,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (features.onlinePayments || features.promotions) ...[
-              const SizedBox(height: 12),
-              PriceCard(appointment: appointment),
+              if (features.onlinePayments || features.promotions) ...[
+                const SizedBox(height: 12),
+                PriceCard(appointment: appointment),
+              ],
             ],
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              key: const Key('addToCalendar'),
-              onPressed: () => launchUrl(
-                calendarUri(appointment, title: l10n.brandName),
-                mode: LaunchMode.externalApplication,
-              ),
-              icon: const Icon(Icons.edit_calendar_outlined),
-              label: Text(l10n.addToCalendar),
+          ),
+        ),
+        // A foreground push shows a banner across the bottom of the screen, so
+        // the actions live in the scaffold's bottom bar, where a snackbar cannot
+        // cover them.
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('addToCalendar'),
+                  onPressed: () => launchUrl(
+                    calendarUri(appointment, title: l10n.brandName),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  icon: const Icon(Icons.edit_calendar_outlined),
+                  label: Text(l10n.addToCalendar),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  key: const Key('viewAppointments'),
+                  onPressed: () => context.go('/appointments'),
+                  child: Text(l10n.viewMyAppointments),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/'),
+                  child: Text(l10n.backToHome),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('viewAppointments'),
-              onPressed: () => context.go('/appointments'),
-              child: Text(l10n.viewMyAppointments),
-            ),
-            TextButton(
-              onPressed: () => context.go('/'),
-              child: Text(l10n.backToHome),
-            ),
-          ],
+          ),
         ),
       ),
     );
