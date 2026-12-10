@@ -52,7 +52,7 @@
   "specialtiesTitle": "التخصصات",
   "allDoctors": "كل الأطباء",
   "doctorsTitle": "أطباء الأسنان",
-  "noDoctorsFound": "لا يوجد أطباء مطابقون لبحثك.",
+  "noDoctorsFound": "لم نجد أطباء يطابقون بحثك.",
   "clearFilters": "مسح الفلاتر",
   "yearsExperience": "خبرة {count} سنة",
   "consultationFee": "الكشف: {fee}",

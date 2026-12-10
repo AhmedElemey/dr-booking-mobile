@@ -83,7 +83,7 @@
   "specialtiesTitle": "Specialties",
   "allDoctors": "All dentists",
   "doctorsTitle": "Dentists",
-  "noDoctorsFound": "No dentists match your search.",
+  "noDoctorsFound": "No doctors match your search.",
   "clearFilters": "Clear filters",
   "yearsExperience": "{count} years of experience",
   "@yearsExperience": {
