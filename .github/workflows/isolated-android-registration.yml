@@ -1,8 +1,8 @@
-name: Isolated Android registration and empty search (never merge)
+name: Isolated Android registration, search and account deletion (never merge)
 
 on:
   push:
-    branches: [test/isolated-android-registration]
+    branches: [test/isolated-android-delete]
   workflow_dispatch:
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: AhmedElemey/dr-booking-backend
-          ref: 98bfe90b71664a991302dcd77b4f789dca4e7112
+          ref: ea006228a58ba98ca4877c4ebe8afc7de90e391b
           path: isolated-backend
       - uses: actions/setup-dotnet@v4
         with:

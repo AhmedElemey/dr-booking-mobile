@@ -99,9 +99,9 @@ def launch():
 
 
 def empty_search():
-    adb('shell', 'am', 'force-stop', package)
-    adb('shell', 'pm', 'clear', package)
-    home = launch()
+    # Work from the active, already-tested Android process. No fresh launch or package clear.
+    tap(until(lambda n: n['label'].strip().lower().startswith('find a doctor'), 'find-a-doctor-tab'))
+    home = until(lambda n: 'EditText' in n['cls'], 'warm-home-search')
     checkpoint('01-fresh-home')
     tap(home)
     gesture('text', 'REGNOSEARCHRESULTZZZ')
@@ -136,8 +136,34 @@ def register():
     checkpoint('04-registered-patient')
 
 
+def delete_account():
+    # Search can leave a detail route open; return home then go to Settings.
+    if not any(n['label'].strip().lower().startswith('settings') for n in nodes()):
+        gesture('keyevent', '4')
+    tap(until(lambda n: n['label'].strip().lower().startswith('settings'), 'settings-tab'))
+    for _ in range(5):
+        button = next((n for n in nodes() if n['label'].strip() == 'Delete account'), None)
+        if button:
+            break
+        gesture('swipe', '160', '530', '160', '220', '350')
+    else:
+        raise AssertionError('delete account button is not present')
+    tap(button)
+    until(visible('Delete your account?'), 'deletion-confirmation')
+    checkpoint('05-delete-confirmation')
+    tap(until(lambda n: n['label'].strip() == 'Cancel', 'cancel-deletion'))
+    tap(until(lambda n: n['label'].strip() == 'Delete account', 'account-still-present'))
+    until(visible('Delete your account?'), 'reopened-confirmation')
+    options = [n for n in nodes() if n['label'].strip() == 'Delete account']
+    assert options, 'confirm delete button is absent'
+    tap(options[-1])
+    # Verify the actual guest-only prompt, rather than the short-lived snackbar alone.
+    until(visible('Sign in to book and manage appointments'), 'guest-after-deletion')
+    checkpoint('06-guest-after-deletion')
+
+
 failed = []
-for name, probe in [('new patient registration', register), ('empty search', empty_search)]:
+for name, probe in [('new patient registration', register), ('empty search', empty_search), ('account deletion', delete_account)]:
     try:
         probe()
         say('PASS:', name)
