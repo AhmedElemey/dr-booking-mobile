@@ -479,8 +479,18 @@ if OTP:
             rs = slot_chips()
             say("reschedule slots:", [x["label"] for x in rs][:8])
             if rs:
-                adb("shell", "input", "tap", str(rs[0]["x"]), str(rs[0]["y"])); time.sleep(2)
-                step("reschedule-chosen")
+                # A tap on a chip that lands on the gap between chips leaves the
+                # move button disabled, and the next tap does nothing at all, so
+                # the whole walk then runs on a screen it never left.
+                picked = False
+                for _ in range(3):
+                    adb("shell", "input", "tap", str(rs[0]["x"]), str(rs[0]["y"])); time.sleep(2)
+                    step("reschedule-chosen")
+                    if any(rs[0]["label"] in l and "Move appointment" in l for l in labels()):
+                        picked = True
+                        break
+                if not picked:
+                    say("the slot chip would not stay picked")
                 moved = tap("Move appointment", wait=8)
                 step("reschedule-done")
                 need(moved, "the reschedule screen offers a move action")
