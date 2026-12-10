@@ -45,7 +45,7 @@ Future<void> _toConfirm(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('a server error on submit says so on screen and never books', (
+  testWidgets('a server error says so on screen and never books', (
     tester,
   ) async {
     final repo = _FailingAppointments();
