@@ -125,5 +125,35 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('profile_json'), isNotNull);
     });
+
+    test('deleting the account forgets the cached profile', () async {
+      final container = await coldStart(
+        (options) => options.method == 'DELETE'
+            ? jsonResponse(null, status: 204)
+            : jsonResponse(patientJson()),
+      );
+
+      final user = await container.read(authControllerProvider.future);
+      expect(user?.id, 'user-1');
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getString('profile_json'),
+        isNotNull,
+        reason: 'a good /me caches the profile for the next launch',
+      );
+
+      final result = await container
+          .read(authControllerProvider.notifier)
+          .deleteAccount();
+
+      expect(result.isRight(), isTrue);
+      expect(container.read(authControllerProvider).valueOrNull, isNull);
+      expect(
+        prefs.getString('profile_json'),
+        isNull,
+        reason:
+            'a deleted account must not leave its name and phone on the device',
+      );
+    });
   });
 }

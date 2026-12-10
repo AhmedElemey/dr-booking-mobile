@@ -96,6 +96,9 @@ class AuthController extends AsyncNotifier<AppUser?> {
     final result = await ref.read(profileRepositoryProvider).deleteAccount();
     if (result.isLeft()) return result;
     await ref.read(authRepositoryProvider).clearTokens();
+    // The deleted account's name and phone must not stay on the device: the
+    // cached profile is what a launch without the API falls back to.
+    await ref.read(localSettingsProvider).setProfileJson(null);
     await ref.read(pushRegistrarProvider).onLogout(accountDeleted: true);
     state = const AsyncData(null);
     ref.invalidate(bookingDraftProvider);
