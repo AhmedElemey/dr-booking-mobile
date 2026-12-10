@@ -487,6 +487,7 @@
   "errBookingMemberRefused": "That family member is no longer available. Pick who the visit is for.",
   "couldNotOpenAttachment": "Couldn't open the file. Check your connection and try again.",
   "pushViewAction": "View",
+  "pushAppointmentUpdated": "Your appointment was updated.",
   "activeBookingsCounter": "Your active bookings: {active} of {max}",
   "clinicBookingsCounter": "Your bookings at this clinic: {active} of {max}",
   "limitReachedClinic": "You have reached the limit of {max} active bookings at this clinic. Cancel one in My appointments to book another.",

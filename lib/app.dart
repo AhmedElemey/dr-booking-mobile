@@ -49,10 +49,14 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
   /// A push that arrives while the app is open is not shown by the system, so
   /// show it as a banner that opens its appointment.
   void _showForegroundPush(ForegroundPush push) {
-    final text = push.text;
     final messenger = _messengerKey.currentState;
-    if (text == null || messenger == null) return;
+    if (messenger == null) return;
     final appointmentId = push.appointmentId;
+    // The body is written by the clinic's server in the clinic's language, not
+    // the patient's, so a push about an appointment is announced with a line
+    // the app can localize; anything else falls back to the server's text.
+    final text = appointmentId == null ? push.text : _appointmentUpdatedLabel();
+    if (text == null) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -78,6 +82,16 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
     _bannerTimer = Timer(const Duration(seconds: 8), () {
       _messengerKey.currentState?.hideCurrentSnackBar();
     });
+  }
+
+  /// The line that announces a push about an appointment, in the chosen locale.
+  String _appointmentUpdatedLabel() {
+    final chosen = ref.read(localeProvider);
+    final locale = AppLocalizations.supportedLocales.firstWhere(
+      (supported) => supported.languageCode == chosen.languageCode,
+      orElse: () => AppLocalizations.supportedLocales.first,
+    );
+    return lookupAppLocalizations(locale).pushAppointmentUpdated;
   }
 
   /// The scaffold messenger sits above the app's localizations, so the label

@@ -126,7 +126,11 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.text('Reminder: Tomorrow at 10:30'), findsOneWidget);
+    // The clinic's server writes the body in the clinic's language, so a push
+    // about an appointment is announced with a line the app localizes instead
+    // of echoing text in the wrong language.
+    expect(find.text('Your appointment was updated.'), findsOneWidget);
+    expect(find.text('Reminder: Tomorrow at 10:30'), findsNothing);
 
     await tester.tap(find.text('View'));
     await pumpUi(tester);
@@ -134,5 +138,25 @@ void main() {
 
     expect(find.text('Dr. Karim Adel'), findsOneWidget);
     expect(find.byKey(const Key('getDirections')), findsOneWidget);
+  });
+
+  testWidgets('a push about nothing in the app still shows the server text', (
+    tester,
+  ) async {
+    final push = FakePushService();
+    addTearDown(push.foregroundController.close);
+    await pumpMoonlight(
+      tester,
+      overrides: [pushServiceProvider.overrideWithValue(push)],
+    );
+    await _signInAndOpenAppointments(tester);
+
+    push.foregroundController.add(
+      const ForegroundPush(title: 'Clinic news', body: 'We open at 9'),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clinic news: We open at 9'), findsOneWidget);
   });
 }
