@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/storage/local_settings.dart';
 import '../../../core/push/push_registrar.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/auth_repository.dart';
@@ -12,14 +16,41 @@ class AuthController extends AsyncNotifier<AppUser?> {
   @override
   Future<AppUser?> build() async {
     final repo = ref.read(authRepositoryProvider);
-    if (!await repo.hasTokens()) return null;
+    final settings = ref.read(localSettingsProvider);
+    if (!await repo.hasTokens()) {
+      await settings.setProfileJson(null);
+      return null;
+    }
     final user = (await repo.me()).toNullable();
     if (user != null && user.isPatient) {
+      await settings.setProfileJson(jsonEncode(user.toJson()));
       _registerPush();
       await _syncLanguage(user);
       return user;
     }
+    // The interceptor clears the tokens only when the refresh token itself was
+    // refused, and that is a real sign-out.
+    if (!await repo.hasTokens()) {
+      await settings.setProfileJson(null);
+      return null;
+    }
+    // Otherwise the clinic could not be reached: a timeout, a 5xx, no network at
+    // launch. The tokens are still good, so the patient stays signed in on the
+    // profile this device saw last instead of being dropped to guest.
+    final last = _lastKnownUser(settings.profileJson);
+    if (last != null) return last;
     return null;
+  }
+
+  AppUser? _lastKnownUser(String? json) {
+    if (json == null) return null;
+    try {
+      final user = AppUser.fromJson(jsonDecode(json) as Map<String, dynamic>);
+      return user.isPatient ? user : null;
+    } on Object {
+      // A copy this build cannot read is no worse than no copy at all.
+      return null;
+    }
   }
 
   /// Called after a successful OTP verification. Returns false when the account
@@ -27,8 +58,12 @@ class AuthController extends AsyncNotifier<AppUser?> {
   Future<bool> signIn(AppUser user) async {
     if (!user.isPatient) {
       await ref.read(authRepositoryProvider).clearTokens();
+      await ref.read(localSettingsProvider).setProfileJson(null);
       return false;
     }
+    await ref
+        .read(localSettingsProvider)
+        .setProfileJson(jsonEncode(user.toJson()));
     state = AsyncData(user);
     _registerPush();
     await _syncLanguage(user);
@@ -36,17 +71,24 @@ class AuthController extends AsyncNotifier<AppUser?> {
   }
 
   /// Name changed in profile completion or settings.
-  void userUpdated(AppUser user) => state = AsyncData(user);
+  void userUpdated(AppUser user) {
+    unawaited(
+      ref.read(localSettingsProvider).setProfileJson(jsonEncode(user.toJson())),
+    );
+    state = AsyncData(user);
+  }
 
   Future<void> logout() async {
     await ref.read(pushRegistrarProvider).onLogout();
     await ref.read(authRepositoryProvider).logout();
+    await ref.read(localSettingsProvider).setProfileJson(null);
     state = const AsyncData(null);
   }
 
   /// The refresh token was rejected: back to guest, tokens already cleared.
   void sessionExpired() {
     if (state.isLoading) return;
+    unawaited(ref.read(localSettingsProvider).setProfileJson(null));
     state = const AsyncData(null);
   }
 
