@@ -163,6 +163,19 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         ).showSnackBar(SnackBar(content: Text(l10n.failureMessage(failure))));
         context.go('/doctors/${draft.doctor.slug}/slots');
       }
+      // Everything else keeps the patient on this screen. The inline text sits
+      // at the end of a long form, below the fold on a phone, so the failure
+      // also goes where the patient is looking, with a way to try again.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            key: const Key('bookingFailure'),
+            content: Text(_error ?? l10n.failureMessage(failure)),
+            duration: const Duration(seconds: 8),
+            action: SnackBarAction(label: l10n.retry, onPressed: _confirm),
+          ),
+        );
       return;
     }
     final appointment = result.toNullable()!;
