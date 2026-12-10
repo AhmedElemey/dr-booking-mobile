@@ -121,6 +121,10 @@
   "logout": "تسجيل الخروج",
   "logoutConfirmTitle": "تسجيل الخروج؟",
   "guestSettingsPrompt": "سجّل الدخول لحجز المواعيد وإدارتها.",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountTitle": "هل تريد حذف حسابك؟",
+  "deleteAccountBody": "سيُحذف حسابك نهائيًا وسيتم تسجيل خروجك على كل الأجهزة. إذا كان لديك سجل لدى العيادة، تواصل مع الدعم للمساعدة.",
+  "accountDeleted": "تم حذف حسابك.",
   "loggedOut": "تم تسجيل الخروج.",
   "errNetwork": "تعذّر الاتصال بـ{brand}. تحقق من الإنترنت وحاول مرة أخرى.",
   "@errNetwork": {
