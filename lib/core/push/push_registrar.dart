@@ -27,13 +27,15 @@ class PushRegistrar {
   }
 
   /// Must run while the access token is still valid (before logout).
-  Future<void> onLogout() async {
+  Future<void> onLogout({bool accountDeleted = false}) async {
     unawaited(_refreshes?.cancel());
     _refreshes = null;
     final settings = _ref.read(localSettingsProvider);
     final id = settings.deviceTokenId;
     if (id == null) return;
-    await _ref.read(profileRepositoryProvider).unregisterDeviceToken(id);
+    if (!accountDeleted) {
+      await _ref.read(profileRepositoryProvider).unregisterDeviceToken(id);
+    }
     await settings.setDeviceTokenId(null);
   }
 

@@ -5,7 +5,7 @@ import '../../../core/network/dio_provider.dart';
 import '../../../core/network/failure.dart';
 import '../../auth/domain/app_user.dart';
 
-/// `PUT /me` and the FCM device-token endpoints.
+/// Profile, account deletion and FCM device-token endpoints.
 class ProfileRepository {
   ProfileRepository(this._dio);
 
@@ -31,6 +31,10 @@ class ProfileRepository {
     // The update succeeded but the body is not the user: read it back.
     final fresh = await _dio.get<Map<String, dynamic>>('/me');
     return AppUser.fromJson(fresh.data!);
+  });
+
+  ApiResult<void> deleteAccount() => guardApi(() async {
+    await _dio.delete<void>('/me');
   });
 
   /// Idempotent by token; returns the id to unregister with.
