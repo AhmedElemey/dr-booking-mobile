@@ -219,9 +219,13 @@ def tab_bar():
 # Only the home tab carries the search field. "Your active bookings" is on the
 # appointments tab as well, so counting it as home made go_home() stop one tab
 # early and every later step looked for the search box on the wrong screen.
+# The search field's hint is not in the semantics tree, so the home screen is
+# recognised by its headline instead. Using the hint made at_home() false on
+# every screen, which turned each go_home() into a restart.
 HOME_MARKERS = (
+    "Find a dentist and book in minutes",
+    "\u0627\u0628\u062d\u062b \u0639\u0646 \u0637\u0628\u064a\u0628 \u0623\u0633\u0646\u0627\u0646 \u0648\u0627\u062d\u062c\u0632 \u0641\u064a \u062f\u0642\u0627\u0626\u0642",
     "Search for a doctor, clinic or specialty",
-    "\u0627\u0628\u062d\u062b \u0639\u0646 \u0637\u0628\u064a\u0628",
 )
 
 def at_home():
@@ -765,8 +769,8 @@ step("settings-after-records")
 # ---- a search that matches nothing says so
 ensure_app()
 go_home()
-if tap("Search for a doctor, clinic or specialty", wait=3) or tap("Search", exact=True, wait=3):
-    type_into_field("zzzzzz")
+tap("Search for a doctor, clinic or specialty", wait=2)
+if type_into_field("zzzzzz"):
     time.sleep(4)
     step("search-empty")
     labs = labels()
