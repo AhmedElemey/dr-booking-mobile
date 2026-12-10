@@ -147,7 +147,7 @@ void main() {
           .deleteAccount();
 
       expect(result.isRight(), isTrue);
-      expect(container.read(authControllerProvider).valueOrNull, isNull);
+      expect(container.read(authControllerProvider).asData?.value, isNull);
       expect(
         prefs.getString('profile_json'),
         isNull,
