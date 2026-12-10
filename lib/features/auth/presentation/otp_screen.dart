@@ -333,10 +333,16 @@ class _OtpBox extends StatelessWidget {
           width: active || error ? 2 : 1,
         ),
       ),
-      child: Text(
-        digit,
-        style: Theme.of(context).textTheme.titleLarge
-            ?.copyWith(fontWeight: FontWeight.w800),
+      // Decoration only: the real field carries the code for assistive tech.
+      // Six single-digit nodes are read out as stray numbers, and on web with
+      // the accessibility tree on, updating them steals the field's focus at
+      // the fourth character so a hand-typed code never completes.
+      child: ExcludeSemantics(
+        child: Text(
+          digit,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
       ),
     );
   }
