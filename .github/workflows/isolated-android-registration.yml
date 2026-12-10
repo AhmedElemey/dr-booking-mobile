@@ -1,0 +1,65 @@
+name: Isolated Android registration and empty search (never merge)
+
+on:
+  push:
+    branches: [test/isolated-android-registration]
+  workflow_dispatch:
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: isolated-fixture
+          POSTGRES_DB: android_isolated_fixture
+        ports: [5432:5432]
+        options: >-
+          --health-cmd 'pg_isready -U postgres'
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: AhmedElemey/dr-booking-backend
+          ref: 98bfe90b71664a991302dcd77b4f789dca4e7112
+          path: isolated-backend
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+      - name: Build the local backend and dev APK
+        run: |
+          dotnet build isolated-backend/src/Moonlight.Api
+          flutter pub get
+          flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=http://10.0.2.2:5267
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Probe the Android guest and register flows with no external services
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash tool/emulator/run_isolated_registration.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-android-shots
+          path: shots
+          retention-days: 7
