@@ -6,7 +6,7 @@ import '../support/pump_app.dart';
 void main() {
   for (final (language, label) in [
     ('en', 'No doctors match your search.'),
-    ('ar', 'لم نجد أطباء يطابقون بحثك.'),
+    ('ar', 'لا يوجد أطباء مطابقون لبحثك.'),
   ]) {
     testWidgets('unmatched search uses generic doctor wording in $language', (
       tester,
