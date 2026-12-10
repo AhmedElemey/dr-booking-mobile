@@ -259,6 +259,22 @@ def go_home():
         x = tab_bar()
         if x:
             adb("shell", "input", "tap", str(x["x"]), str(x["y"])); time.sleep(3)
+    # Nothing on screen leads home: the waiting-list screen keeps neither a Back
+    # label nor the tab label, so the walk sat there until the job timed out.
+    # Restart the app instead of retrying a screen that cannot move.
+    say("go_home: no way back on screen, restarting the app")
+    adb("shell", "am", "force-stop", PKG); time.sleep(2)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(9)
+    ensure_app()
+    for _ in range(3):
+        if at_home():
+            return True
+        scroll_top()
+        if at_home():
+            return True
+        if tap("Back", "\u0631\u062c\u0648\u0639", exact=True, wait=2):
+            continue
+        time.sleep(2)
     return at_home()
 
 go_home()
@@ -595,6 +611,17 @@ wl_cards = doctor_cards()
 wl_target = next((c for c in wl_cards if "bakly" in c["label"].lower()), wl_cards[0] if wl_cards else None)
 if wl_target:
     adb("shell", "input", "tap", str(wl_target["x"]), str(wl_target["y"])); time.sleep(4)
+    if not any("bakly" in l.lower() for l in labels()):
+        # The dentist list reorders as it loads, so the tap can land on another
+        # doctor: the last run joined Dr. Sara Mahmoud's day instead of the test doctor's.
+        say("waiting list: wrong doctor on screen, picking the test doctor again")
+        go_home()
+        tap("All dentists", exact=True, wait=3)
+        again = doctor_cards()
+        pick = next((c for c in again if "bakly" in c["label"].lower()), None)
+        if pick:
+            adb("shell", "input", "tap", str(pick["x"]), str(pick["y"])); time.sleep(4)
+    need(any("bakly" in l.lower() for l in labels()), "the waiting-list pass is on the test doctor's page")
     if tap("Book an appointment", wait=6):
         if tap("Join the waiting list", wait=5):
             step("waiting-join-form")
