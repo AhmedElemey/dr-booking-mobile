@@ -25,6 +25,18 @@ class AppUser {
   bool get isPatient => role == 'Patient';
   bool get hasName => (fullName ?? '').trim().isNotEmpty;
 
+  /// The on-disk copy the app keeps for launches where the API cannot be
+  /// reached, so a bad connection never signs the patient out.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'phone': phone,
+    'role': role,
+    'preferredLanguage': preferredLanguage,
+    'fullName': fullName,
+    'whatsAppOptIn': whatsAppOptIn,
+    'marketingOptIn': marketingOptIn,
+  };
+
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
     id: json['id'] as String,
     phone: json['phone'] as String,
