@@ -226,6 +226,20 @@ HOME_MARKERS = (
 def at_home():
     return any(any(m in l for m in HOME_MARKERS) for l in labels())
 
+def dismiss_snackbar():
+    """Swipe the confirmation banner away: on main it sits over the success actions."""
+    for _ in range(3):
+        if not any("Appointment confirmed" in l for l in labels()):
+            return True
+        sw, sh = screen_size()
+        y = int(sh * 0.92)
+        adb("shell", "input", "swipe", str(sw - 15), str(y), "15", str(y), "200")
+        time.sleep(1.5)
+    left = any("Appointment confirmed" in l for l in labels())
+    say("the confirmation banner would not go away:", left)
+    return not left
+
+
 def go_home():
     """A pushed screen keeps the tab bar visible but swallows taps on it, so leave it first.
     Only the home screen has the search field, so stop when that is on screen."""
@@ -424,12 +438,18 @@ if OTP:
                             say("after the probe tap:", labels()[:6])
                         time.sleep(3)
                     # the confirmation actions live at the end of the scroll (PR #30 pins
-                    # them); swipe until the primary action is on screen and tap it
+                    # them); the confirmation banner sits over them on main, so clear it
+                    # first or the tap lands on the banner and nothing moves
+                    dismiss_snackbar()
                     for _ in range(3):
                         if tap("Go to My appointments", wait=5):
-                            break
+                            if not any("You are booked" in l for l in labels()):
+                                break
+                        dismiss_snackbar()
                         scroll()
                     step("booking-done")
+                    if any("You are booked" in l for l in labels()):
+                        say("FAIL: the success screen will not let go of the primary action")
             if not booked:
                 step("no-confirm-button")
         else:
@@ -625,9 +645,14 @@ if before:
         say("cancel from the api failed:", e)
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1"); time.sleep(9)
     ensure_app()
+    dismiss_snackbar()
     tap("Appointments", wait=4)
+    dismiss_snackbar()
     step("after-long-background")
     shown = labels()
+    if any("You are booked" in l for l in shown):
+        say("FAIL: still on the success screen, so the stale check proves nothing")
+        need(False, "the app leaves the success screen so a stale appointment can be seen")
     stale = any("Confirmed" in l or "\u0645\u0624\u0643\u062f" in l for l in shown)
     say("the list still shows it as confirmed:", stale)
     if tap("Cancel appointment", wait=5):
