@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
@@ -27,11 +29,23 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   final _controller = TextEditingController();
   bool _sending = false;
   String? _error;
+  Timer? _errorTimer;
+
+  /// The per-phone limit is one code a minute (the backend's
+  /// `OtpPerPhonePerMinute`), so that is how long the message stays true.
+  static const _rateLimitWindow = Duration(minutes: 1);
 
   @override
   void dispose() {
+    _errorTimer?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  /// The number changed, so a limit message about the previous one is stale.
+  void _onEdited(String _) {
+    _errorTimer?.cancel();
+    if (_error != null) setState(() => _error = null);
   }
 
   Future<void> _submit() async {
@@ -41,6 +55,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       setState(() => _error = l10n.phoneInvalid);
       return;
     }
+    _errorTimer?.cancel();
     setState(() {
       _sending = true;
       _error = null;
@@ -51,6 +66,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       (failure) => setState(() {
         _sending = false;
         _error = l10n.failureMessage(failure);
+        // Clear it when the window it describes has passed, not only on the
+        // next tap: a message that is no longer true is worse than none.
+        if (failure.code == 'RATE_LIMITED') {
+          _errorTimer?.cancel();
+          _errorTimer = Timer(_rateLimitWindow, () {
+            if (mounted) setState(() => _error = null);
+          });
+        }
       }),
       (_) {
         setState(() => _sending = false);
@@ -127,6 +150,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 autofillHints: const [AutofillHints.telephoneNumber],
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
+                onChanged: _onEdited,
                 decoration: InputDecoration(
                   labelText: l10n.phoneLabel,
                   hintText: l10n.phoneHint,
