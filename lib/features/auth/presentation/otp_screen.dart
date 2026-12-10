@@ -33,6 +33,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   static const _resendSeconds = 60;
 
   final _controller = TextEditingController();
+  final _focus = FocusNode();
   Timer? _timer;
   int _secondsLeft = _resendSeconds;
   bool _busy = false;
@@ -48,6 +49,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   void dispose() {
     _timer?.cancel();
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -83,6 +85,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           result.fold((f) => f, (_) => const Failure(code: Failure.unknown)),
         );
       });
+      // A refused code is spent. Clearing it and putting the cursor back means
+      // the next one can be typed straight away instead of the patient having
+      // to select the six digits that failed and delete them first.
+      _controller.clear();
+      _focus.requestFocus();
       return;
     }
     final accepted = await ref
@@ -211,6 +218,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                               child: TextField(
                                 key: const Key('otpField'),
                                 controller: _controller,
+                                focusNode: _focus,
                                 autofocus: true,
                                 keyboardType: TextInputType.number,
                                 textDirection: TextDirection.ltr,
