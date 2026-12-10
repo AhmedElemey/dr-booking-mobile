@@ -115,23 +115,39 @@ class JoinWaitingListButton extends ConsumerWidget {
     }
     final member = await _pickMember(context, ref);
     if (member == _cancelled || !context.mounted) return;
-    final open = {
+    final open = <String>{
       for (final day in slots?.days ?? const <SlotDay>[])
         if (day.slots.isNotEmpty) day.date,
     };
-    final closed = {for (final c in slots?.closedDates ?? const []) c.date};
+    final closed = <String>{
+      for (final c in slots?.closedDates ?? const <ClosedDate>[]) c.date,
+    };
     // "Today" is the clinic's (the API refuses clinic-local past dates), and
     // only the window the picker loaded can be checked against open/closed days.
     final today =
         slots?.clinicToday(DateTime.now().toUtc()) ??
         DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final lastDate = today.add(
+      const Duration(days: DoctorRepository.slotWindowDays - 1),
+    );
+    final selectable = selectableWaitingDays(
+      first: today,
+      last: lastDate,
+      open: open,
+      closed: closed,
+    );
+    // A doctor with open times every day leaves nothing to wait for. Say so
+    // instead of opening a calendar where every day is greyed out and OK does
+    // nothing.
+    if (selectable.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.waitingNoOpenDays)));
+      return;
+    }
     final picked = await showDatePicker(
       context: context,
-      helpText: l10n.pickWaitingDate,
+      helpText: l10n.waitingPickDayHelp,
       firstDate: today,
-      lastDate: today.add(
-        const Duration(days: DoctorRepository.slotWindowDays - 1),
-      ),
+      lastDate: lastDate,
       selectableDayPredicate: (day) {
         final key = ClinicTime.apiDate(day);
         return !open.contains(key) && !closed.contains(key);
@@ -163,4 +179,26 @@ class JoinWaitingListButton extends ConsumerWidget {
       },
     );
   }
+}
+
+/// The days a patient can wait for: inside the window the picker loaded, with
+/// no open times and not marked closed. Empty means there is nothing to wait
+/// for, which the caller says out loud rather than showing a calendar whose
+/// every day is disabled.
+List<DateTime> selectableWaitingDays({
+  required DateTime first,
+  required DateTime last,
+  required Set<String> open,
+  required Set<String> closed,
+}) {
+  final days = <DateTime>[];
+  for (
+    var day = DateTime(first.year, first.month, first.day);
+    !day.isAfter(last);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    final key = ClinicTime.apiDate(day);
+    if (!open.contains(key) && !closed.contains(key)) days.add(day);
+  }
+  return days;
 }
