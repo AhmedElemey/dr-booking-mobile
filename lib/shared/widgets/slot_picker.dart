@@ -4,15 +4,28 @@ import '../../core/format/clinic_time.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/doctor/domain/doctor_slots.dart';
 
-/// One day in the strip: open slots, or a holiday the clinic is closed for.
+/// One day in the strip: open slots, a holiday the clinic is closed for, or a day inside the window the API was asked
+/// for that came back with no open time left.
 class _PickerDay {
-  const _PickerDay(this.date, this.slots, this.closedName);
+  const _PickerDay(
+    this.date,
+    this.slots,
+    this.closedName, {
+    this.noOpenTimes = false,
+  });
 
   final String date;
   final List<Slot> slots;
+
+  /// The holiday's name when the clinic is closed that day, from the API's `closedDates`.
   final String? closedName;
 
+  /// The day is inside the requested window and the API returned no open slot in it.
+  final bool noOpenTimes;
+
   bool get isClosed => closedName != null;
+  bool get hasSlots => slots.isNotEmpty;
+  bool get isUnavailable => isClosed || noOpenTimes;
 }
 
 /// A date strip plus a grid of the selected day's open slots. Everything is
@@ -40,7 +53,7 @@ class _SlotPickerState extends State<SlotPicker> {
   @override
   void initState() {
     super.initState();
-    _days = _nonEmptyDays();
+    _days = _allDays();
     _dayIndex = _indexOfSelected();
   }
 
@@ -48,23 +61,44 @@ class _SlotPickerState extends State<SlotPicker> {
   void didUpdateWidget(SlotPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.slots != widget.slots) {
-      _days = _nonEmptyDays();
+      _days = _allDays();
       _dayIndex = _dayIndex.clamp(0, _days.length - 1);
     }
   }
 
-  /// Days with open slots, plus the holidays the clinic is closed for, by date.
-  List<_PickerDay> _nonEmptyDays() => [
-    for (final day in widget.slots.days)
-      if (day.slots.isNotEmpty) _PickerDay(day.date, day.slots, null),
-    for (final closed in widget.slots.closedDates)
-      _PickerDay(closed.date, const [], closed.name),
-  ]..sort((a, b) => a.date.compareTo(b.date));
+  /// Every day of the window the API was asked for: the days with open slots, the holidays it named, and the days it
+  /// left out, which have no open time. An unavailable day stays in the strip with its reason, so a gap is never
+  /// mistaken for missing data. Days outside a known window are dropped, as before.
+  List<_PickerDay> _allDays() {
+    final byDate = <String, _PickerDay>{
+      for (final day in widget.slots.days)
+        if (day.slots.isNotEmpty)
+          day.date: _PickerDay(day.date, day.slots, null),
+      for (final closed in widget.slots.closedDates)
+        closed.date: _PickerDay(closed.date, const [], closed.name),
+    };
+    final start = widget.slots.windowStart;
+    final end = widget.slots.windowEnd;
+    if (start != null && end != null) {
+      for (
+        var day = DateTime(start.year, start.month, start.day);
+        !day.isAfter(end);
+        day = day.add(const Duration(days: 1))
+      ) {
+        final date = ClinicTime.apiDate(day);
+        byDate.putIfAbsent(
+          date,
+          () => _PickerDay(date, const [], null, noOpenTimes: true),
+        );
+      }
+    }
+    return byDate.values.toList()..sort((a, b) => a.date.compareTo(b.date));
+  }
 
   int _indexOfSelected() {
     final selected = widget.selected;
     // Without a choice, start on the first day that has times.
-    final firstOpen = _days.indexWhere((d) => !d.isClosed);
+    final firstOpen = _days.indexWhere((d) => d.hasSlots);
     if (selected == null) return firstOpen < 0 ? 0 : firstOpen;
     final index = _days.indexWhere(
       (d) => d.slots.any((s) => s.id == selected.id),
@@ -94,10 +128,11 @@ class _SlotPickerState extends State<SlotPicker> {
               final selected = index == _dayIndex;
               final scheme = theme.colorScheme;
               final closed = _days[index].isClosed;
+              final unavailable = _days[index].isUnavailable;
               return Material(
                 color: selected
                     ? scheme.primary
-                    : closed
+                    : unavailable
                     ? scheme.surfaceContainerHighest
                     : scheme.surfaceContainerLowest,
                 shape: RoundedRectangleBorder(
@@ -129,15 +164,17 @@ class _SlotPickerState extends State<SlotPicker> {
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: selected
                                 ? scheme.onPrimary
-                                : closed
+                                : unavailable
                                 ? scheme.outline
                                 : null,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (closed)
+                        if (unavailable)
                           Icon(
-                            Icons.event_busy_outlined,
+                            closed
+                                ? Icons.event_busy_outlined
+                                : Icons.schedule_outlined,
                             size: 14,
                             color: selected ? scheme.onPrimary : scheme.outline,
                           ),
@@ -156,23 +193,29 @@ class _SlotPickerState extends State<SlotPicker> {
             style: theme.textTheme.titleSmall,
           ),
         ),
-        if (day.isClosed)
+        if (day.isUnavailable)
           Expanded(
             child: Center(
-              key: Key('closed-${day.date}'),
+              key: Key(
+                day.isClosed ? 'closed-${day.date}' : 'no-times-${day.date}',
+              ),
               child: Padding(
                 padding: const EdgeInsetsDirectional.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.event_busy_outlined,
+                      day.isClosed
+                          ? Icons.event_busy_outlined
+                          : Icons.schedule_outlined,
                       size: 44,
                       color: theme.colorScheme.outline,
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      l10n.closedHoliday(day.closedName!),
+                      day.isClosed
+                          ? l10n.closedHoliday(day.closedName!)
+                          : l10n.dayNoOpenTimes,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium,
                     ),

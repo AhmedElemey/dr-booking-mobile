@@ -572,5 +572,9 @@
         "type": "String"
       }
     }
+  },
+  "dayNoOpenTimes": "No open times on this day.",
+  "@dayNoOpenTimes": {
+    "description": "Shown in the day strip when the day has no open time left to book."
   }
 }
