@@ -167,6 +167,11 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
+    expect(find.textContaining('cancels upcoming visits'), findsOneWidget);
+    expect(
+      find.textContaining('without your name or phone number'),
+      findsOneWidget,
+    );
   }
 
   testWidgets('signup, cancel deletion, then delete and return to guest', (
