@@ -11,6 +11,7 @@ class _PickerDay {
     this.date,
     this.slots,
     this.closedName, {
+    this.reason,
     this.noOpenTimes = false,
   });
 
@@ -20,10 +21,14 @@ class _PickerDay {
   /// The holiday's name when the clinic is closed that day, from the API's `closedDates`.
   final String? closedName;
 
+  /// Why the clinic gave for the day having no open slot, from the API's `closedDays`.
+  final ClosedDayReason? reason;
+
   /// The day is inside the requested window and the API returned no open slot in it.
   final bool noOpenTimes;
 
-  bool get isClosed => closedName != null;
+  bool get isClosed =>
+      closedName != null || reason == ClosedDayReason.weeklyClosed;
   bool get hasSlots => slots.isNotEmpty;
   bool get isUnavailable => isClosed || noOpenTimes;
 }
@@ -76,6 +81,16 @@ class _SlotPickerState extends State<SlotPicker> {
           day.date: _PickerDay(day.date, day.slots, null),
       for (final closed in widget.slots.closedDates)
         closed.date: _PickerDay(closed.date, const [], closed.name),
+      // The API's own reason wins over the holiday list: it covers a weekly closure and a full day too, and a day it
+      // calls not published stays quiet rather than claiming a closure.
+      for (final closed in widget.slots.closedDays)
+        closed.date: _PickerDay(
+          closed.date,
+          const [],
+          closed.reason == ClosedDayReason.holiday ? closed.name : null,
+          reason: closed.reason,
+          noOpenTimes: true,
+        ),
     };
     final start = widget.slots.windowStart;
     final end = widget.slots.windowEnd;
@@ -197,7 +212,11 @@ class _SlotPickerState extends State<SlotPicker> {
           Expanded(
             child: Center(
               key: Key(
-                day.isClosed ? 'closed-${day.date}' : 'no-times-${day.date}',
+                day.isClosed
+                    ? 'closed-${day.date}'
+                    : day.reason == ClosedDayReason.full
+                    ? 'full-${day.date}'
+                    : 'no-times-${day.date}',
               ),
               child: Padding(
                 padding: const EdgeInsetsDirectional.all(24),
@@ -205,7 +224,7 @@ class _SlotPickerState extends State<SlotPicker> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      day.isClosed
+                      day.isClosed || day.reason == ClosedDayReason.full
                           ? Icons.event_busy_outlined
                           : Icons.schedule_outlined,
                       size: 44,
@@ -213,9 +232,18 @@ class _SlotPickerState extends State<SlotPicker> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      day.isClosed
-                          ? l10n.closedHoliday(day.closedName!)
-                          : l10n.dayNoOpenTimes,
+                      switch (day.reason) {
+                        ClosedDayReason.holiday => l10n.closedHoliday(
+                          day.closedName ?? '',
+                        ),
+                        ClosedDayReason.weeklyClosed => l10n.dayClosedWeekly,
+                        ClosedDayReason.full => l10n.dayFull,
+                        // No reason from the API: an older response names holidays only, and anything else is quiet.
+                        _ =>
+                          day.closedName != null
+                              ? l10n.closedHoliday(day.closedName!)
+                              : l10n.dayNoOpenTimes,
+                      },
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium,
                     ),

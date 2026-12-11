@@ -50,6 +50,33 @@ class ClosedDate {
   );
 }
 
+/// Why a day in the asked window has no open slot, from the API's `closedDays`.
+enum ClosedDayReason { holiday, weeklyClosed, full, notPublished, unknown }
+
+/// A day with no open slot and the reason the clinic gave for it.
+class ClosedDay {
+  const ClosedDay({required this.date, required this.reason, this.name});
+
+  /// Clinic-local calendar date, `yyyy-MM-dd`.
+  final String date;
+  final ClosedDayReason reason;
+
+  /// The holiday's name, when the reason is a holiday.
+  final String? name;
+
+  factory ClosedDay.fromJson(Map<String, dynamic> json) => ClosedDay(
+    date: (json['date'] as String).substring(0, 10),
+    reason: switch (json['reason']) {
+      'Holiday' => ClosedDayReason.holiday,
+      'WeeklyClosed' => ClosedDayReason.weeklyClosed,
+      'Full' => ClosedDayReason.full,
+      'NotPublished' => ClosedDayReason.notPublished,
+      _ => ClosedDayReason.unknown,
+    },
+    name: json['name'] as String?,
+  );
+}
+
 /// `GET /doctors/{idOrSlug}/slots`: open slots grouped by clinic-local day.
 class DoctorSlots {
   const DoctorSlots({
@@ -57,6 +84,7 @@ class DoctorSlots {
     required this.timezone,
     required this.days,
     this.closedDates = const [],
+    this.closedDays = const [],
     this.windowStart,
     this.windowEnd,
   });
@@ -67,6 +95,10 @@ class DoctorSlots {
 
   /// Holidays in the window (empty unless the clinic uses the holiday calendar).
   final List<ClosedDate> closedDates;
+
+  /// Every date in the window with no open slot, and why: a holiday, a weekday the clinic does not work, a day whose
+  /// slots are all taken, or a schedule that is not published yet. Empty against an older API.
+  final List<ClosedDay> closedDays;
 
   /// First and last clinic-local date the request asked for, when the caller knows them. The API only returns the
   /// days that have an open slot, so the picker needs these to show the days in between with their own reason instead
@@ -110,7 +142,20 @@ class DoctorSlots {
         for (final c in json['closedDates'] as List)
           ClosedDate.fromJson(c as Map<String, dynamic>),
     ],
+    closedDays: [
+      if (json['closedDays'] is List)
+        for (final c in json['closedDays'] as List)
+          ClosedDay.fromJson(c as Map<String, dynamic>),
+    ],
   );
+
+  /// The reason the clinic gave for [date] (`yyyy-MM-dd`) having no open slot, if it gave one.
+  ClosedDay? closedDayOn(String date) {
+    for (final c in closedDays) {
+      if (c.date == date) return c;
+    }
+    return null;
+  }
 
   /// The holiday on [date] (`yyyy-MM-dd`), if the clinic is closed that day.
   ClosedDate? closedOn(String date) {
