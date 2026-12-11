@@ -585,5 +585,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dayClosedWeekly": "Closed every week",
+  "dayFull": "This day is fully booked"
 }

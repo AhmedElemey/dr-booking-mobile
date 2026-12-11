@@ -154,6 +154,45 @@ void main() {
     expect(find.text('The clinic is closed: Eid'), findsOneWidget);
   });
 
+  testWidgets('a weekly closure is labelled as one, not as an empty day', (
+    tester,
+  ) async {
+    final withReasons = DoctorSlots(
+      doctorId: 'doc-1',
+      timezone: 'Africa/Cairo',
+      days: [
+        SlotDay(
+          date: '2026-11-02',
+          slots: [_slot('a', '2026-11-02T07:00:00Z', '09:00')],
+        ),
+      ],
+      closedDays: const [
+        ClosedDay(date: '2026-11-06', reason: ClosedDayReason.weeklyClosed),
+        ClosedDay(date: '2026-11-07', reason: ClosedDayReason.full),
+        ClosedDay(date: '2026-11-08', reason: ClosedDayReason.notPublished),
+      ],
+      windowStart: DateTime(2026, 11, 2),
+      windowEnd: DateTime(2026, 11, 8),
+    );
+    await pump(tester, 'en', (_) {}, null, withReasons);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('day-2026-11-06')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('closed-2026-11-06')), findsOneWidget);
+    expect(find.text('Closed every week'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('day-2026-11-07')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('full-2026-11-07')), findsOneWidget);
+    expect(find.text('This day is fully booked'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('day-2026-11-08')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('no-times-2026-11-08')), findsOneWidget);
+    expect(find.text('No open times on this day.'), findsOneWidget);
+  });
+
   testWidgets('renders in Arabic with right-to-left day strip', (tester) async {
     await pump(tester, 'ar', (_) {});
     await tester.pumpAndSettle();
