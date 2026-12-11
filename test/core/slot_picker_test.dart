@@ -126,7 +126,7 @@ void main() {
     await tester.tap(find.byKey(const Key('day-2026-11-04')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('no-times-2026-11-04')), findsOneWidget);
-    expect(find.text('No open times on this day.'), findsOneWidget);
+    expect(find.text('No available appointments'), findsOneWidget);
   });
 
   testWidgets('a holiday day names the holiday instead of hiding', (
@@ -152,6 +152,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('closed-2026-11-03')), findsOneWidget);
     expect(find.text('The clinic is closed: Eid'), findsOneWidget);
+    expect(find.text('No available appointments'), findsOneWidget);
   });
 
   testWidgets('a weekly closure is labelled as one, not as an empty day', (
@@ -181,16 +182,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('closed-2026-11-06')), findsOneWidget);
     expect(find.text('Closed every week'), findsOneWidget);
+    // The reason, then the same line the website shows: there is nothing to book.
+    expect(find.text('No available appointments'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('day-2026-11-07')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('full-2026-11-07')), findsOneWidget);
     expect(find.text('This day is fully booked'), findsOneWidget);
+    expect(find.text('No available appointments'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('day-2026-11-08')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('no-times-2026-11-08')), findsOneWidget);
-    expect(find.text('No open times on this day.'), findsOneWidget);
+    expect(find.text('No available appointments'), findsOneWidget);
+  });
+
+  testWidgets('says the same Arabic sentence the website says', (tester) async {
+    // One story on both clients: the reason, then «لا توجد مواعيد متاحة» in the same words.
+    final arabic = DoctorSlots(
+      doctorId: 'doc-1',
+      timezone: 'Africa/Cairo',
+      days: [
+        SlotDay(
+          date: '2026-11-02',
+          slots: [_slot('a', '2026-11-02T07:00:00Z', '09:00')],
+        ),
+      ],
+      closedDays: const [
+        ClosedDay(date: '2026-11-06', reason: ClosedDayReason.weeklyClosed),
+        ClosedDay(date: '2026-11-07', reason: ClosedDayReason.full),
+        ClosedDay(
+          date: '2026-11-09',
+          reason: ClosedDayReason.holiday,
+          name: 'عيد الفطر',
+        ),
+      ],
+      windowStart: DateTime(2026, 11, 2),
+      windowEnd: DateTime(2026, 11, 9),
+    );
+    await pump(tester, 'ar', (_) {}, null, arabic);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('day-2026-11-06')));
+    await tester.pumpAndSettle();
+    expect(find.text('العيادة مغلقة أسبوعيا'), findsOneWidget);
+    expect(find.text('لا توجد مواعيد متاحة'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('day-2026-11-07')));
+    await tester.pumpAndSettle();
+    expect(find.text('هذا اليوم مكتمل'), findsOneWidget);
+    expect(find.text('لا توجد مواعيد متاحة'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('day-2026-11-09')));
+    await tester.pumpAndSettle();
+    expect(find.text('العيادة مغلقة: عيد الفطر'), findsOneWidget);
+    expect(find.text('لا توجد مواعيد متاحة'), findsOneWidget);
   });
 
   testWidgets('renders in Arabic with right-to-left day strip', (tester) async {
