@@ -83,7 +83,7 @@ class _SlotPickerState extends State<SlotPicker> {
       for (
         var day = DateTime(start.year, start.month, start.day);
         !day.isAfter(end);
-        day = day.add(const Duration(days: 1))
+        day = DateTime(day.year, day.month, day.day + 1)
       ) {
         final date = ClinicTime.apiDate(day);
         byDate.putIfAbsent(
