@@ -32,7 +32,11 @@ class DoctorRepository {
             'to': ClinicTime.apiDate(to),
           },
         );
-        return DoctorSlots.fromJson(response.data!);
+        return DoctorSlots.fromJson(
+          response.data!,
+          windowStart: from,
+          windowEnd: to,
+        );
       });
 }
 

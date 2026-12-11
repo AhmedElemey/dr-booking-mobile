@@ -37,6 +37,7 @@ void main() {
     String lang,
     ValueChanged<Slot> onTap, [
     Slot? selected,
+    DoctorSlots? data,
   ]) {
     return tester.pumpWidget(
       MaterialApp(
@@ -44,7 +45,11 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
-          body: SlotPicker(slots: slots, selected: selected, onSelected: onTap),
+          body: SlotPicker(
+            slots: data ?? slots,
+            selected: selected,
+            onSelected: onTap,
+          ),
         ),
       ),
     );
@@ -96,6 +101,57 @@ void main() {
     await tester.tap(find.byKey(const Key('slot-c')));
 
     expect(tapped?.id, 'c');
+  });
+
+  testWidgets('a day in the window with no open time says so', (tester) async {
+    final windowed = DoctorSlots(
+      doctorId: 'doc-1',
+      timezone: 'Africa/Cairo',
+      days: [
+        SlotDay(
+          date: '2026-11-02',
+          slots: [_slot('a', '2026-11-02T07:00:00Z', '09:00')],
+        ),
+      ],
+      windowStart: DateTime(2026, 11, 2),
+      windowEnd: DateTime(2026, 11, 4),
+    );
+    await pump(tester, 'en', (_) {}, null, windowed);
+    await tester.pumpAndSettle();
+
+    // The API only returns days with an open slot; the days it left out are still in the strip.
+    expect(find.byKey(const Key('day-2026-11-03')), findsOneWidget);
+    expect(find.byKey(const Key('day-2026-11-04')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('day-2026-11-04')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('no-times-2026-11-04')), findsOneWidget);
+    expect(find.text('No open times on this day.'), findsOneWidget);
+  });
+
+  testWidgets('a holiday day names the holiday instead of hiding', (
+    tester,
+  ) async {
+    final withHoliday = DoctorSlots(
+      doctorId: 'doc-1',
+      timezone: 'Africa/Cairo',
+      days: [
+        SlotDay(
+          date: '2026-11-02',
+          slots: [_slot('a', '2026-11-02T07:00:00Z', '09:00')],
+        ),
+      ],
+      closedDates: const [ClosedDate(date: '2026-11-03', name: 'Eid')],
+      windowStart: DateTime(2026, 11, 2),
+      windowEnd: DateTime(2026, 11, 3),
+    );
+    await pump(tester, 'en', (_) {}, null, withHoliday);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('day-2026-11-03')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('closed-2026-11-03')), findsOneWidget);
+    expect(find.text('The clinic is closed: Eid'), findsOneWidget);
   });
 
   testWidgets('renders in Arabic with right-to-left day strip', (tester) async {

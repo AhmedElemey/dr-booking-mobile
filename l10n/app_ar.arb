@@ -414,5 +414,9 @@
         "type": "String"
       }
     }
+  },
+  "dayNoOpenTimes": "لا توجد مواعيد متاحة في هذا اليوم.",
+  "@dayNoOpenTimes": {
+    "description": "Shown in the day strip when the day has no open time left to book."
   }
 }

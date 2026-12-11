@@ -57,6 +57,8 @@ class DoctorSlots {
     required this.timezone,
     required this.days,
     this.closedDates = const [],
+    this.windowStart,
+    this.windowEnd,
   });
 
   final String doctorId;
@@ -65,6 +67,12 @@ class DoctorSlots {
 
   /// Holidays in the window (empty unless the clinic uses the holiday calendar).
   final List<ClosedDate> closedDates;
+
+  /// First and last clinic-local date the request asked for, when the caller knows them. The API only returns the
+  /// days that have an open slot, so the picker needs these to show the days in between with their own reason instead
+  /// of dropping them silently.
+  final DateTime? windowStart;
+  final DateTime? windowEnd;
 
   /// The clinic's calendar date at [nowUtc] (date only, zone-less). The API
   /// sends no zone offset, so it is worked out from the first slot, whose UTC
@@ -86,7 +94,11 @@ class DoctorSlots {
 
   bool get isEmpty => days.every((d) => d.slots.isEmpty);
 
-  factory DoctorSlots.fromJson(Map<String, dynamic> json) => DoctorSlots(
+  factory DoctorSlots.fromJson(
+    Map<String, dynamic> json, {
+    DateTime? windowStart,
+    DateTime? windowEnd,
+  }) => DoctorSlots(
     doctorId: json['doctorId'] as String,
     timezone: json['timezone'] as String,
     days: [
