@@ -14,11 +14,16 @@ import '../../auth/presentation/auth_controller.dart';
 /// answers a booking over a limit with BOOKING_LIMIT; this only drives the
 /// counters and the disabled confirm button.
 class BookingCounts {
-  const BookingCounts(this.active);
+  const BookingCounts(this.active, {this.serverTotal});
 
+  /// The active appointments the app has loaded, used for the per-clinic count.
   final List<Appointment> active;
 
-  int get total => active.length;
+  /// Every active booking the server reports, across every page. Null when the caller has no server count, and the
+  /// loaded rows are then the best available answer.
+  final int? serverTotal;
+
+  int get total => serverTotal ?? active.length;
   int atClinic(String? clinicId) => clinicId == null
       ? 0
       : active.where((a) => a.clinic.id == clinicId).length;
@@ -39,7 +44,7 @@ final bookingCountsProvider = Provider.autoDispose<BookingCounts?>((ref) {
       if (a.status == AppointmentStatus.pending ||
           a.status == AppointmentStatus.confirmed)
         a,
-  ]);
+  ], serverTotal: state.totalCount);
 });
 
 /// "Your active bookings: 4 of 6" with a dot per slot of the limit.
