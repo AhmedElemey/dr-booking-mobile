@@ -197,6 +197,43 @@ void main() {
     expect(find.text('No available appointments'), findsOneWidget);
   });
 
+  testWidgets(
+    'a holiday with no name in closedDays takes it from closedDates',
+    (tester) async {
+      // The holiday list still carries the name when the reason entry does not, and the pane must not show a label with
+      // nothing after the colon.
+      final unnamed = DoctorSlots(
+        doctorId: 'doc-1',
+        timezone: 'Africa/Cairo',
+        days: [
+          SlotDay(
+            date: '2026-11-02',
+            slots: [_slot('a', '2026-11-02T07:00:00Z', '09:00')],
+          ),
+        ],
+        closedDates: const [ClosedDate(date: '2026-11-03', name: 'Eid')],
+        closedDays: const [
+          ClosedDay(date: '2026-11-03', reason: ClosedDayReason.holiday),
+          ClosedDay(date: '2026-11-04', reason: ClosedDayReason.holiday),
+        ],
+        windowStart: DateTime(2026, 11, 2),
+        windowEnd: DateTime(2026, 11, 4),
+      );
+      await pump(tester, 'en', (_) {}, null, unnamed);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('day-2026-11-03')));
+      await tester.pumpAndSettle();
+      expect(find.text('The clinic is closed: Eid'), findsOneWidget);
+
+      // Named nowhere: the pane says there is nothing to book instead of a label with an empty name.
+      await tester.tap(find.byKey(const Key('day-2026-11-04')));
+      await tester.pumpAndSettle();
+      expect(find.text('The clinic is closed: '), findsNothing);
+      expect(find.text('No available appointments'), findsWidgets);
+    },
+  );
+
   testWidgets('says the same Arabic sentence the website says', (tester) async {
     // One story on both clients: the reason, then «لا توجد مواعيد متاحة» in the same words.
     final arabic = DoctorSlots(
