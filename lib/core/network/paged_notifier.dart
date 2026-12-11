@@ -8,23 +8,31 @@ class PagedState<T> {
     required this.items,
     required this.page,
     required this.hasMore,
+    this.totalCount = 0,
     this.loadingMore = false,
   });
 
   final List<T> items;
   final int page;
   final bool hasMore;
+
+  /// How many rows the server says the whole list holds, across every page. The
+  /// items here are only the pages loaded so far, so anything that needs a count
+  /// (not just what is on screen) has to read this, not `items.length`.
+  final int totalCount;
   final bool loadingMore;
 
   PagedState<T> copyWith({
     List<T>? items,
     int? page,
     bool? hasMore,
+    int? totalCount,
     bool? loadingMore,
   }) => PagedState(
     items: items ?? this.items,
     page: page ?? this.page,
     hasMore: hasMore ?? this.hasMore,
+    totalCount: totalCount ?? this.totalCount,
     loadingMore: loadingMore ?? this.loadingMore,
   );
 }
@@ -41,7 +49,12 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   Future<PagedState<T>> build() async {
     watchInputs();
     final first = await fetchPage(1).unwrap();
-    return PagedState(items: first.items, page: 1, hasMore: first.hasMore);
+    return PagedState(
+      items: first.items,
+      page: 1,
+      hasMore: first.hasMore,
+      totalCount: first.totalCount,
+    );
   }
 
   Future<void> loadMore() async {
@@ -57,6 +70,7 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
           items: [...current.items, ...next.items],
           page: next.page,
           hasMore: next.hasMore,
+          totalCount: next.totalCount,
         ),
       ),
     );
