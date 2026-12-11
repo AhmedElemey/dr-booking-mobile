@@ -87,7 +87,11 @@ class _SlotPickerState extends State<SlotPicker> {
         closed.date: _PickerDay(
           closed.date,
           const [],
-          closed.reason == ClosedDayReason.holiday ? closed.name : null,
+          // A holiday whose closedDays entry carries no name takes the name from the holiday list, so the pane never
+          // says «العيادة مغلقة:» with nothing after it.
+          closed.reason == ClosedDayReason.holiday
+              ? (closed.name ?? widget.slots.closedOn(closed.date)?.name)
+              : null,
           reason: closed.reason,
           noOpenTimes: true,
         ),
@@ -233,9 +237,10 @@ class _SlotPickerState extends State<SlotPicker> {
                     const SizedBox(height: 10),
                     Text(
                       switch (day.reason) {
-                        ClosedDayReason.holiday => l10n.closedHoliday(
-                          day.closedName ?? '',
-                        ),
+                        ClosedDayReason.holiday =>
+                          (day.closedName ?? '').isEmpty
+                              ? l10n.dayNoOpenTimes
+                              : l10n.closedHoliday(day.closedName!),
                         ClosedDayReason.weeklyClosed => l10n.dayClosedWeekly,
                         ClosedDayReason.full => l10n.dayFull,
                         // No reason from the API: an older response names holidays only, and anything else is quiet.
