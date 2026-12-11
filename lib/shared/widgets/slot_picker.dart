@@ -247,6 +247,22 @@ class _SlotPickerState extends State<SlotPicker> {
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium,
                     ),
+                    // A closed or full day says why and then, in the same words the website uses, that there is
+                    // nothing to book. An unpublished day already says only that, so it does not repeat it.
+                    if (day.closedName != null ||
+                        day.reason == ClosedDayReason.holiday ||
+                        day.reason == ClosedDayReason.weeklyClosed ||
+                        day.reason == ClosedDayReason.full)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: 6),
+                        child: Text(
+                          l10n.dayNoOpenTimes,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
