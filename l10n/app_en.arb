@@ -576,5 +576,14 @@
   "dayNoOpenTimes": "No open times on this day.",
   "@dayNoOpenTimes": {
     "description": "Shown in the day strip when the day has no open time left to book."
+  },
+  "devOtpToast": "Login code: {code} (test mode)",
+  "@devOtpToast": {
+    "description": "Shown when the backend runs with the dev-only OTP reveal on, so a test phone can read the code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

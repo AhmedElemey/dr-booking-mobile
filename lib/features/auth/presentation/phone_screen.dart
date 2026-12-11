@@ -75,8 +75,19 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           });
         }
       }),
-      (_) {
+      (devOtp) {
         setState(() => _sending = false);
+        if (devOtp != null) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                key: const Key('devOtpToast'),
+                content: Text(l10n.devOtpToast(devOtp)),
+                duration: const Duration(seconds: 20),
+              ),
+            );
+        }
         final from = widget.from;
         context.push(
           Uri(

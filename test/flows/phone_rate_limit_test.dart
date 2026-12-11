@@ -25,7 +25,7 @@ class _LimitedRepo extends AuthRepository {
   _LimitedRepo() : super(Dio(), _NoTokens());
 
   @override
-  ApiResult<void> requestOtp(String phone) async =>
+  ApiResult<String?> requestOtp(String phone) async =>
       Either.left(const Failure(code: 'RATE_LIMITED'));
 }
 
