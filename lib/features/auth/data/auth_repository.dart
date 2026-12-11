@@ -21,12 +21,16 @@ class AuthRepository {
 
   static final _anonymous = Options(extra: {skipAuthKey: true});
 
-  ApiResult<void> requestOtp(String phone) => guardApi(() async {
-    await _dio.post<void>(
+  /// Sends the login code. Returns the code only when the backend runs with the dev-only reveal on
+  /// (`Auth:ShowOtpInResponse`), so a test phone can show it; null on every other host.
+  ApiResult<String?> requestOtp(String phone) => guardApi(() async {
+    final response = await _dio.post<Map<String, dynamic>>(
       '/auth/otp/request',
       data: {'phone': phone},
       options: _anonymous,
     );
+    final devOtp = response.data?['devOtp'];
+    return devOtp is String && devOtp.isNotEmpty ? devOtp : null;
   });
 
   /// Verifies the code, stores the token pair and returns the user.

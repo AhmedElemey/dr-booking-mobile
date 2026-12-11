@@ -125,9 +125,20 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     if (!mounted) return;
     result.fold(
       (failure) => setState(() => _error = l10n.failureMessage(failure)),
-      (_) {
+      (devOtp) {
         setState(() => _error = null);
         _startTimer();
+        if (devOtp != null) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                key: const Key('devOtpToast'),
+                content: Text(l10n.devOtpToast(devOtp)),
+                duration: const Duration(seconds: 20),
+              ),
+            );
+        }
       },
     );
   }
