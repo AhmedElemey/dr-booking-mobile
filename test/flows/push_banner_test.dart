@@ -10,7 +10,9 @@ void main() {
     (tester) async {
       // With accessible navigation on, Flutter keeps a SnackBar that has an action
       // until the reader dismisses it, which left the confirmation banner over the
-      // screen for as long as the app stayed open.
+      // screen for as long as the app stayed open. The push carries an appointment
+      // id, so the banner speaks the app's own localized line rather than the
+      // server's title.
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(accessibleNavigation: true);
       addTearDown(
@@ -31,11 +33,17 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.textContaining('Appointment confirmed'), findsOneWidget);
+      expect(
+        find.textContaining('Your appointment was updated.'),
+        findsOneWidget,
+      );
 
       await tester.pump(const Duration(seconds: 9));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Appointment confirmed'), findsNothing);
+      expect(
+        find.textContaining('Your appointment was updated.'),
+        findsNothing,
+      );
     },
   );
 
