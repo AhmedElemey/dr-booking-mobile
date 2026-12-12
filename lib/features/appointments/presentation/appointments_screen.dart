@@ -120,7 +120,15 @@ class _AppointmentList extends ConsumerWidget {
               ),
             AppointmentCard(
               appointment: appointment,
-              onTap: () => context.push('/appointments/${appointment.id}'),
+              // Coming back to the list re-reads it: the clinic may have
+              // cancelled or moved this visit while its detail was open, and a
+              // card that still says "Confirmed" is worse than the re-read.
+              onTap: () async {
+                await context.push('/appointments/${appointment.id}');
+                if (context.mounted) {
+                  ref.read(appointmentsRevisionProvider.notifier).bump();
+                }
+              },
             ),
           ],
         );

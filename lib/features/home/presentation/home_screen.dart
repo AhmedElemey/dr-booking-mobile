@@ -331,7 +331,14 @@ class _NextAppointment extends ConsumerWidget {
       child: InkWell(
         key: const Key('nextAppointment'),
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        onTap: () => context.push('/appointments/${a.id}'),
+        // Coming back re-reads the visits: the clinic may have cancelled or
+        // moved this one while the patient was on its detail screen.
+        onTap: () async {
+          await context.push('/appointments/${a.id}');
+          if (context.mounted) {
+            ref.read(appointmentsRevisionProvider.notifier).bump();
+          }
+        },
         child: Container(
           padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
           decoration: BoxDecoration(

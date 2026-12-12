@@ -230,6 +230,46 @@ class MockApiAdapter implements HttpClientAdapter {
     }
   }
 
+  // --- what the clinic's dashboard does to a visit ----------------------
+
+  /// When a seeded visit starts, on the clinic wall clock.
+  DateTime appointmentStart(String id) => _appointments
+      .firstWhere(
+        (a) => a.id == id,
+        orElse: () => throw _MockError.notFound(),
+      )
+      .startsAtLocal;
+
+  /// The clinic cancels a visit from its dashboard. Nothing tells the patient
+  /// app: it is expected to notice the next time the patient looks, which is
+  /// what the stale-card tests stage.
+  void clinicCancels(String id, {String? reason}) {
+    final apt = _appointments.firstWhere(
+      (a) => a.id == id,
+      orElse: () => throw _MockError.notFound(),
+    );
+    _reserved.remove(apt.slotId);
+    apt
+      ..status = 'Cancelled'
+      ..cancelledBy = 'Clinic'
+      ..cancelReason = reason;
+    if (apt.payment == 'Paid') apt.payment = 'Refunded';
+  }
+
+  /// The clinic moves a visit to another time from its dashboard.
+  void clinicMoves(String id, DateTime startsAtLocal) {
+    final apt = _appointments.firstWhere(
+      (a) => a.id == id,
+      orElse: () => throw _MockError.notFound(),
+    );
+    _reserved.remove(apt.slotId);
+    final slotId = _slotId(apt.doctorIndex, startsAtLocal);
+    _reserved.add(slotId);
+    apt
+      ..slotId = slotId
+      ..startsAtLocal = startsAtLocal;
+  }
+
   static DateTime _plainDay(DateTime base, int offset) =>
       DateTime(base.year, base.month, base.day + offset);
 

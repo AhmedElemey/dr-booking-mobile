@@ -82,8 +82,14 @@ class _AppointmentDetailsScreenState
           cancelling: _cancelling,
           selfService: selfService,
           onCancel: () => _cancel(appointment),
-          onReschedule: () =>
-              context.push('/appointments/${appointment.id}/reschedule'),
+          onReschedule: () async {
+            await context.push('/appointments/${appointment.id}/reschedule');
+            // The visit the patient comes back to may have moved: read it
+            // again instead of showing the time it had before.
+            if (context.mounted) {
+              ref.read(appointmentsRevisionProvider.notifier).bump();
+            }
+          },
         ),
       ),
     );
