@@ -9,6 +9,8 @@ class LocalSettings {
   static const _languageKey = 'language';
   static const _deviceTokenIdKey = 'device_token_id';
   static const _featuresKey = 'features_json';
+  static const _pendingOtpPhoneKey = 'pending_otp_phone';
+  static const _pendingOtpAtKey = 'pending_otp_at';
   static const _profileKey = 'profile_json';
 
   final SharedPreferences _prefs;
@@ -30,6 +32,27 @@ class LocalSettings {
   Future<void> setProfileJson(String? json) => json == null
       ? _prefs.remove(_profileKey)
       : _prefs.setString(_profileKey, json);
+
+  /// The number a code was last sent to, and when, so a reload lands back on
+  /// the code step instead of the number form.
+  String? get pendingOtpPhone => _prefs.getString(_pendingOtpPhoneKey);
+  DateTime? get pendingOtpRequestedAt {
+    final at = _prefs.getInt(_pendingOtpAtKey);
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
+  Future<void> setPendingOtp(String? phone, {DateTime? requestedAt}) async {
+    if (phone == null) {
+      await _prefs.remove(_pendingOtpPhoneKey);
+      await _prefs.remove(_pendingOtpAtKey);
+      return;
+    }
+    await _prefs.setString(_pendingOtpPhoneKey, phone);
+    await _prefs.setInt(
+      _pendingOtpAtKey,
+      (requestedAt ?? DateTime.now()).millisecondsSinceEpoch,
+    );
+  }
 
   /// The last feature switches the API returned, as JSON text.
   String? get featuresJson => _prefs.getString(_featuresKey);

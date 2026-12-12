@@ -14,6 +14,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../data/auth_repository.dart';
 import '../domain/phone_number.dart';
 import 'auth_controller.dart';
+import 'pending_otp.dart';
 
 /// Step 2 of login: the 6-digit code. On success the router's auth redirect
 /// moves on (to the profile form for new users, otherwise back to `from`).
@@ -42,7 +43,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   void initState() {
     super.initState();
-    _startTimer();
+    // A reload keeps the code step: the minute starts from when the code was
+    // actually sent, so a code asked for a moment ago is not made to wait again.
+    final pending = ref.read(pendingOtpProvider);
+    _startTimer(
+      from: pending?.resendAfter ?? const Duration(seconds: _resendSeconds),
+    );
   }
 
   @override
@@ -53,9 +59,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     super.dispose();
   }
 
-  void _startTimer() {
+  void _startTimer({Duration from = const Duration(seconds: _resendSeconds)}) {
     _timer?.cancel();
-    setState(() => _secondsLeft = _resendSeconds);
+    // Rounded up: a code asked for a moment ago still reads "60", not "59".
+    setState(
+      () => _secondsLeft = (from.inMilliseconds / 1000).ceil().clamp(
+        0,
+        _resendSeconds,
+      ),
+    );
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsLeft <= 1) timer.cancel();
       setState(() => _secondsLeft = _secondsLeft - 1);
@@ -92,6 +104,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       _focus.requestFocus();
       return;
     }
+    // The code is spent: nothing is pending any more.
+    await ref.read(pendingOtpProvider.notifier).clear();
     final accepted = await ref
         .read(authControllerProvider.notifier)
         .signIn(login.user);
@@ -127,6 +141,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       (failure) => setState(() => _error = l10n.failureMessage(failure)),
       (devOtp) {
         setState(() => _error = null);
+        ref.read(pendingOtpProvider.notifier).remember(widget.phone);
         _startTimer();
         if (devOtp != null) {
           ScaffoldMessenger.of(context)
@@ -147,169 +162,185 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        // Deep-linked guests have no back stack; never trap them here.
-        leading: context.canPop()
-            ? null
-            : BackButton(onPressed: () => context.go('/')),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.otpTitle, style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: l10n
-                          .otpSubtitle('__PHONE__')
-                          .split('__PHONE__')
-                          .first,
-                    ),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.baseline,
-                      baseline: TextBaseline.alphabetic,
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          widget.phone,
-                          key: const Key('otpPhone'),
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      ),
-                    ),
-                    TextSpan(
-                      text: l10n
-                          .otpSubtitle('__PHONE__')
-                          .split('__PHONE__')
-                          .last,
-                    ),
-                  ],
+    return PopScope(
+      // Leaving the step by any route (back button, gesture, change number)
+      // gives up the code: do not drag the patient back here on the next launch.
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) ref.read(pendingOtpProvider.notifier).clear();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          // Deep-linked guests have no back stack; never trap them here.
+          leading: context.canPop()
+              ? null
+              : BackButton(
+                  onPressed: () {
+                    // Leaving the step gives up the code: do not drag the patient
+                    // back here on the next launch.
+                    ref.read(pendingOtpProvider.notifier).clear();
+                    context.go('/');
+                  },
                 ),
-                style: theme.textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 28),
-              ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) {
-                  final digits = PhoneNumber.toAsciiDigits(_controller.text);
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.otpTitle, style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 8),
+                Text.rich(
+                  TextSpan(
                     children: [
-                      SizedBox(
-                        height: 56,
-                        child: Stack(
-                          children: [
-                            // Six boxes are the picture; the real field sits on
-                            // top, invisible, and takes the typing and autofill.
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  for (var i = 0; i < 6; i++) ...[
-                                    if (i > 0) const SizedBox(width: 8),
-                                    _OtpBox(
-                                      digit: i < digits.length
-                                          ? _localDigit(context, digits[i])
-                                          : '',
-                                      active: i == digits.length.clamp(0, 5),
-                                      error: _error != null,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            Positioned.fill(
-                              child: TextField(
-                                key: const Key('otpField'),
-                                controller: _controller,
-                                focusNode: _focus,
-                                autofocus: true,
-                                keyboardType: TextInputType.number,
-                                textDirection: TextDirection.ltr,
-                                maxLength: 6,
-                                showCursor: false,
-                                enableInteractiveSelection: false,
-                                autofillHints: const [
-                                  AutofillHints.oneTimeCode,
-                                ],
-                                style: const TextStyle(
-                                  color: Colors.transparent,
-                                ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'[0-9٠-٩]'),
-                                  ),
-                                ],
-                                onChanged: (value) {
-                                  if (value.length == 6 && !_busy) _verify();
-                                },
-                                decoration: const InputDecoration(
-                                  counterText: '',
-                                  filled: false,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      TextSpan(
+                        text: l10n
+                            .otpSubtitle('__PHONE__')
+                            .split('__PHONE__')
+                            .first,
                       ),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(top: 8),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
                           child: Text(
-                            _error!,
-                            key: const Key('otpError'),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.danger,
-                            ),
+                            widget.phone,
+                            key: const Key('otpPhone'),
+                            style: theme.textTheme.bodyLarge,
                           ),
                         ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                key: const Key('verifyCode'),
-                onPressed: _busy ? null : _verify,
-                child: _busy
-                    ? const SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.verify),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: _secondsLeft > 0
-                    ? Text(
-                        l10n.resendIn(_secondsLeft),
-                        style: theme.textTheme.bodyMedium,
-                      )
-                    : TextButton(
-                        key: const Key('resendCode'),
-                        onPressed: _resend,
-                        child: Text(l10n.resendCode),
                       ),
-              ),
-              Center(
-                child: TextButton(
-                  onPressed: () =>
-                      context.canPop() ? context.pop() : context.go('/login'),
-                  child: Text(l10n.changeNumber),
+                      TextSpan(
+                        text: l10n
+                            .otpSubtitle('__PHONE__')
+                            .split('__PHONE__')
+                            .last,
+                      ),
+                    ],
+                  ),
+                  style: theme.textTheme.bodyLarge,
                 ),
-              ),
-            ],
+                const SizedBox(height: 28),
+                ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) {
+                    final digits = PhoneNumber.toAsciiDigits(_controller.text);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: 56,
+                          child: Stack(
+                            children: [
+                              // Six boxes are the picture; the real field sits on
+                              // top, invisible, and takes the typing and autofill.
+                              Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    for (var i = 0; i < 6; i++) ...[
+                                      if (i > 0) const SizedBox(width: 8),
+                                      _OtpBox(
+                                        digit: i < digits.length
+                                            ? _localDigit(context, digits[i])
+                                            : '',
+                                        active: i == digits.length.clamp(0, 5),
+                                        error: _error != null,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: TextField(
+                                  key: const Key('otpField'),
+                                  controller: _controller,
+                                  focusNode: _focus,
+                                  autofocus: true,
+                                  keyboardType: TextInputType.number,
+                                  textDirection: TextDirection.ltr,
+                                  maxLength: 6,
+                                  showCursor: false,
+                                  enableInteractiveSelection: false,
+                                  autofillHints: const [
+                                    AutofillHints.oneTimeCode,
+                                  ],
+                                  style: const TextStyle(
+                                    color: Colors.transparent,
+                                  ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'[0-9٠-٩]'),
+                                    ),
+                                  ],
+                                  onChanged: (value) {
+                                    if (value.length == 6 && !_busy) _verify();
+                                  },
+                                  decoration: const InputDecoration(
+                                    counterText: '',
+                                    filled: false,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(top: 8),
+                            child: Text(
+                              _error!,
+                              key: const Key('otpError'),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.danger,
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  key: const Key('verifyCode'),
+                  onPressed: _busy ? null : _verify,
+                  child: _busy
+                      ? const SizedBox.square(
+                          dimension: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.verify),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: _secondsLeft > 0
+                      ? Text(
+                          l10n.resendIn(_secondsLeft),
+                          style: theme.textTheme.bodyMedium,
+                        )
+                      : TextButton(
+                          key: const Key('resendCode'),
+                          onPressed: _resend,
+                          child: Text(l10n.resendCode),
+                        ),
+                ),
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      ref.read(pendingOtpProvider.notifier).clear();
+                      context.canPop() ? context.pop() : context.go('/login');
+                    },
+                    child: Text(l10n.changeNumber),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
