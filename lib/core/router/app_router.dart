@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/appointments/presentation/appointment_details_screen.dart';
+import '../../features/appointments/presentation/appointments_providers.dart';
 import '../../features/appointments/presentation/appointments_screen.dart';
 import '../../features/appointments/presentation/reschedule_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
@@ -291,10 +292,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   // A tapped notification opens its appointment (guests are sent to login first
   // by the redirect above).
-  final taps = ref
-      .read(pushServiceProvider)
-      .openedAppointmentIds
-      .listen((id) => router.go('/appointments/$id'));
+  final taps = ref.read(pushServiceProvider).openedAppointmentIds.listen((id) {
+    // The tap can land on a visit screen that is already open: re-read it
+    // before showing it, the notification is about a change to it.
+    ref.read(appointmentsRevisionProvider.notifier).bump();
+    router.go('/appointments/$id');
+  });
 
   ref.onDispose(() {
     taps.cancel();

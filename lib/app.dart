@@ -49,6 +49,12 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
   /// A push that arrives while the app is open is not shown by the system, so
   /// show it as a banner that opens its appointment.
   void _showForegroundPush(ForegroundPush push) {
+    // A push about a visit means the visit changed under the patient (the clinic
+    // cancelled it or moved it): re-read it even if the banner is never tapped,
+    // or the card underneath keeps saying "Confirmed".
+    if (push.appointmentId != null) {
+      ref.read(appointmentsRevisionProvider.notifier).bump();
+    }
     final messenger = _messengerKey.currentState;
     if (messenger == null) return;
     final appointmentId = push.appointmentId;
