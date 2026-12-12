@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/app.dart';
 import 'package:moonlight/core/config/env.dart';
 import 'package:moonlight/core/config/env_provider.dart';
+import 'package:moonlight/core/mock/mock_api_adapter.dart';
+import 'package:moonlight/core/network/dio_provider.dart';
 import 'package:moonlight/core/storage/local_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -72,3 +74,8 @@ Future<void> signInViaUi(
 /// The container behind the running app, for reaching providers in tests.
 ProviderContainer containerOf(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(MoonlightApp)));
+
+/// The in-app backend behind the running app, for staging what another party
+/// (the clinic's dashboard) does to the patient's data.
+MockApiAdapter mockApiOf(WidgetTester tester) =>
+    containerOf(tester).read(dioProvider).httpClientAdapter as MockApiAdapter;

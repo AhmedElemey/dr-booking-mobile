@@ -54,7 +54,11 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
 
   @override
   Widget build(BuildContext context) {
+    // A re-read (the clinic moved something, the patient came back to the tab)
+    // keeps the rows on screen while the answer is on its way: blanking the
+    // list for every refresh reads as "my visits are gone".
     return widget.value.when(
+      skipLoadingOnReload: true,
       loading: () => const LoadingView(),
       error: (error, _) => ErrorView(error: error, onRetry: widget.onRefresh),
       data: (page) {
