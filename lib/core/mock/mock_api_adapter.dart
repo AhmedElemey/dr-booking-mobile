@@ -234,10 +234,7 @@ class MockApiAdapter implements HttpClientAdapter {
 
   /// When a seeded visit starts, on the clinic wall clock.
   DateTime appointmentStart(String id) => _appointments
-      .firstWhere(
-        (a) => a.id == id,
-        orElse: () => throw _MockError.notFound(),
-      )
+      .firstWhere((a) => a.id == id, orElse: () => throw _MockError.notFound())
       .startsAtLocal;
 
   /// The clinic cancels a visit from its dashboard. Nothing tells the patient

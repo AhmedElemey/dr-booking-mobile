@@ -50,9 +50,15 @@ class _AppointmentDetailsScreenState
     if (!mounted) return;
     setState(() => _cancelling = false);
     result.fold(
-      (failure) => messenger.showSnackBar(
-        SnackBar(content: Text(l10n.failureMessage(failure))),
-      ),
+      (failure) {
+        // The server refuses a cancel it can no longer make (the clinic already
+        // cancelled it or moved it): re-read the visit so the screen stops
+        // offering buttons that cannot work.
+        ref.invalidate(appointmentProvider(appointment.id));
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.failureMessage(failure))),
+        );
+      },
       (_) {
         invalidateAppointments(ref, id: appointment.id);
         messenger.showSnackBar(
@@ -76,20 +82,23 @@ class _AppointmentDetailsScreenState
           error: error,
           onRetry: () => ref.invalidate(appointmentProvider(widget.id)),
         ),
-        data: (appointment) => _Body(
-          appointment: appointment,
-          features: features,
-          cancelling: _cancelling,
-          selfService: selfService,
-          onCancel: () => _cancel(appointment),
-          onReschedule: () async {
-            await context.push('/appointments/${appointment.id}/reschedule');
-            // The visit the patient comes back to may have moved: read it
-            // again instead of showing the time it had before.
-            if (context.mounted) {
-              ref.read(appointmentsRevisionProvider.notifier).bump();
-            }
-          },
+        data: (appointment) => RefreshIndicator(
+          onRefresh: () => ref.refresh(appointmentProvider(widget.id).future),
+          child: _Body(
+            appointment: appointment,
+            features: features,
+            cancelling: _cancelling,
+            selfService: selfService,
+            onCancel: () => _cancel(appointment),
+            onReschedule: () async {
+              await context.push('/appointments/${appointment.id}/reschedule');
+              // The visit the patient comes back to may have moved: read it
+              // again instead of showing the time it had before.
+              if (context.mounted) {
+                ref.read(appointmentsRevisionProvider.notifier).bump();
+              }
+            },
+          ),
         ),
       ),
     );
@@ -121,6 +130,7 @@ class _Body extends StatelessWidget {
     final clinic = appointment.clinic;
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsetsDirectional.all(16),
       children: [
         Row(

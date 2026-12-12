@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonlight/core/push/push_service.dart';
 
+import '../support/fake_push.dart';
 import '../support/pump_app.dart';
 
 /// QA DEF-01: a visit the clinic cancelled or moved kept its old card on screen.
@@ -85,24 +87,80 @@ void main() {
     expect(find.textContaining('5:00'), findsNothing);
   });
 
-  testWidgets('a visit the clinic cancelled drops its change and cancel buttons', (
+  testWidgets(
+    'a visit the clinic cancelled drops its change and cancel buttons',
+    (tester) async {
+      await _openUpcoming(tester);
+      await tester.tap(find.text('Dr. Karim Adel'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('reschedule')), findsOneWidget);
+
+      mockApiOf(tester).clinicCancels('apt-2', reason: 'Doctor emergency');
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.event_note_outlined));
+      await _settle(tester);
+
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Cancelled by the clinic'), findsOneWidget);
+      expect(find.byKey(const Key('reschedule')), findsNothing);
+      expect(find.byKey(const Key('cancelAppointment')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a push about a visit re-reads it without the banner being tapped',
+    (tester) async {
+      final push = FakePushService();
+      addTearDown(push.foregroundController.close);
+      await pumpMoonlight(
+        tester,
+        overrides: [pushServiceProvider.overrideWithValue(push)],
+      );
+      await tester.tap(find.byIcon(Icons.event_note_outlined));
+      await tester.pumpAndSettle();
+      await signInViaUi(tester);
+
+      // The patient sits on the visit; the clinic cancels it and the server sends
+      // a push about it.
+      await tester.tap(find.text('Dr. Karim Adel'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('cancelAppointment')), findsOneWidget);
+
+      mockApiOf(tester).clinicCancels('apt-2');
+      push.foregroundController.add(
+        const ForegroundPush(
+          appointmentId: 'apt-2',
+          body: 'Your visit changed',
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.byKey(const Key('cancelAppointment')), findsNothing);
+    },
+  );
+
+  testWidgets('a cancel the server refuses re-reads the visit it refused', (
     tester,
   ) async {
     await _openUpcoming(tester);
     await tester.tap(find.text('Dr. Karim Adel'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('reschedule')), findsOneWidget);
 
-    mockApiOf(tester).clinicCancels('apt-2', reason: 'Doctor emergency');
+    // The clinic cancelled it a moment ago; the app still shows the buttons.
+    mockApiOf(tester).clinicCancels('apt-2');
 
-    await tester.tap(find.byIcon(Icons.search));
+    await tester.tap(find.byKey(const Key('cancelAppointment')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.event_note_outlined));
+    await tester.tap(find.byKey(const Key('confirmCancel')));
     await _settle(tester);
 
+    // The refusal is explained, and the screen stops offering what cannot work.
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
-    expect(find.text('Cancelled by the clinic'), findsOneWidget);
-    expect(find.byKey(const Key('reschedule')), findsNothing);
     expect(find.byKey(const Key('cancelAppointment')), findsNothing);
+    expect(find.byKey(const Key('reschedule')), findsNothing);
   });
 }
