@@ -13,6 +13,7 @@ import '../../../core/config/brand_l10n.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../data/auth_repository.dart';
 import '../domain/phone_number.dart';
+import 'pending_otp.dart';
 
 /// Step 1 of login: the patient's Egyptian mobile number.
 class PhoneScreen extends ConsumerStatefulWidget {
@@ -88,6 +89,9 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
             );
         }
+        // Remembered on the device: a reload lands on the code step instead of
+        // the number form, with the countdown already partly gone.
+        ref.read(pendingOtpProvider.notifier).remember(phone);
         final from = widget.from;
         context.push(
           Uri(

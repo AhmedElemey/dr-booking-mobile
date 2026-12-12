@@ -9,6 +9,7 @@ import '../../features/appointments/presentation/reschedule_screen.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/complete_profile_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/auth/presentation/pending_otp.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/booking/presentation/booking_providers.dart';
 import '../../features/booking/presentation/booking_success_screen.dart';
@@ -114,6 +115,22 @@ final routerProvider = Provider<GoRouter>((ref) {
 
     final user = auth.value;
     if (user == null) {
+      // A code was sent and never used: a reload (or a relaunch) goes back to the
+      // code step instead of making the patient ask for a new one and wait out
+      // the minute. Leaving the step clears it, so this cannot trap anyone.
+      final pending = ref.read(pendingOtpProvider);
+      if (pending != null &&
+          location != '/login/otp' &&
+          location != '/language' &&
+          location != '/unavailable') {
+        return Uri(
+          path: '/login/otp',
+          queryParameters: {
+            'phone': pending.phone,
+            if (location != '/') 'from': state.uri.toString(),
+          },
+        ).toString();
+      }
       if (requiresAuth(location, guestBrowsing: features.guestBrowsing)) {
         return _withFrom('/login', state.uri.toString());
       }
