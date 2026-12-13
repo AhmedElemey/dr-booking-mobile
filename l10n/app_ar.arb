@@ -28,7 +28,7 @@
   "sendCode": "إرسال الرمز",
   "continueAsGuest": "المتابعة كزائر",
   "otpTitle": "أدخل رمز التحقق",
-  "otpSubtitle": "أرسلنا رمزًا من 6 أرقام إلى {phone}.",
+  "otpSubtitle": "أرسلنا رمزًا من ٦ أرقام إلى {phone}.",
   "otpLabel": "رمز التحقق",
   "otpInvalid": "أدخل الرمز المكوّن من 6 أرقام.",
   "verify": "تحقق",
