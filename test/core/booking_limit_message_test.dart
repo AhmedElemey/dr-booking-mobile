@@ -14,10 +14,16 @@ void main() {
 
     expect(en.failureMessage(limit('clinicLimit')), en.errBookingLimitClinic);
     expect(en.failureMessage(limit('accountLimit')), en.errBookingLimitTotal);
-    expect(en.failureMessage(limit('sameDoctorDay')), en.errBookingLimitSameDay);
+    expect(
+      en.failureMessage(limit('sameDoctorDay')),
+      en.errBookingLimitSameDay,
+    );
     expect(ar.failureMessage(limit('clinicLimit')), ar.errBookingLimitClinic);
     expect(ar.failureMessage(limit('accountLimit')), ar.errBookingLimitTotal);
-    expect(ar.failureMessage(limit('sameDoctorDay')), ar.errBookingLimitSameDay);
+    expect(
+      ar.failureMessage(limit('sameDoctorDay')),
+      ar.errBookingLimitSameDay,
+    );
 
     // Three different rules, three different sentences.
     final messages = {
