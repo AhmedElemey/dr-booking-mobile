@@ -25,7 +25,7 @@ void main() {
   ) async {
     for (final (locale, text) in [
       (const Locale('en'), 'Your active bookings: 4 of 6'),
-      (const Locale('ar'), 'حجوزاتك النشطة: 4 من 6'),
+      (const Locale('ar'), 'حجوزاتك النشطة: 4 حجوزات من 6'),
     ]) {
       await tester.pumpWidget(
         _wrap(
