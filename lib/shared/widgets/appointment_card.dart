@@ -130,6 +130,35 @@ class AppointmentCard extends ConsumerWidget {
                         ],
                       ),
                     ],
+                    // The note the patient wrote when booking, on every card
+                    // and whatever the visit's status: a cancelled visit kept
+                    // it on its page and lost it here. Two lines at most, so a
+                    // long note does not stretch the card.
+                    if ((appointment.patientNote ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        key: const Key('appointmentNote'),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.notes,
+                            size: 15,
+                            color: theme.colorScheme.outline,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              appointment.patientNote!.trim(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

@@ -14,7 +14,13 @@ Uri calendarUri(Appointment appointment, {required String title}) {
     'action': 'TEMPLATE',
     'text': title,
     'dates': '${stamp(appointment.startsAt)}/${stamp(appointment.endsAt)}',
-    'details': appointment.doctor.name,
+    // The title carries the doctor; the details carry what the patient needs to
+    // recognise the visit in a busy calendar: the service and the clinic.
+    'details': [
+      appointment.doctor.name,
+      ?appointment.service?.name,
+      [clinic.name, ?clinic.address].join(', '),
+    ].join('\n'),
     'location': [clinic.name, ?clinic.address].join(', '),
   });
 }
