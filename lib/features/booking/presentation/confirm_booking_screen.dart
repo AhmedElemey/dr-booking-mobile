@@ -425,6 +425,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                         key: const Key('memberNumberField'),
                         controller: _memberNumber,
                         maxLength: 100,
+                        buildCounter: localizedFieldCounter,
                         inputFormatters: [noLeadingSpace],
                         textDirection: TextDirection.ltr,
                         onChanged: (_) {
