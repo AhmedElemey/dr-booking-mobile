@@ -24,7 +24,14 @@ extension FailureMessage on AppLocalizations {
       'SLOT_UNAVAILABLE' => errSlotUnavailable,
       'CANCEL_WINDOW_PASSED' => errCancelWindow,
       'INVALID_TRANSITION' => errInvalidTransition,
-      'BOOKING_LIMIT' => errBookingLimit,
+      // The API names which cap was hit; the old single sentence stays as the
+      // fallback for a server that does not send a reason yet.
+      'BOOKING_LIMIT' => switch (error.reason) {
+        'clinicLimit' => errBookingLimitClinic,
+        'accountLimit' => errBookingLimitTotal,
+        'sameDoctorDay' => errBookingLimitSameDay,
+        _ => errBookingLimit,
+      },
       'PHONE_IN_USE' => errPhoneInUse,
       'RATE_LIMITED' =>
         error.retryAfter == null
