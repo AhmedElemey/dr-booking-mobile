@@ -65,19 +65,28 @@ void main() {
 
     expect(repo.bodies, hasLength(1));
     // The failure is visible where the patient is, not only at the end of the
-    // form, and it offers a way to try again.
-    expect(find.byKey(const Key('bookingFailure')), findsOneWidget);
+    // form, and it offers a way to try again. The reason stays in the bar above
+    // the button instead of a snackbar that fades and leaves a dead button.
+    expect(find.byKey(const Key('bookingFailureBanner')), findsOneWidget);
     expect(
-      find.text('Our servers had a problem. Please try again shortly.'),
+      find.descendant(
+        of: find.byKey(const Key('bookingFailureBanner')),
+        matching: find.text(
+          'Our servers had a problem. Please try again shortly.',
+        ),
+      ),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);
+    // It is still there long after a snackbar would have gone.
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.byKey(const Key('bookingFailureBanner')), findsOneWidget);
     // They are still on the confirm step and no booking was made.
     expect(find.text('Confirm booking'), findsOneWidget);
     expect(find.text('You are booked!'), findsNothing);
 
     // Trying again re-sends the same request.
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.byKey(const Key('bookingFailureRetry')));
     await tester.pumpAndSettle();
     expect(repo.bodies, hasLength(2));
     expect(find.text('You are booked!'), findsNothing);
