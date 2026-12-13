@@ -294,6 +294,12 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
               maxLength: 200,
               buildCounter: localizedFieldCounter,
               inputFormatters: [noLeadingSpace],
+              // The message about the name belongs to the name field: it goes
+              // away the moment the patient types one, instead of sitting under
+              // a filled field saying the name is missing.
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: l10n.fullNameLabel),
             ),
