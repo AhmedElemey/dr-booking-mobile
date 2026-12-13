@@ -61,6 +61,7 @@
   "servicesSection": "العلاجات",
   "bookAppointment": "احجز موعدًا",
   "pickSlotTitle": "اختر الموعد",
+  "errLoadSlots": "تعذر تحميل المواعيد.",
   "noAvailability": "لا توجد مواعيد متاحة حاليًا. حاول لاحقًا.",
   "clinicTimeNote": "المواعيد بتوقيت {timezone}.",
   "confirmTitle": "تأكيد الحجز",
