@@ -190,35 +190,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               children: [
                 Text(l10n.otpTitle, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 8),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: l10n
-                            .otpSubtitle('__PHONE__')
-                            .split('__PHONE__')
-                            .first,
-                      ),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            widget.phone,
-                            key: const Key('otpPhone'),
-                            style: theme.textTheme.bodyLarge,
-                          ),
-                        ),
-                      ),
-                      TextSpan(
-                        text: l10n
-                            .otpSubtitle('__PHONE__')
-                            .split('__PHONE__')
-                            .last,
-                      ),
-                    ],
-                  ),
+                // The number is one left-to-right run inside the Arabic sentence (U+2066 … U+2069). It used to be a
+                // WidgetSpan, and the Arabic sentence used to end with a full stop right after the number, which
+                // landed a space away from it (QA P-04). The Arabic copy ends on the number now.
+                Text(
+                  l10n.otpSubtitle('\u2066${widget.phone}\u2069'),
+                  key: const Key('otpPhoneLine'),
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 28),
