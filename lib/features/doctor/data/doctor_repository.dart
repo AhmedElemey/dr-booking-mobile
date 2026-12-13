@@ -13,6 +13,12 @@ class DoctorRepository {
   /// The API accepts at most 14 days per slot query.
   static const slotWindowDays = 14;
 
+  /// How long a slot query may stay unanswered. Dio's `connectTimeout` and
+  /// `receiveTimeout` are not enforced by the browser's HTTP adapter, so on the
+  /// web a request that never answers would otherwise leave the booking step
+  /// spinning forever with nothing to press.
+  static const slotsTimeout = Duration(seconds: 20);
+
   final Dio _dio;
 
   ApiResult<Doctor> doctor(String idOrSlug) => guardApi(() async {
@@ -25,13 +31,20 @@ class DoctorRepository {
   ApiResult<DoctorSlots> slots(String idOrSlug, {required DateTime from}) =>
       guardApi(() async {
         final to = from.add(const Duration(days: slotWindowDays - 1));
-        final response = await _dio.get<Map<String, dynamic>>(
-          '/doctors/$idOrSlug/slots',
-          queryParameters: {
-            'from': ClinicTime.apiDate(from),
-            'to': ClinicTime.apiDate(to),
-          },
-        );
+        final response = await _dio
+            .get<Map<String, dynamic>>(
+              '/doctors/$idOrSlug/slots',
+              queryParameters: {
+                'from': ClinicTime.apiDate(from),
+                'to': ClinicTime.apiDate(to),
+              },
+            )
+            .timeout(
+              slotsTimeout,
+              // Reads as a connection problem, which is what a request that
+              // never answers is from the patient's side.
+              onTimeout: () => throw const Failure(code: Failure.network),
+            );
         return DoctorSlots.fromJson(
           response.data!,
           windowStart: from,

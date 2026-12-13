@@ -36,6 +36,13 @@ class SlotsPane extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final slotsAsync = ref.watch(doctorSlotsProvider(doctorKey));
     return slotsAsync.when(
+      // A reload must not blank the pane back to a spinner. After a failure
+      // Riverpod retries on its own (10 times, 200 ms to 6.4 s apart) and every
+      // retry arrives as a loading state that still carries the failure, so the
+      // default would hide the message and the retry button for ~38 seconds
+      // while the screen looked like it was still loading. The failure stays on
+      // screen until a fetch actually succeeds, and "Try again" works too.
+      skipLoadingOnReload: true,
       loading: () => const LoadingView(),
       error: (error, _) => ErrorView(
         key: const Key('slotsError'),
