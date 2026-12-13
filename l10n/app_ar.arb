@@ -203,6 +203,7 @@
   "genderFemale": "أنثى",
   "dateOfBirthLabel": "تاريخ الميلاد (اختياري)",
   "familyNameRequired": "من فضلك أدخل الاسم.",
+  "familyNameNotANumber": "لا يمكن أن يكون الاسم أرقامًا فقط.",
   "familyRemoved": "تم الحذف.",
   "bookingFor": "الحجز لـ",
   "bookingForMe": "أنا",
