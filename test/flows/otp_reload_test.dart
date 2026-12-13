@@ -57,7 +57,7 @@ void main() {
     expect(find.byKey(const Key('otpField')), findsOneWidget);
     expect(find.byKey(const Key('phoneField')), findsNothing);
     // The code that was just sent is named, so nobody has to guess.
-    expect(find.byKey(const Key('otpPhone')), findsOneWidget);
+    expect(find.byKey(const Key('otpPhoneLine')), findsOneWidget);
   });
 
   testWidgets(
