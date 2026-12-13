@@ -587,5 +587,6 @@
     }
   },
   "dayClosedWeekly": "Closed every week",
-  "dayFull": "This day is fully booked"
+  "dayFull": "This day is fully booked",
+  "clearCoupon": "Clear the code"
 }
