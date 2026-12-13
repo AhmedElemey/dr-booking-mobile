@@ -71,7 +71,9 @@ void main() {
     expect(find.byKey(const Key('bookingFailureBanner')), findsOneWidget);
     expect(find.byKey(const Key('bookingFailureReason')), findsOneWidget);
     final button = tester.getRect(find.byKey(const Key('confirmBooking')));
-    final banner = tester.getRect(find.byKey(const Key('bookingFailureBanner')));
+    final banner = tester.getRect(
+      find.byKey(const Key('bookingFailureBanner')),
+    );
     expect(banner.bottom, lessThanOrEqualTo(button.top));
     expect(button.top - banner.bottom, lessThan(40));
 

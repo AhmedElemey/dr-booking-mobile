@@ -71,7 +71,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('bookingFailureBanner')),
-        matching: find.text('Our servers had a problem. Please try again shortly.'),
+        matching: find.text(
+          'Our servers had a problem. Please try again shortly.',
+        ),
       ),
       findsOneWidget,
     );
