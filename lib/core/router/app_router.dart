@@ -33,6 +33,7 @@ import '../config/clinic_features.dart';
 import '../push/push_service.dart';
 import '../storage/local_settings.dart';
 import 'app_shell.dart';
+import 'safe_from.dart';
 import '../../features/clinic/presentation/clinic_screen.dart';
 
 /// Whether a location is only for signed-in patients. Everything up to the
@@ -67,12 +68,6 @@ bool _routeEnabled(String location, ClinicFeatures features) {
 bool _isLogin(String location) =>
     location == '/login' || location == '/login/otp';
 
-/// Accepts only in-app paths as a post-login destination.
-String? _safeFrom(String? from) =>
-    from != null && from.startsWith('/') && !from.startsWith('//')
-    ? from
-    : null;
-
 String _withFrom(String path, String from) =>
     Uri(path: path, queryParameters: {'from': from}).toString();
 
@@ -100,7 +95,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     // Without English there is nothing to choose: the app is Arabic.
     if (features.englishLanguage &&
         ref.read(localSettingsProvider).languageCode == null) {
-      return location == '/language' ? null : '/language';
+      // First launch: the language step comes before the sign-in step, so the
+      // link the patient opened travels with it instead of being dropped.
+      return location == '/language'
+          ? null
+          : _withFrom('/language', state.uri.toString());
     }
 
     final auth = ref.read(authControllerProvider);
@@ -110,7 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           : _withFrom('/splash', state.uri.toString());
     }
     if (location == '/splash') {
-      return _safeFrom(state.uri.queryParameters['from']) ?? '/';
+      return safeFrom(state.uri.queryParameters['from']) ?? '/';
     }
 
     final user = auth.value;
@@ -136,14 +135,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
     } else {
       final from = _isLogin(location)
-          ? _safeFrom(state.uri.queryParameters['from'])
+          ? safeFrom(state.uri.queryParameters['from'])
           : null;
       if (!user.hasName) {
         if (location == '/profile/complete') return null;
         return _withFrom('/profile/complete', from ?? state.uri.toString());
       }
       if (location == '/profile/complete') {
-        return _safeFrom(state.uri.queryParameters['from']) ?? '/';
+        return safeFrom(state.uri.queryParameters['from']) ?? '/';
       }
       if (_isLogin(location)) return from ?? '/';
     }
@@ -181,7 +180,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/language',
-        builder: (context, state) => const LanguageSelectScreen(),
+        builder: (context, state) =>
+            LanguageSelectScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(
         path: '/login',
