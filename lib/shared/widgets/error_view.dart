@@ -5,10 +5,15 @@ import '../../core/l10n/generated/app_localizations.dart';
 
 /// A centered failure message with a retry button.
 class ErrorView extends StatelessWidget {
-  const ErrorView({super.key, required this.error, this.onRetry});
+  const ErrorView({super.key, required this.error, this.onRetry, this.title});
 
   final Object error;
   final VoidCallback? onRetry;
+
+  /// What failed, in the screen's own words ("could not load the times").
+  /// Shown above the failure's own text so a failed fetch never reads like an
+  /// empty list with a button under it.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +30,21 @@ class ErrorView extends StatelessWidget {
               color: Theme.of(context).colorScheme.outline,
             ),
             const SizedBox(height: 12),
+            if (title != null) ...[
+              Text(
+                title!,
+                key: const Key('errorTitle'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+            ],
             Text(
               l10n.failureMessage(error),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),

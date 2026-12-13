@@ -38,7 +38,9 @@ class SlotsPane extends ConsumerWidget {
     return slotsAsync.when(
       loading: () => const LoadingView(),
       error: (error, _) => ErrorView(
+        key: const Key('slotsError'),
         error: error,
+        title: l10n.errLoadSlots,
         onRetry: () => ref.invalidate(doctorSlotsProvider(doctorKey)),
       ),
       data: (slots) {
