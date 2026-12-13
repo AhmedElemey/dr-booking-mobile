@@ -253,11 +253,22 @@ class ClinicScreen extends ConsumerWidget {
   ];
 
   /// Address, city and region, without repeating the ones that are empty.
-  String _where(ClinicPage clinic) => [
-    if ((clinic.address ?? '').isNotEmpty) clinic.address!,
-    if ((clinic.city ?? '').isNotEmpty) clinic.city!,
-    if ((clinic.region ?? '').isNotEmpty) clinic.region!,
-  ].join(' · ');
+  String _where(ClinicPage clinic) =>
+      clinicWhere(clinic.address, clinic.city, clinic.region);
+}
+
+/// Address, city and region as one line, skipping the empty ones and any part
+/// that says the same thing as a part before it: a clinic whose city and
+/// region are both Cairo reads "Cairo", not "Cairo · Cairo".
+String clinicWhere(String? address, String? city, String? region) {
+  final parts = <String>[];
+  for (final part in [address, city, region]) {
+    final text = (part ?? '').trim();
+    if (text.isEmpty) continue;
+    final seen = parts.any((kept) => kept.toLowerCase() == text.toLowerCase());
+    if (!seen) parts.add(text);
+  }
+  return parts.join(' · ');
 }
 
 /// A 44x44 back button on the cover: white, bordered, mirrors with direction.
