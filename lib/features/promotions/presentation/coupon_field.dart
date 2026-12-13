@@ -73,6 +73,15 @@ class _CouponFieldState extends ConsumerState<CouponField> {
 
   String get _code => _controller.text.trim().toUpperCase();
 
+  /// Empties the field. A patient who wants a different code should not have to
+  /// fight the keyboard to clear the old one: the report saw the old code stay
+  /// put and the new one get typed into the middle of it, so the server was
+  /// asked about "NOPE123COME10" (QA P-02).
+  void _clear() {
+    _controller.clear();
+    _onTyped('');
+  }
+
   void _onTyped(String _) {
     _debounce?.cancel();
     _generation++;
@@ -175,7 +184,14 @@ class _CouponFieldState extends ConsumerState<CouponField> {
                         )
                       : good
                       ? const Icon(Icons.check_circle, color: AppColors.success)
-                      : null,
+                      : _controller.text.isEmpty
+                      ? null
+                      : IconButton(
+                          key: const Key('clearCoupon'),
+                          tooltip: l10n.clearCoupon,
+                          icon: const Icon(Icons.close),
+                          onPressed: _clear,
+                        ),
                 ),
               ),
             ),
