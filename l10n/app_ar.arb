@@ -62,6 +62,7 @@
   "bookAppointment": "احجز موعدًا",
   "pickSlotTitle": "اختر الموعد",
   "errLoadSlots": "تعذر تحميل المواعيد.",
+  "doctorNotFound": "لم نعثر على هذا الطبيب.",
   "noAvailability": "لا توجد مواعيد متاحة حاليًا. حاول لاحقًا.",
   "clinicTimeNote": "المواعيد بتوقيت {timezone}.",
   "confirmTitle": "تأكيد الحجز",
