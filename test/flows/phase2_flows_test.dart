@@ -163,6 +163,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('openFamily')), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('marketingOptIn')));
+    // The account actions are pinned below the list now, so this tile really
+    // does sit below the fold: let the scroll finish before tapping it.
+    await tester.pumpAndSettle();
     final before = tester.widget<SwitchListTile>(
       find.byKey(const Key('marketingOptIn')),
     );
