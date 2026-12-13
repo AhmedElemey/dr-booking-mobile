@@ -385,6 +385,10 @@ class _NameDialog extends StatefulWidget {
 class _NameDialogState extends State<_NameDialog> {
   late final TextEditingController _controller;
 
+  /// The same message the name field on the profile step shows: a name the
+  /// server will refuse is refused here, where the field can say why.
+  String? _error;
+
   @override
   void initState() {
     super.initState();
@@ -406,7 +410,13 @@ class _NameDialogState extends State<_NameDialog> {
         key: const Key('editNameField'),
         controller: _controller,
         autofocus: true,
-        decoration: InputDecoration(labelText: l10n.fullNameLabel),
+        decoration: InputDecoration(
+          labelText: l10n.fullNameLabel,
+          errorText: _error,
+        ),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
       ),
       actions: [
         TextButton(
@@ -417,7 +427,11 @@ class _NameDialogState extends State<_NameDialog> {
           key: const Key('saveEditedName'),
           onPressed: () {
             final name = _controller.text.trim();
-            if (name.length >= 2) Navigator.of(context).pop(name);
+            if (name.length < 2) {
+              setState(() => _error = l10n.nameRequired);
+              return;
+            }
+            Navigator.of(context).pop(name);
           },
           child: Text(l10n.save),
         ),
