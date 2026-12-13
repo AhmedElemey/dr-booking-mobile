@@ -5,12 +5,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 
 /// A centered failure message with a retry button.
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.error,
-    this.onRetry,
-    this.title,
-  });
+  const ErrorView({super.key, required this.error, this.onRetry, this.title});
 
   final Object error;
   final VoidCallback? onRetry;

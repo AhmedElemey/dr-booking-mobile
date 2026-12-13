@@ -15,8 +15,10 @@ class _FailingSlots extends DoctorRepository {
   _FailingSlots(super.dio);
 
   @override
-  ApiResult<DoctorSlots> slots(String idOrSlug, {required DateTime from}) async =>
-      const Left(Failure(code: 'INTERNAL_ERROR', statusCode: 500));
+  ApiResult<DoctorSlots> slots(
+    String idOrSlug, {
+    required DateTime from,
+  }) async => const Left(Failure(code: 'INTERNAL_ERROR', statusCode: 500));
 }
 
 void main() {
@@ -46,6 +48,9 @@ void main() {
     expect(find.text("Couldn't load the times."), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     // It is an error, not the empty state.
-    expect(find.text('No available times right now. Please check again later.'), findsNothing);
+    expect(
+      find.text('No available times right now. Please check again later.'),
+      findsNothing,
+    );
   });
 }
