@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/format/clinic_time.dart';
 import '../../../core/l10n/failure_messages.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/timed_snack_bar.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
 import '../../doctor/data/doctor_repository.dart';
@@ -167,7 +168,8 @@ class JoinWaitingListButton extends ConsumerWidget {
       ),
       (_) {
         ref.invalidate(waitingListProvider);
-        messenger.showSnackBar(
+        showTimedSnackBar(
+          messenger,
           SnackBar(
             content: Text(l10n.waitingJoined),
             action: SnackBarAction(
