@@ -203,7 +203,7 @@
   "errOtpInvalid": "That code is incorrect.",
   "errOtpExpired": "That code has expired. Request a new one.",
   "errRateLimited": "Too many attempts. Please wait a bit and try again.",
-  "errRateLimitedWait": "Too many attempts. Try again in {minutes} minutes.",
+  "errRateLimitedWait": "Too many attempts. Try again in {minutes, plural, one{1 minute} other{{minutes} minutes}}.",
   "@errRateLimitedWait": {
     "placeholders": {
       "minutes": {
@@ -488,10 +488,10 @@
   "couldNotOpenAttachment": "Couldn't open the file. Check your connection and try again.",
   "pushViewAction": "View",
   "pushAppointmentUpdated": "Your appointment was updated.",
-  "activeBookingsCounter": "Your active bookings: {active} of {max}",
-  "clinicBookingsCounter": "Your bookings at this clinic: {active} of {max}",
-  "limitReachedClinic": "You have reached the limit of {max} active bookings at this clinic. Cancel one in My appointments to book another.",
-  "limitReachedTotal": "You have reached the limit of {max} active bookings in total. Cancel one in My appointments to book another.",
+  "activeBookingsCounter": "Your active bookings: {active, plural, =0{none} one{1} other{{active}}} of {max}",
+  "clinicBookingsCounter": "Your bookings at this clinic: {active, plural, =0{none} one{1} other{{active}}} of {max}",
+  "limitReachedClinic": "You have reached the limit of {max, plural, one{1 active booking} other{{max} active bookings}} at this clinic. Cancel one in My appointments to book another.",
+  "limitReachedTotal": "You have reached the limit of {max, plural, one{1 active booking} other{{max} active bookings}} in total. Cancel one in My appointments to book another.",
   "resultsDoctorsTab": "Doctors",
   "resultsClinicsTab": "Clinics",
   "nextAppointmentTitle": "Your next appointment",
@@ -538,7 +538,7 @@
     }
   },
   "whatsappClinic": "WhatsApp",
-  "clinicDoctorsCount": "{count} doctors",
+  "clinicDoctorsCount": "{count, plural, =0{No doctors} one{1 doctor} other{{count} doctors}}",
   "@clinicDoctorsCount": {
     "placeholders": {
       "count": {
