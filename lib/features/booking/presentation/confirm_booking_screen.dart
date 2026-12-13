@@ -67,6 +67,12 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
   bool _booking = false;
   String? _error;
 
+  /// The insurance fields were left empty when the patient sent the request.
+  /// The message is shown inside the insurance card, where the missing fields
+  /// are, not only at the bottom of the scrolling body.
+  bool _insuranceError = false;
+  final _insuranceCardKey = GlobalKey();
+
   /// Set when the API refused them, so the stale doctor data is not offered again.
   bool _videoRefused = false;
   final _refusedInsurers = <String>{};
@@ -92,7 +98,21 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     if (features.insurance &&
         _useInsurance &&
         (insurer == null || number.isEmpty)) {
-      setState(() => _error = l10n.insuranceRequired);
+      // Say it where the patient is looking: the missing fields are in the
+      // insurance card, so the message goes there and the card is scrolled
+      // into view instead of the request looking like a dead button.
+      setState(() {
+        _insuranceError = true;
+        _error = null;
+      });
+      final card = _insuranceCardKey.currentContext;
+      if (card != null) {
+        await Scrollable.ensureVisible(
+          card,
+          duration: const Duration(milliseconds: 200),
+          alignment: 0.1,
+        );
+      }
       return;
     }
     setState(() {
@@ -374,6 +394,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
           if (features.insurance && insurers.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
+              key: _insuranceCardKey,
               child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
                 child: Column(
@@ -385,8 +406,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                       secondary: const Icon(Icons.health_and_safety_outlined),
                       title: Text(l10n.useInsurance),
                       value: _useInsurance,
-                      onChanged: (value) =>
-                          setState(() => _useInsurance = value),
+                      onChanged: (value) => setState(() {
+                        _useInsurance = value;
+                        _insuranceError = false;
+                      }),
                     ),
                     if (_useInsurance) ...[
                       DropdownButtonFormField<InsuranceProvider>(
@@ -402,7 +425,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                               child: Text(provider.name),
                             ),
                         ],
-                        onChanged: (value) => setState(() => _insurer = value),
+                        onChanged: (value) => setState(() {
+                          _insurer = value;
+                          if (value != null) _insuranceError = false;
+                        }),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -411,9 +437,22 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                         maxLength: 100,
                         inputFormatters: [noLeadingSpace],
                         textDirection: TextDirection.ltr,
+                        onChanged: (_) {
+                          if (_insuranceError) {
+                            setState(() => _insuranceError = false);
+                          }
+                        },
                         decoration: InputDecoration(
                           labelText: l10n.insuranceMemberLabel,
                         ),
+                      ),
+                    ],
+                    if (_insuranceError) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.insuranceRequired,
+                        key: const Key('insuranceError'),
+                        style: TextStyle(color: theme.colorScheme.error),
                       ),
                     ],
                   ],
