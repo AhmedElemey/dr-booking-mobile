@@ -159,6 +159,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     return null;
   }
 
+  // The address bar has to name the screen the patient is on. go_router leaves
+  // an imperative `push` out of the URL unless this is on, so a doctor, a slot
+  // picker or one visit kept the address of the screen underneath: the link
+  // could not be shared or reloaded, and the browser's back button had no page
+  // of its own to return to.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
+
   final router = GoRouter(
     refreshListenable: authChanged,
     redirect: redirect,
