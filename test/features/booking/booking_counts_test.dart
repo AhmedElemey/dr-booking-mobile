@@ -111,7 +111,7 @@ void main() {
     // One booking loaded, the server reports the limit reached: the counter follows the server.
     expect(
       find.text(
-        'حجوزاتك النشطة: ${BookingLimits.total} من ${BookingLimits.total}',
+        'حجوزاتك النشطة: ${BookingLimits.total} حجوزات من ${BookingLimits.total}',
       ),
       findsOneWidget,
     );
