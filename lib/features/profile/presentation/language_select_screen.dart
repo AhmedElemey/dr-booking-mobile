@@ -4,10 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/router/safe_from.dart';
 
 /// First launch: pick Arabic or English (a local setting).
 class LanguageSelectScreen extends ConsumerWidget {
-  const LanguageSelectScreen({super.key});
+  const LanguageSelectScreen({super.key, this.from});
+
+  /// The page the patient was opening when the language step got in the way
+  /// (a shared appointment link, a doctor, a booking), kept across the choice.
+  final String? from;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -16,7 +21,7 @@ class LanguageSelectScreen extends ConsumerWidget {
 
     Future<void> choose(String code) async {
       await ref.read(localeProvider.notifier).setLanguage(code);
-      if (context.mounted) context.go('/');
+      if (context.mounted) context.go(safeFrom(from) ?? '/');
     }
 
     return Scaffold(
