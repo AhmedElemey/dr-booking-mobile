@@ -181,19 +181,9 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         ).showSnackBar(SnackBar(content: Text(l10n.failureMessage(failure))));
         context.go('/doctors/${draft.doctor.slug}/slots');
       }
-      // Everything else keeps the patient on this screen. The inline text sits
-      // at the end of a long form, below the fold on a phone, so the failure
-      // also goes where the patient is looking, with a way to try again.
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            key: const Key('bookingFailure'),
-            content: Text(_error ?? l10n.failureMessage(failure)),
-            duration: const Duration(seconds: 8),
-            action: SnackBarAction(label: l10n.retry, onPressed: _confirm),
-          ),
-        );
+      // Everything else keeps the patient on this screen. The reason stays in
+      // the bar above the button (see build), next to the retry, instead of
+      // living in a snackbar that fades and leaves a button with no reason.
       return;
     }
     final appointment = result.toNullable()!;
@@ -487,6 +477,15 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (_error != null && !_booking)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: 8),
+                  child: _FailureBanner(
+                    key: const Key('bookingFailureBanner'),
+                    message: _error!,
+                    onRetry: _confirm,
+                  ),
+                ),
               if (isGuest)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(bottom: 8),
@@ -607,6 +606,58 @@ class _PriceSummary extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Why the last attempt was refused, kept above the button with the retry, so
+/// the reason cannot scroll away or fade while the button stays dead.
+class _FailureBanner extends StatelessWidget {
+  const _FailureBanner({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 20,
+            color: theme.colorScheme.onErrorContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              key: const Key('bookingFailureReason'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onErrorContainer,
+              ),
+            ),
+          ),
+          TextButton(
+            key: const Key('bookingFailureRetry'),
+            onPressed: onRetry,
+            child: Text(l10n.retry),
+          ),
+        ],
       ),
     );
   }
