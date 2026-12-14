@@ -33,12 +33,11 @@ void main() {
   testWidgets('a failed appointments fetch says so, and offers the retry', (
     tester,
   ) async {
-    late _FailingAppointments appointments;
     await pumpMoonlight(
       tester,
       overrides: [
         appointmentsRepositoryProvider.overrideWith(
-          (ref) => appointments = _FailingAppointments(ref.watch(dioProvider)),
+          (ref) => _FailingAppointments(ref.watch(dioProvider)),
         ),
       ],
     );
