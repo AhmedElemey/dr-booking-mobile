@@ -277,7 +277,7 @@
   "yourReview": "تقييمك",
   "clinicReply": "رد العيادة",
   "selectRating": "اختر عدد النجوم.",
-  "ratingSemantics": "{rating} من 5 نجوم",
+  "ratingSemantics": "{rating} من ٥ نجوم",
   "ratingCount": "({count})",
   "offersTitle": "العروض",
   "offerAtClinic": "في {clinic} فقط",
