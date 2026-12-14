@@ -227,7 +227,7 @@
   "waitingStatusWaiting": "في الانتظار",
   "waitingStatusNotified": "توفر موعد",
   "waitingStatusBooked": "تم الحجز",
-  "waitingStatusCancelled": "تم الإلغاء",
+  "waitingStatusCancelled": "تمت المغادرة",
   "waitingStatusExpired": "انتهت",
   "leaveWaitingList": "مغادرة القائمة",
   "waitingLeft": "تمت مغادرة قائمة الانتظار.",
