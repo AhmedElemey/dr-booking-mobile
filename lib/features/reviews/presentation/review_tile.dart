@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/format/text_direction.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../domain/review.dart';
@@ -36,11 +37,18 @@ class ReviewTile extends StatelessWidget {
             ),
             if ((review.patientFirstName ?? '').isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(review.patientFirstName!, style: theme.textTheme.titleSmall),
+              Text(
+                review.patientFirstName!,
+                textDirection: directionOf(review.patientFirstName!),
+                style: theme.textTheme.titleSmall,
+              ),
             ],
             if ((review.comment ?? '').isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(review.comment!),
+              Text(
+                review.comment!,
+                textDirection: directionOf(review.comment!),
+              ),
             ],
             if ((review.reply ?? '').isNotEmpty) ...[
               const SizedBox(height: 10),
@@ -63,7 +71,10 @@ class ReviewTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(review.reply!),
+                      Text(
+                        review.reply!,
+                        textDirection: directionOf(review.reply!),
+                      ),
                     ],
                   ),
                 ),
