@@ -158,21 +158,37 @@ class SettingsScreen extends ConsumerWidget {
                     launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
               ),
             ),
-          if (user != null) ...[
-            const SizedBox(height: 32),
-            OutlinedButton.icon(
-              key: const Key('logout'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: theme.colorScheme.error,
-              ),
-              onPressed: () => _logout(context, ref),
-              icon: const Icon(Icons.logout),
-              label: Text(l10n.logout),
-            ),
-            if (user.isPatient) const _DeleteAccountButton(),
-          ],
         ],
       ),
+      // The account actions are pinned below the list instead of sitting at the
+      // end of it. On a phone the list is taller than the screen, and in English
+      // "Delete account" fell past the last line the page showed: a patient who
+      // never scrolled never saw it, and on the web build the page looked like it
+      // had nothing left to scroll. Pinned, both rows are on screen in either
+      // language at phone and desktop widths.
+      bottomNavigationBar: user == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 16,
+                  children: [
+                    TextButton.icon(
+                      key: const Key('logout'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                      ),
+                      onPressed: () => _logout(context, ref),
+                      icon: const Icon(Icons.logout),
+                      label: Text(l10n.logout),
+                    ),
+                    if (user.isPatient) const _DeleteAccountButton(),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 
