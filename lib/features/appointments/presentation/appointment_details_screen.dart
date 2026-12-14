@@ -186,10 +186,22 @@ class _Body extends StatelessWidget {
                     icon: Icons.payments_outlined,
                     text: l10n.payAtClinic,
                   ),
+                // The note gets a semantics node of its own. Left to merge with
+                // the date, the time and the cancellation lines, the card
+                // becomes one long accessible name that a screen reader (and
+                // Chrome's accessibility tree) cuts short, so the end of the
+                // note is never read out.
                 if ((appointment.patientNote ?? '').isNotEmpty)
-                  _InfoLine(
-                    icon: Icons.notes,
-                    text: '${l10n.yourNote}: ${appointment.patientNote}',
+                  Semantics(
+                    key: const Key('noteLine'),
+                    container: true,
+                    label: '${l10n.yourNote}: ${appointment.patientNote}',
+                    child: ExcludeSemantics(
+                      child: _InfoLine(
+                        icon: Icons.notes,
+                        text: '${l10n.yourNote}: ${appointment.patientNote}',
+                      ),
+                    ),
                   ),
                 if (appointment.status == AppointmentStatus.cancelled) ...[
                   const Divider(height: 24),
