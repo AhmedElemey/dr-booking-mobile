@@ -289,7 +289,7 @@
   },
   "joinWaitingList": "Join the waiting list",
   "waitingListHint": "No time that suits you? We'll tell you when one opens up.",
-  "waitingPickDayHelp": "Pick the day you want. Only days with no open times can be chosen.",
+  "waitingPickDayHelp": "Pick a day with no open times.",
   "waitingNoOpenDays": "Every day in the next two weeks still has open times, so there is nothing to wait for. Book one of the times above instead.",
   "waitingJoined": "You're on the waiting list.",
   "waitingListTitle": "My waiting list",
