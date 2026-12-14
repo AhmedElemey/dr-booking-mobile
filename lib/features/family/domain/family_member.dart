@@ -1,3 +1,15 @@
+/// Whether [name] is a number rather than a person's name: nothing but digits
+/// in Latin or Arabic-Indic form, with only spaces and punctuation around them
+/// ("12345", "١٢٣٤٥", "010-1234"). Such a name is refused where it is typed.
+bool nameIsOnlyDigits(String name) {
+  final trimmed = name.trim();
+  final digitsAndPunctuation = RegExp(
+    r'^[0-9\u0660-\u0669\u06F0-\u06F9\s\-+()./]+$',
+  );
+  return digitsAndPunctuation.hasMatch(trimmed) &&
+      RegExp(r'[0-9\u0660-\u0669\u06F0-\u06F9]').hasMatch(trimmed);
+}
+
 enum FamilyRelation {
   child('Child'),
   spouse('Spouse'),

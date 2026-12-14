@@ -227,8 +227,15 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    if (_name.text.trim().length < 2) {
+    final name = _name.text.trim();
+    if (name.length < 2) {
       setState(() => _error = l10n.familyNameRequired);
+      return;
+    }
+    // A number is not a name: "12345" was saved and then shown as
+    // "12345 (ابن / ابنة)" in the picker and in Settings.
+    if (nameIsOnlyDigits(name)) {
+      setState(() => _error = l10n.familyNameNotANumber);
       return;
     }
     setState(() {

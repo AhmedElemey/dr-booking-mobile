@@ -264,6 +264,7 @@
   "genderFemale": "Female",
   "dateOfBirthLabel": "Date of birth (optional)",
   "familyNameRequired": "Please enter a name.",
+  "familyNameNotANumber": "A name can't be only numbers.",
   "familyRemoved": "Removed.",
   "bookingFor": "Booking for",
   "bookingForMe": "Me",
