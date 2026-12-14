@@ -217,6 +217,15 @@ void main() {
         find.textContaining('This account has clinic history.'),
         findsOneWidget,
       );
+      // The refusal tells the patient to contact support, so it gets a longer
+      // life than the default snack bar and is still there after five seconds.
+      final bar = tester.widget<SnackBar>(find.byType(SnackBar));
+      expect(bar.duration, const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 5));
+      expect(
+        find.textContaining('This account has clinic history.'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('settingsSignIn')), findsNothing);
       final repo = containerOf(tester).read(authRepositoryProvider);
       expect(await tester.runAsync(repo.hasTokens), isTrue);
