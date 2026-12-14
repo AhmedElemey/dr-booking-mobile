@@ -20,6 +20,7 @@ class SlotsPane extends ConsumerWidget {
     required this.onSelected,
     this.emptyAction,
     this.footer,
+    this.initialDate,
   });
 
   final String doctorKey;
@@ -31,6 +32,9 @@ class SlotsPane extends ConsumerWidget {
 
   /// Shown under the slot picker.
   final Widget? footer;
+
+  /// The day to open on when nothing is selected yet, as the API's `date`.
+  final String? initialDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,6 +78,7 @@ class SlotsPane extends ConsumerWidget {
               child: SlotPicker(
                 slots: slots,
                 selected: selected,
+                initialDate: initialDate,
                 onSelected: (slot) => onSelected(slot, slots),
               ),
             ),

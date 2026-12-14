@@ -38,6 +38,7 @@ void main() {
     ValueChanged<Slot> onTap, [
     Slot? selected,
     DoctorSlots? data,
+    String? initialDate,
   ]) {
     return tester.pumpWidget(
       MaterialApp(
@@ -49,6 +50,7 @@ void main() {
             slots: data ?? slots,
             selected: selected,
             onSelected: onTap,
+            initialDate: initialDate,
           ),
         ),
       ),
@@ -284,5 +286,16 @@ void main() {
     final first = tester.getCenter(find.byKey(const Key('day-2026-11-02')));
     final second = tester.getCenter(find.byKey(const Key('day-2026-11-03')));
     expect(first.dx, greaterThan(second.dx)); // earlier day starts on the right
+  });
+
+  testWidgets('opens on the day it is asked for, not the first open day', (
+    tester,
+  ) async {
+    // A waiting-list entry names the day it is waiting for, and that is the day
+    // the patient tapped Book on.
+    await pump(tester, 'en', (_) {}, null, null, '2026-11-03');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('slot-c')), findsOneWidget);
+    expect(find.byKey(const Key('slot-a')), findsNothing);
   });
 }

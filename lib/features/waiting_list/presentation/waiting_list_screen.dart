@@ -124,8 +124,11 @@ class _EntryCard extends ConsumerWidget {
               const SizedBox(height: 10),
               FilledButton(
                 key: Key('bookNow-${entry.id}'),
-                onPressed: () =>
-                    context.push('/doctors/${entry.doctor.key}/slots'),
+                // Open on the day this entry is waiting for: that is the day
+                // whose slot opened, and the doctor's first open day is not it.
+                onPressed: () => context.push(
+                  '/doctors/${entry.doctor.key}/slots?date=${entry.date}',
+                ),
                 child: Text(l10n.bookNow),
               ),
             ],

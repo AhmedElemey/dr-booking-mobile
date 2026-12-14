@@ -14,9 +14,13 @@ import 'booking_providers.dart';
 
 /// Booking step 1: choose one of the doctor's open slots.
 class PickSlotScreen extends ConsumerStatefulWidget {
-  const PickSlotScreen({super.key, required this.slug});
+  const PickSlotScreen({super.key, required this.slug, this.initialDate});
 
   final String slug;
+
+  /// The day to open the picker on, as the API's `date` (`yyyy-MM-dd`). A
+  /// waiting-list entry passes the day it is waiting for.
+  final String? initialDate;
 
   @override
   ConsumerState<PickSlotScreen> createState() => _PickSlotScreenState();
@@ -104,6 +108,7 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
       body: SlotsPane(
         doctorKey: widget.slug,
         selected: slot,
+        initialDate: widget.initialDate,
         emptyAction: waitingList,
         footer: waitingList,
         onSelected: (slot, slots) => setState(() {
