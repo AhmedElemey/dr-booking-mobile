@@ -295,6 +295,8 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
             // A refusal sends the patient to support, so it needs longer on
             // screen than the four seconds a snack bar lives by default.
             duration: result.isLeft() ? _refusalLife : _doneLife,
+            // ...and it can be closed straight away instead of waited out.
+            showCloseIcon: true,
           ),
         );
       }

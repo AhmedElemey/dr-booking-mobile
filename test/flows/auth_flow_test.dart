@@ -221,10 +221,19 @@ void main() {
       // life than the default snack bar and is still there after five seconds.
       final bar = tester.widget<SnackBar>(find.byType(SnackBar));
       expect(bar.duration, const Duration(seconds: 10));
+      expect(bar.showCloseIcon, isTrue);
       await tester.pump(const Duration(seconds: 5));
       expect(
         find.textContaining('This account has clinic history.'),
         findsOneWidget,
+      );
+      // The close icon lets the patient dismiss it without waiting the ten
+      // seconds out.
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('This account has clinic history.'),
+        findsNothing,
       );
       expect(find.byKey(const Key('settingsSignIn')), findsNothing);
       final repo = containerOf(tester).read(authRepositoryProvider);
