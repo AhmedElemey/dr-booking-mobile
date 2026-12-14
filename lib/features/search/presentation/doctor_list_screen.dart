@@ -167,9 +167,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
       ),
     );
     if (picked == null || !mounted) return;
-    _applyQuery(
-      _query.copyWith(region: () => picked.isEmpty ? null : picked),
-    );
+    _applyQuery(_query.copyWith(region: () => picked.isEmpty ? null : picked));
   }
 
   @override
@@ -298,25 +296,22 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                     if (_query.city != null)
                       InputChip(
                         label: Text(cityLabel(_query.city!, l10n)),
-                        onDeleted: () => _applyQuery(
-                          _query.copyWith(city: () => null),
-                        ),
+                        onDeleted: () =>
+                            _applyQuery(_query.copyWith(city: () => null)),
                       ),
                     if (_query.region != null)
                       InputChip(
                         key: const Key('regionChip'),
                         label: Text(_query.region!),
-                        onDeleted: () => _applyQuery(
-                          _query.copyWith(region: () => null),
-                        ),
+                        onDeleted: () =>
+                            _applyQuery(_query.copyWith(region: () => null)),
                       ),
                     if (_query.clinic != null)
                       InputChip(
                         key: const Key('clinicChip'),
                         label: Text(l10n.clinicLabel),
-                        onDeleted: () => _applyQuery(
-                          _query.copyWith(clinic: () => null),
-                        ),
+                        onDeleted: () =>
+                            _applyQuery(_query.copyWith(clinic: () => null)),
                       ),
                     if (_query.insuranceProviderId != null)
                       InputChip(
