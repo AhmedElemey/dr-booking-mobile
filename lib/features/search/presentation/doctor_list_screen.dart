@@ -45,6 +45,28 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     super.dispose();
   }
 
+  /// The address bar has to name the screen the patient is on, so every change
+  /// to the filters or the search text is written back to the URL. Without it a
+  /// cleared search stayed in the address bar, and a reload put the search the
+  /// patient had just cleared back on the screen.
+  void _applyQuery(DoctorQuery next) {
+    setState(() => _query = next);
+    final params = <String, String>{
+      if (next.specialtyId != null) 'specialtyId': next.specialtyId!,
+      if (next.city != null) 'city': next.city!,
+      if (next.region != null) 'region': next.region!,
+      if (next.clinic != null) 'clinic': next.clinic!,
+      if (next.insuranceProviderId != null)
+        'insuranceProviderId': next.insuranceProviderId!,
+      if (next.text != null && next.text!.isNotEmpty) 'q': next.text!,
+    };
+    context.replace(
+      params.isEmpty
+          ? '/doctors'
+          : Uri(path: '/doctors', queryParameters: params).toString(),
+    );
+  }
+
   Future<void> _pickInsurer(List<InsuranceProvider> insurers) async {
     final l10n = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<String?>(
@@ -77,8 +99,8 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
       ),
     );
     if (picked == null || !mounted) return;
-    setState(
-      () => _query = _query.copyWith(
+    _applyQuery(
+      _query.copyWith(
         insuranceProviderId: () => picked.isEmpty ? null : picked,
       ),
     );
@@ -110,7 +132,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
       ),
     );
     if (picked == null || !mounted) return;
-    setState(() => _query = _query.copyWith(specialtyId: () => picked));
+    _applyQuery(_query.copyWith(specialtyId: () => picked));
   }
 
   Future<void> _pickRegion(List<String> regions) async {
@@ -145,10 +167,8 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
       ),
     );
     if (picked == null || !mounted) return;
-    setState(
-      () => _query = _query.copyWith(
-        region: () => picked.isEmpty ? null : picked,
-      ),
+    _applyQuery(
+      _query.copyWith(region: () => picked.isEmpty ? null : picked),
     );
   }
 
@@ -191,7 +211,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               controller: _search,
               textInputAction: TextInputAction.search,
               onSubmitted: (value) =>
-                  setState(() => _query = _query.copyWith(text: () => value)),
+                  _applyQuery(_query.copyWith(text: () => value)),
               decoration: InputDecoration(
                 hintText: l10n.searchHint,
                 prefixIcon: const Icon(Icons.search),
@@ -271,42 +291,39 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                     if (_query.specialtyId != null)
                       InputChip(
                         label: Text(specialtyName ?? l10n.specialtiesTitle),
-                        onDeleted: () => setState(
-                          () =>
-                              _query = _query.copyWith(specialtyId: () => null),
+                        onDeleted: () => _applyQuery(
+                          _query.copyWith(specialtyId: () => null),
                         ),
                       ),
                     if (_query.city != null)
                       InputChip(
                         label: Text(cityLabel(_query.city!, l10n)),
-                        onDeleted: () => setState(
-                          () => _query = _query.copyWith(city: () => null),
+                        onDeleted: () => _applyQuery(
+                          _query.copyWith(city: () => null),
                         ),
                       ),
                     if (_query.region != null)
                       InputChip(
                         key: const Key('regionChip'),
                         label: Text(_query.region!),
-                        onDeleted: () => setState(
-                          () => _query = _query.copyWith(region: () => null),
+                        onDeleted: () => _applyQuery(
+                          _query.copyWith(region: () => null),
                         ),
                       ),
                     if (_query.clinic != null)
                       InputChip(
                         key: const Key('clinicChip'),
                         label: Text(l10n.clinicLabel),
-                        onDeleted: () => setState(
-                          () => _query = _query.copyWith(clinic: () => null),
+                        onDeleted: () => _applyQuery(
+                          _query.copyWith(clinic: () => null),
                         ),
                       ),
                     if (_query.insuranceProviderId != null)
                       InputChip(
                         key: const Key('insuranceChip'),
                         label: Text(insurerName ?? l10n.insuranceLabel),
-                        onDeleted: () => setState(
-                          () => _query = _query.copyWith(
-                            insuranceProviderId: () => null,
-                          ),
+                        onDeleted: () => _applyQuery(
+                          _query.copyWith(insuranceProviderId: () => null),
                         ),
                       ),
                   ],
@@ -328,10 +345,10 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                       message: l10n.noDoctorsFound,
                       action: hasFilters || (_query.text ?? '').isNotEmpty
                           ? OutlinedButton(
-                              onPressed: () => setState(() {
+                              onPressed: () {
                                 _search.clear();
-                                _query = const DoctorQuery();
-                              }),
+                                _applyQuery(const DoctorQuery());
+                              },
                               child: Text(l10n.clearFilters),
                             )
                           : null,
