@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/format/arabic_digits.dart';
 import '../../core/theme/app_tokens.dart';
 
+import 'package:intl/intl.dart' show NumberFormat;
+
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/reviews/domain/review.dart';
 
