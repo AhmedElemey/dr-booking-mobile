@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/display_labels.dart';
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/network/failure.dart';
 import '../../features/doctor/domain/doctor_slots.dart';
 import '../../features/doctor/presentation/doctor_providers.dart';
 import 'error_view.dart';
@@ -44,12 +45,21 @@ class SlotsPane extends ConsumerWidget {
       // screen until a fetch actually succeeds, and "Try again" works too.
       skipLoadingOnReload: true,
       loading: () => const LoadingView(),
-      error: (error, _) => ErrorView(
-        key: const Key('slotsError'),
-        error: error,
-        title: l10n.errLoadSlots,
-        onRetry: () => ref.invalidate(doctorSlotsProvider(doctorKey)),
-      ),
+      error: (error, _) => error is Failure && error.code == 'NOT_FOUND'
+          // A doctor id that does not exist is not a fetch that went wrong:
+          // there is nothing to retry, so the pane says which doctor is missing
+          // instead of offering a button that can only fail again.
+          ? EmptyView(
+              key: const Key('slotsDoctorNotFound'),
+              message: l10n.doctorNotFound,
+              icon: Icons.person_off_outlined,
+            )
+          : ErrorView(
+              key: const Key('slotsError'),
+              error: error,
+              title: l10n.errLoadSlots,
+              onRetry: () => ref.invalidate(doctorSlotsProvider(doctorKey)),
+            ),
       data: (slots) {
         if (slots.isEmpty && slots.closedDates.isEmpty) {
           return EmptyView(

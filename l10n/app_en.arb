@@ -108,6 +108,7 @@
   "bookAppointment": "Book an appointment",
   "pickSlotTitle": "Pick a time",
   "errLoadSlots": "Couldn't load the times.",
+  "doctorNotFound": "We couldn't find that doctor.",
   "noAvailability": "No available times right now. Please check again later.",
   "clinicTimeNote": "Times are shown in {timezone} time.",
   "@clinicTimeNote": {
