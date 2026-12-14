@@ -272,8 +272,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'slots',
-                builder: (context, state) =>
-                    PickSlotScreen(slug: state.pathParameters['slug']!),
+                builder: (context, state) => PickSlotScreen(
+                  slug: state.pathParameters['slug']!,
+                  initialDate: state.uri.queryParameters['date'],
+                ),
               ),
               GoRoute(
                 path: 'reviews',

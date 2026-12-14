@@ -41,11 +41,17 @@ class SlotPicker extends StatefulWidget {
     required this.slots,
     required this.selected,
     required this.onSelected,
+    this.initialDate,
   });
 
   final DoctorSlots slots;
   final Slot? selected;
   final ValueChanged<Slot> onSelected;
+
+  /// The day to open on when nothing is selected yet, as the API's `date`
+  /// (`yyyy-MM-dd`). A waiting-list entry names the day the patient is waiting
+  /// for, and that is the day they asked to book.
+  final String? initialDate;
 
   @override
   State<SlotPicker> createState() => _SlotPickerState();
@@ -116,9 +122,16 @@ class _SlotPickerState extends State<SlotPicker> {
 
   int _indexOfSelected() {
     final selected = widget.selected;
-    // Without a choice, start on the first day that has times.
+    // Without a choice, start on the day the caller asked for, else the first
+    // day that has times.
     final firstOpen = _days.indexWhere((d) => d.hasSlots);
-    if (selected == null) return firstOpen < 0 ? 0 : firstOpen;
+    if (selected == null) {
+      final fallback = firstOpen < 0 ? 0 : firstOpen;
+      final wanted = widget.initialDate;
+      if (wanted == null) return fallback;
+      final index = _days.indexWhere((d) => d.date == wanted);
+      return index < 0 ? fallback : index;
+    }
     final index = _days.indexWhere(
       (d) => d.slots.any((s) => s.id == selected.id),
     );
