@@ -29,3 +29,8 @@ Widget? localizedFieldCounter(
     overflow: TextOverflow.clip,
   );
 }
+
+/// Formats [value] with the locale's own digits, so an Arabic screen shows
+/// ٤٫٥ where an English one shows 4.5.
+String localizedNumber(Locale locale, num value) =>
+    NumberFormat.decimalPattern(locale.toString()).format(value);

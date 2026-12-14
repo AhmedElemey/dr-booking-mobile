@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format/arabic_digits.dart';
 import '../../core/theme/app_tokens.dart';
-
-import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/reviews/domain/review.dart';
@@ -19,7 +18,9 @@ class RatingStars extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final rounded = (value * 2).round() / 2;
     return Semantics(
-      label: l10n.ratingSemantics(rounded.toString()),
+      label: l10n.ratingSemantics(
+        localizedNumber(Localizations.localeOf(context), rounded),
+      ),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -90,7 +91,9 @@ class StarPicker extends StatelessWidget {
         for (var i = 1; i <= 5; i++)
           IconButton(
             key: Key('star-$i'),
-            tooltip: l10n.ratingSemantics('$i'),
+            tooltip: l10n.ratingSemantics(
+              localizedNumber(Localizations.localeOf(context), i),
+            ),
             iconSize: 40,
             onPressed: () => onChanged(i),
             icon: Icon(
