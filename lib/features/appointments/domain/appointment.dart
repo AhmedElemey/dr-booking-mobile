@@ -156,8 +156,8 @@ class Appointment {
       startsAt.isAfter(DateTime.now().toUtc());
 
   /// A pending booking that is still ahead of its slot. The clinic has not
-  /// approved it yet; the patient can cancel it freely (no window) but cannot
-  /// reschedule until it is confirmed.
+  /// approved it yet; the patient can cancel it freely (no window) and can move
+  /// it to another slot, which the API accepts for a pending visit too.
   bool get isPendingFuture =>
       status == AppointmentStatus.pending &&
       startsAt.isAfter(DateTime.now().toUtc());
@@ -166,8 +166,10 @@ class Appointment {
   /// confirmed visits; pending visits cancel freely).
   bool get canCancel => isUpcoming || isPendingFuture;
 
-  /// Whether the UI offers reschedule (confirmed visits only).
-  bool get canReschedule => isUpcoming;
+  /// Whether the UI offers reschedule. The API takes a reschedule for a pending
+  /// visit as well as a confirmed one, so a patient who booked the wrong time
+  /// does not have to cancel and book again while the clinic is still deciding.
+  bool get canReschedule => isUpcoming || isPendingFuture;
 
   /// Whether the UI offers cancel / reschedule (the server enforces the window).
   bool get canChange => isUpcoming;
