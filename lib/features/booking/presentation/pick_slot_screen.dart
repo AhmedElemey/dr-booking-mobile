@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/format/clinic_time.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/format/display_labels.dart';
 import '../../../shared/widgets/booking_step_header.dart';
 import '../../../shared/widgets/slots_pane.dart';
 import '../../doctor/domain/doctor_slots.dart';
@@ -101,7 +102,9 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
                 step: 2,
                 doctorName: doctor.name,
                 clinicName: doctor.clinic?.name,
-                clinicSubtitle: doctor.clinic?.city,
+                clinicSubtitle: doctor.clinic?.city == null
+                    ? null
+                    : cityLabel(doctor.clinic!.city!, l10n),
               ),
             ),
       ),

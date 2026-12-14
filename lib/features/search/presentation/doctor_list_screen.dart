@@ -136,7 +136,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
             for (final region in regions)
               ListTile(
                 key: Key('region-$region'),
-                title: Text(region),
+                title: Text(cityLabel(region, l10n)),
                 selected: _query.region == region,
                 onTap: () => Navigator.of(context).pop(region),
               ),
@@ -245,7 +245,9 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                   _FilterChip(
                     key: const Key('regionFilter'),
                     icon: Icons.map_outlined,
-                    label: _query.region ?? l10n.regionLabel,
+                    label: _query.region == null
+                        ? l10n.regionLabel
+                        : cityLabel(_query.region!, l10n),
                     selected: _query.region != null,
                     onTap: () => _pickRegion(regions),
                   ),
