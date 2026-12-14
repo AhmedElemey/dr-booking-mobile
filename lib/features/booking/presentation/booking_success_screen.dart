@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/format/clinic_time.dart';
-import '../../../core/config/brand_l10n.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/enum_labels.dart';
 import '../../appointments/domain/appointment.dart';
@@ -139,7 +138,10 @@ class BookingSuccessScreen extends ConsumerWidget {
                 OutlinedButton.icon(
                   key: const Key('addToCalendar'),
                   onPressed: () => launchUrl(
-                    calendarUri(appointment, title: l10n.brandName),
+                    calendarUri(
+                      appointment,
+                      title: l10n.calendarEventTitle(appointment.doctor.name),
+                    ),
                     mode: LaunchMode.externalApplication,
                   ),
                   icon: const Icon(Icons.edit_calendar_outlined),

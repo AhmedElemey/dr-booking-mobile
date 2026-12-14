@@ -134,6 +134,14 @@
   "bookingPendingTitle": "We received your booking",
   "bookingPendingSubtitle": "Your booking is awaiting clinic confirmation. We will let you know once it is confirmed.",
   "addToCalendar": "Add to calendar",
+  "calendarEventTitle": "Appointment with {doctor}",
+  "@calendarEventTitle": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
   "viewMyAppointments": "Go to My appointments",
   "backToHome": "Back to home",
   "appointmentsTitle": "My appointments",
@@ -494,8 +502,8 @@
   "couldNotOpenAttachment": "Couldn't open the file. Check your connection and try again.",
   "pushViewAction": "View",
   "pushAppointmentUpdated": "Your appointment was updated.",
-  "activeBookingsCounter": "Your active bookings: {active, plural, =0{none} one{1} other{{active}}} of {max}",
-  "clinicBookingsCounter": "Your bookings at this clinic: {active, plural, =0{none} one{1} other{{active}}} of {max}",
+  "activeBookingsCounter": "Your active bookings: {active, plural, =0{0} one{1} other{{active}}} of {max}",
+  "clinicBookingsCounter": "Your bookings at this clinic: {active, plural, =0{0} one{1} other{{active}}} of {max}",
   "limitReachedClinic": "You have reached the limit of {max, plural, one{1 active booking} other{{max} active bookings}} at this clinic. Cancel one in My appointments to book another.",
   "limitReachedTotal": "You have reached the limit of {max, plural, one{1 active booking} other{{max} active bookings}} in total. Cancel one in My appointments to book another.",
   "resultsDoctorsTab": "Doctors",

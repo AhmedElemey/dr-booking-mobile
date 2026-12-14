@@ -81,6 +81,14 @@
   "bookingPendingTitle": "استلمنا حجزك",
   "bookingPendingSubtitle": "حجزك بانتظار تأكيد العيادة. سنخبرك بمجرد تأكيده.",
   "addToCalendar": "إضافة إلى التقويم",
+  "calendarEventTitle": "موعد مع {doctor}",
+  "@calendarEventTitle": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
   "viewMyAppointments": "روح لمواعيدي",
   "backToHome": "العودة للرئيسية",
   "appointmentsTitle": "مواعيدي",
