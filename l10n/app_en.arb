@@ -594,5 +594,7 @@
   },
   "dayClosedWeekly": "Closed every week",
   "dayFull": "This day is fully booked",
-  "clearCoupon": "Clear the code"
+  "clearCoupon": "Clear the code",
+  "notFoundTitle": "Page not found",
+  "notFoundBody": "This page doesn't exist. Check the address, or go back home."
 }

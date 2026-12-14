@@ -35,6 +35,7 @@ import '../storage/local_settings.dart';
 import 'app_shell.dart';
 import 'safe_from.dart';
 import '../../features/clinic/presentation/clinic_screen.dart';
+import '../../shared/widgets/not_found_screen.dart';
 
 /// Whether a location is only for signed-in patients. Everything up to the
 /// confirm step is open to guests; the confirm screen asks for login itself.
@@ -168,6 +169,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: authChanged,
     redirect: redirect,
+    // An address that matches no screen gets the app's own page, in the app's
+    // language: the router's default is a debug page that names the exception.
+    errorBuilder: (context, state) => const NotFoundScreen(),
     routes: [
       GoRoute(
         path: '/splash',
