@@ -69,7 +69,7 @@
   "doctorLabel": "الطبيب",
   "clinicLabel": "العيادة",
   "whenLabel": "الموعد",
-  "visitType": "نوع الزيارة (اختياري)",
+  "visitType": "العلاجات (اختياري)",
   "noteLabel": "ملاحظة للعيادة (اختياري)",
   "payAtClinic": "الدفع في العيادة",
   "payAtClinicDetail": "لا يوجد دفع الآن. الأسعار للعلم فقط.",

@@ -122,7 +122,7 @@
   "doctorLabel": "Doctor",
   "clinicLabel": "Clinic",
   "whenLabel": "When",
-  "visitType": "Visit type (optional)",
+  "visitType": "Treatments (optional)",
   "noteLabel": "Note for the clinic (optional)",
   "payAtClinic": "Pay at the clinic",
   "payAtClinicDetail": "Nothing to pay now. Prices are shown for information only.",
