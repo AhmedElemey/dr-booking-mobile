@@ -249,6 +249,11 @@ class _DeleteAccountButton extends ConsumerStatefulWidget {
 class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
   bool _busy = false;
 
+  /// Long enough to read a sentence that tells the patient to contact support.
+  static const _refusalLife = Duration(seconds: 10);
+
+  static const _doneLife = Duration(seconds: 4);
+
   Future<void> _delete() async {
     setState(() => _busy = true);
     final l10n = AppLocalizations.of(context);
@@ -284,7 +289,14 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
           l10n.failureMessage,
           (_) => l10n.accountDeleted,
         );
-        messenger.showSnackBar(SnackBar(content: Text(message)));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(message),
+            // A refusal sends the patient to support, so it needs longer on
+            // screen than the four seconds a snack bar lives by default.
+            duration: result.isLeft() ? _refusalLife : _doneLife,
+          ),
+        );
       }
     }
     if (mounted) setState(() => _busy = false);
