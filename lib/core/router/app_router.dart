@@ -260,6 +260,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               city: q['city'],
               region: q['region'],
               clinic: q['clinic'],
+              insuranceProviderId: q['insuranceProviderId'],
               text: q['q'],
             ),
           );
