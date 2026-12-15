@@ -149,7 +149,13 @@ class _SlotPickerState extends State<SlotPicker> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 82,
+          // The day tile is a weekday label over the day number. A larger
+          // system text size makes both taller and the weekday wider, so the
+          // strip grows with the text instead of clipping the tile.
+          height:
+              82 +
+              (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0.0, 1.0) *
+                  44,
           child: ListView.separated(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
             scrollDirection: Axis.horizontal,
@@ -178,12 +184,21 @@ class _SlotPickerState extends State<SlotPicker> {
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => setState(() => _dayIndex = index),
                   child: SizedBox(
-                    width: 64,
+                    width:
+                        64 +
+                        (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(
+                              0.0,
+                              1.0,
+                            ) *
+                            44,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           ClinicTime.weekday(d, locale),
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: selected
                                 ? scheme.onPrimary
@@ -193,6 +208,8 @@ class _SlotPickerState extends State<SlotPicker> {
                         const SizedBox(height: 4),
                         Text(
                           ClinicTime.dayNumber(d, locale),
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: selected
                                 ? scheme.onPrimary
