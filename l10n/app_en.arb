@@ -186,8 +186,18 @@
   "guestSettingsPrompt": "Sign in to book and manage appointments.",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "If deletion can go ahead, it signs you out everywhere, cancels upcoming visits, and leaves eligible past visits with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
+  "deleteAccountBody": "If deletion can go ahead, it signs you out everywhere and cancels your upcoming confirmed bookings and the ones still waiting for confirmation. Eligible past visits stay with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
   "accountDeleted": "Your account was deleted.",
+  "accountDeleteNeedsSupport": "This account needs a support review before it can be deleted.",
+  "accountDeleteNeedsSupportPhone": "This account needs a support review before it can be deleted. Call support on {phone}.",
+  "@accountDeleteNeedsSupportPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "callSupport": "Call support",
   "loggedOut": "You are logged out.",
   "errNetwork": "Can't reach {brand}. Check your connection and try again.",
   "@errNetwork": {

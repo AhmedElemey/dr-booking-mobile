@@ -167,7 +167,10 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
-    expect(find.textContaining('cancels upcoming visits'), findsOneWidget);
+    expect(
+      find.textContaining('cancels your upcoming confirmed bookings'),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('without your name or phone number'),
       findsOneWidget,
@@ -213,8 +216,25 @@ void main() {
       await openDeleteAccount(tester);
       await tester.tap(find.byKey(const Key('confirmDeleteAccount')));
       await pumpUi(tester);
+      // The support tile in the list carries the number too, so the refusal
+      // itself is checked inside the snackbar.
+      final refusal = find.byType(SnackBar);
       expect(
-        find.textContaining('This account has clinic history.'),
+        find.descendant(
+          of: refusal,
+          matching: find.textContaining('needs a support review'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: refusal,
+          matching: find.textContaining(Brand.supportPhone),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: refusal, matching: find.text('Call support')),
         findsOneWidget,
       );
       // The refusal tells the patient to contact support, so it gets a longer
@@ -223,18 +243,12 @@ void main() {
       expect(bar.duration, const Duration(seconds: 10));
       expect(bar.showCloseIcon, isTrue);
       await tester.pump(const Duration(seconds: 5));
-      expect(
-        find.textContaining('This account has clinic history.'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('needs a support review'), findsOneWidget);
       // The close icon lets the patient dismiss it without waiting the ten
       // seconds out.
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('This account has clinic history.'),
-        findsNothing,
-      );
+      expect(find.textContaining('needs a support review'), findsNothing);
       expect(find.byKey(const Key('settingsSignIn')), findsNothing);
       final repo = containerOf(tester).read(authRepositoryProvider);
       expect(await tester.runAsync(repo.hasTokens), isTrue);

@@ -1,6 +1,8 @@
 import '../../features/promotions/domain/promotion.dart';
 import '../network/failure.dart';
+import '../config/brand.g.dart';
 import '../config/brand_l10n.dart';
+import '../config/support_phone.dart';
 import 'generated/app_localizations.dart';
 
 extension FailureMessage on AppLocalizations {
@@ -45,6 +47,17 @@ extension FailureMessage on AppLocalizations {
       'PAYMENT_NOT_ALLOWED' => errPaymentNotAllowed,
       'VIDEO_NOT_OPEN' => errVideoNotOpen,
       'ALREADY_WAITING' => errAlreadyWaiting,
+      // Deleting an account the server will not delete on its own is a support
+      // errand, not a failure: name support, and give the number when the
+      // clinic has a real one (the placeholder number never ships).
+      'ACCOUNT_DELETE_REQUIRES_SUPPORT' =>
+        hasSupportPhone
+            // One left-to-right run inside the Arabic sentence (U+2066 … U+2069),
+            // the same way the OTP screen prints the phone number.
+            ? accountDeleteNeedsSupportPhone(
+                '\u2066${Brand.supportPhone}\u2069',
+              )
+            : accountDeleteNeedsSupport,
       'PROVIDER_ERROR' => errProvider,
       _ when (error.detail ?? '').isNotEmpty => error.detail!,
       _ => errUnknown,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/failure_messages.dart';
+import '../../../core/network/failure.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
 
@@ -285,23 +286,41 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
     if (confirmed == true) {
       final result = await controller.deleteAccount();
       if (messenger.mounted) {
-        final message = result.fold(
-          l10n.failureMessage,
-          (_) => l10n.accountDeleted,
+        final failure = result.fold<Failure?>(
+          (failure) => failure,
+          (_) => null,
         );
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(message),
-            // A refusal sends the patient to support, so it needs longer on
-            // screen than the four seconds a snack bar lives by default.
-            duration: result.isLeft() ? _refusalLife : _doneLife,
-            // ...and it can be closed straight away instead of waited out.
-            showCloseIcon: true,
-          ),
+          failure == null
+              ? SnackBar(
+                  content: Text(l10n.accountDeleted),
+                  duration: _doneLife,
+                  showCloseIcon: true,
+                )
+              : _refusal(failure, l10n),
         );
       }
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// A refusal that asks for support stays up long enough to read the number,
+  /// and dials it when the clinic has a real one; every other refusal keeps the
+  /// ordinary short message.
+  SnackBar _refusal(Failure failure, AppLocalizations l10n) {
+    final needsSupport = failure.code == 'ACCOUNT_DELETE_REQUIRES_SUPPORT';
+    return SnackBar(
+      content: Text(l10n.failureMessage(failure)),
+      duration: _refusalLife,
+      showCloseIcon: true,
+      action: needsSupport && hasSupportPhone
+          ? SnackBarAction(
+              label: l10n.callSupport,
+              onPressed: () =>
+                  launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
+            )
+          : null,
+    );
   }
 
   @override
