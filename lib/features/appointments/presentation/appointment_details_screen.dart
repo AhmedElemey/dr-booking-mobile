@@ -266,28 +266,31 @@ class _Body extends StatelessWidget {
                           label: Text(l10n.callClinic),
                         ),
                       ),
-                    if ((clinic.phone ?? '').isNotEmpty)
+                    if ((clinic.phone ?? '').isNotEmpty && !appointment.isVideo)
                       const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('getDirections'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(44),
-                        ),
-                        onPressed: () => launchUrl(
-                          directionsUri(clinic),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                        icon: const Icon(Icons.directions_outlined),
-                        // Shrinks to fit rather than wrapping mid-word: on a
-                        // 320px phone "Directions" was breaking into
-                        // "Direction" and "s" beside the call button.
-                        label: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(l10n.getDirections),
+                    // A video visit does not happen at the clinic, so directions
+                    // would send the patient to a place they never go.
+                    if (!appointment.isVideo)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          key: const Key('getDirections'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(44),
+                          ),
+                          onPressed: () => launchUrl(
+                            directionsUri(clinic),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                          icon: const Icon(Icons.directions_outlined),
+                          // Shrinks to fit rather than wrapping mid-word: on a
+                          // 320px phone "Directions" was breaking into
+                          // "Direction" and "s" beside the call button.
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(l10n.getDirections),
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ],

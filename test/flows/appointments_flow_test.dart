@@ -102,7 +102,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dr. Karim Adel'), findsOneWidget);
-    expect(find.byKey(const Key('getDirections')), findsOneWidget);
+    // apt-2 is the seeded video consultation: it happens away from the clinic,
+    // so the card keeps Call clinic and drops Directions.
+    expect(find.byKey(const Key('reschedule')), findsOneWidget);
+    expect(find.byKey(const Key('getDirections')), findsNothing);
   });
 
   testWidgets('a push that arrives while the app is open shows a banner', (
@@ -137,7 +140,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dr. Karim Adel'), findsOneWidget);
-    expect(find.byKey(const Key('getDirections')), findsOneWidget);
+    // Also a video visit, so no Directions here either.
+    expect(find.byKey(const Key('reschedule')), findsOneWidget);
+    expect(find.byKey(const Key('getDirections')), findsNothing);
   });
 
   testWidgets('a push about nothing in the app still shows the server text', (
