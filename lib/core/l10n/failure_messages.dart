@@ -52,7 +52,11 @@ extension FailureMessage on AppLocalizations {
       // clinic has a real one (the placeholder number never ships).
       'ACCOUNT_DELETE_REQUIRES_SUPPORT' =>
         hasSupportPhone
-            ? accountDeleteNeedsSupportPhone(Brand.supportPhone)
+            // One left-to-right run inside the Arabic sentence (U+2066 … U+2069),
+            // the same way the OTP screen prints the phone number.
+            ? accountDeleteNeedsSupportPhone(
+                '\u2066${Brand.supportPhone}\u2069',
+              )
             : accountDeleteNeedsSupport,
       'PROVIDER_ERROR' => errProvider,
       _ when (error.detail ?? '').isNotEmpty => error.detail!,
