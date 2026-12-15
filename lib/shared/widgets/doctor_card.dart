@@ -5,6 +5,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/clinic_config/presentation/features_controller.dart';
 import '../../features/doctor/domain/doctor.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/format/display_labels.dart';
 import 'clinic_chip.dart';
 import 'doctor_avatar.dart';
 import 'pill.dart';
@@ -89,7 +90,9 @@ class DoctorCard extends ConsumerWidget {
                           const SizedBox(height: 6),
                           ClinicChip(
                             name: doctor.clinic!.name,
-                            subtitle: doctor.clinic!.city,
+                            subtitle: doctor.clinic!.city == null
+                                ? null
+                                : cityLabel(doctor.clinic!.city!, l10n),
                           ),
                         ],
                         if (doctor.consultationFeeEgp != null) ...[
