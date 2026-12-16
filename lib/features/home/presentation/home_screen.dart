@@ -121,6 +121,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final multiBranch = ref.watch(
       featuresProvider.select((f) => f.multiBranch),
     );
+    // What the two filters currently say, before the layout decides whether
+    // they fit side by side.
+    final specialtyLabel =
+        specialties.value
+            ?.where((x) => x.id == _specialtyId)
+            .firstOrNull
+            ?.name ??
+        l10n.allSpecialties;
+    final regionLabel = _region ?? l10n.allRegions;
     ref.listen(
       localeProvider,
       (_, _) => setState(() {
@@ -208,34 +217,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Selector(
-                      key: const Key('specialtySelector'),
-                      icon: Icons.health_and_safety_outlined,
-                      label:
-                          specialties.value
-                              ?.where((x) => x.id == _specialtyId)
-                              .firstOrNull
-                              ?.name ??
-                          l10n.allSpecialties,
-                      onTap: () => _pickSpecialty(specialties.value ?? []),
-                    ),
-                  ),
-                  if (multiBranch) ...[
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: _Selector(
-                        key: const Key('regionSelector'),
-                        icon: Icons.place_outlined,
-                        label: _region ?? l10n.allRegions,
-                        onTap: () =>
-                            _pickRegion(ref.read(regionsProvider).value ?? []),
-                      ),
-                    ),
-                  ],
-                ],
+              // The two filters sit side by side while both labels fit on one
+              // line. On a 320dp phone a larger system text size makes
+              // «كل التخصصات» and «كل المناطق» wider than half the screen, and
+              // side by side both ellipsized to «كل ا...», so the two filters
+              // read the same. Stacking gives each one the full width instead.
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final specialtySelector = _Selector(
+                    key: const Key('specialtySelector'),
+                    icon: Icons.health_and_safety_outlined,
+                    label: specialtyLabel,
+                    onTap: () => _pickSpecialty(specialties.value ?? []),
+                  );
+                  if (!multiBranch) return specialtySelector;
+                  final regionSelector = _Selector(
+                    key: const Key('regionSelector'),
+                    icon: Icons.place_outlined,
+                    label: regionLabel,
+                    onTap: () =>
+                        _pickRegion(ref.read(regionsProvider).value ?? []),
+                  );
+                  final half = (constraints.maxWidth - AppSpacing.md) / 2;
+                  if (_selectorLabelFits(context, specialtyLabel, half) &&
+                      _selectorLabelFits(context, regionLabel, half)) {
+                    return Row(
+                      children: [
+                        Expanded(child: specialtySelector),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(child: regionSelector),
+                      ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      specialtySelector,
+                      const SizedBox(height: AppSpacing.md),
+                      regionSelector,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
@@ -422,6 +443,19 @@ class _BookingLimitHint extends ConsumerWidget {
 }
 
 /// A compact picker field: icon, current choice, chevron. Opens a bottom sheet.
+/// Whether [label] fits on one line inside a selector [width] wide, once the
+/// icon, the arrow and the padding have taken their share.
+bool _selectorLabelFits(BuildContext context, String label, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: label, style: Theme.of(context).textTheme.bodyMedium),
+    maxLines: 1,
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final usable = width - AppSpacing.md * 2 - 20 - AppSpacing.sm - 24;
+  return painter.width <= usable;
+}
+
 class _Selector extends StatelessWidget {
   const _Selector({
     super.key,
