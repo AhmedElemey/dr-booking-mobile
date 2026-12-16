@@ -41,6 +41,9 @@ extension FailureMessage on AppLocalizations {
       'INTERNAL_ERROR' => errServer,
       'CLINIC_CLOSED' => errClinicClosed,
       'COUPON_INVALID' => couponReasonMessage(CouponReason.parse(error.reason)),
+      // The API can also answer with the expiry on its own, without a reason
+      // payload: name the expiry rather than falling back to a generic message.
+      'COUPON_EXPIRED' => couponExpired,
       'ALREADY_REVIEWED' => errAlreadyReviewed,
       'NOT_REVIEWABLE' => errNotReviewable,
       'PAYMENT_NOT_ALLOWED' => errPaymentNotAllowed,
