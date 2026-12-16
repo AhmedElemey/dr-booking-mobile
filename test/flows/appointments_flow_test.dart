@@ -78,6 +78,19 @@ void main() {
     await tester.tap(find.byType(ChoiceChip).first);
     await tester.pumpAndSettle();
     await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    // Nothing moves until the patient confirms the swap.
+    expect(find.text('Move this appointment?'), findsOneWidget);
+    expect(find.textContaining('From '), findsOneWidget);
+    await tester.tap(find.byKey(const Key('keepCurrentTime')));
+    await tester.pumpAndSettle();
+    expect(find.text('Appointment moved.'), findsNothing);
+    expect(find.text('Choose a new time'), findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmRescheduleMove')));
     await pumpUi(tester);
     await tester.pumpAndSettle();
 
