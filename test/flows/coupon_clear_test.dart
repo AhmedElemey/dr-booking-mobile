@@ -63,6 +63,6 @@ void main() {
           .text,
       'NOPE123',
     );
-    expect(find.text("We don't recognise this code."), findsOneWidget);
+    expect(find.text("This code isn't valid at this clinic."), findsOneWidget);
   });
 }
