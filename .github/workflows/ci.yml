@@ -14,6 +14,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # The APK step resolves the Flutter Gradle plugin loader and the Android
+      # and Kotlin plugins from the network on a cold runner. Twice today that
+      # resolution failed with `Error resolving plugin [id:
+      # 'dev.flutter.flutter-plugin-loader', version: '1.0.0']` while every test
+      # passed, so the build depended on a fresh network fetch succeeding. The
+      # cache keeps the Gradle distribution and those artifacts between runs.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.8"
@@ -42,7 +51,12 @@ jobs:
           fi
       # The APK is for a real phone, not the emulator: Env.dev's default is the emulator address, so the test
       # backend is named on the build line.
-      - run: flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com
+      # One retry, because the failure above is a network resolution that a
+      # second attempt after the cache is warm normally clears. A real build
+      # failure fails both attempts.
+      - run: |
+          flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com \
+            || flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com
       # The APK this job already builds is handed out as a downloadable artifact, so a
       # phone can be pointed at it without anyone rebuilding locally.
       - name: Keep the dev debug APK
