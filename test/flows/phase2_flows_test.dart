@@ -88,7 +88,7 @@ void main() {
     await tester.tap(find.byKey(const Key('applyCoupon')));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('This code has expired.'), findsOneWidget);
+    expect(find.text('This coupon code has expired.'), findsOneWidget);
   });
 
   testWidgets(
