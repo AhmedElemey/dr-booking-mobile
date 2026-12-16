@@ -222,7 +222,7 @@ void main() {
       expect(
         find.descendant(
           of: refusal,
-          matching: find.textContaining('needs a support review'),
+          matching: find.textContaining('Your account was not deleted'),
         ),
         findsOneWidget,
       );
@@ -243,12 +243,15 @@ void main() {
       expect(bar.duration, const Duration(seconds: 10));
       expect(bar.showCloseIcon, isTrue);
       await tester.pump(const Duration(seconds: 5));
-      expect(find.textContaining('needs a support review'), findsOneWidget);
+      expect(
+        find.textContaining('Your account was not deleted'),
+        findsOneWidget,
+      );
       // The close icon lets the patient dismiss it without waiting the ten
       // seconds out.
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
-      expect(find.textContaining('needs a support review'), findsNothing);
+      expect(find.textContaining('Your account was not deleted'), findsNothing);
       expect(find.byKey(const Key('settingsSignIn')), findsNothing);
       final repo = containerOf(tester).read(authRepositoryProvider);
       expect(await tester.runAsync(repo.hasTokens), isTrue);

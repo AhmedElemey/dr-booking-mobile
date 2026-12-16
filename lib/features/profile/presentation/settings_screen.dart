@@ -11,6 +11,9 @@ import '../../../core/l10n/locale_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/brand.g.dart';
+import '../../../core/network/paged.dart';
+import '../../appointments/data/appointments_repository.dart';
+import '../../appointments/domain/appointment.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
@@ -255,11 +258,87 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
 
   static const _doneLife = Duration(seconds: 4);
 
+  /// How many pages of past visits the warning looks through. One page is 20
+  /// visits; a note on any of them is what the server refuses on.
+  static const _noteScanPages = 3;
+
+  /// A past visit with a note on it blocks a self-delete on the server
+  /// (`ACCOUNT_DELETE_REQUIRES_SUPPORT`). Asking first turns a surprise error
+  /// after the confirm step into an explanation before it. When the list
+  /// cannot be read, this says nothing and the server's answer carries it.
+  Future<bool> _pastVisitHasNote() async {
+    for (var page = 1; page <= _noteScanPages; page++) {
+      final data = await _pastPage(page);
+      if (data == null) return false;
+      if (data.items.any((a) => (a.patientNote ?? '').trim().isNotEmpty)) {
+        return true;
+      }
+      if (data.items.isEmpty ||
+          page * AppointmentsRepository.pageSize >= data.totalCount) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  Future<Paged<Appointment>?> _pastPage(int page) async {
+    try {
+      final result = await ref
+          .read(appointmentsRepositoryProvider)
+          .list(AppointmentScope.past, page: page);
+      return result.fold<Paged<Appointment>?>((_) => null, (data) => data);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Tells the patient the account cannot be deleted now, before any confirm
+  /// step, and offers the support number instead of a delete button.
+  Future<void> _explainBlocked() async {
+    final l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const Key('deleteAccountBlocked'),
+        title: Text(l10n.deleteAccountBlockedTitle),
+        content: Text(
+          hasSupportPhone
+              // One left-to-right run inside the Arabic sentence, the same way
+              // the OTP screen prints the number.
+              ? l10n.deleteAccountBlockedBodyPhone(
+                  '\u2066${Brand.supportPhone}\u2069',
+                )
+              : l10n.deleteAccountBlockedBody,
+        ),
+        actions: [
+          if (hasSupportPhone)
+            TextButton(
+              key: const Key('blockedDeleteCallSupport'),
+              onPressed: () =>
+                  launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
+              child: Text(l10n.callSupport),
+            ),
+          TextButton(
+            key: const Key('closeBlockedDelete'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.closeDialog),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _delete() async {
     setState(() => _busy = true);
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final controller = ref.read(authControllerProvider.notifier);
+    if (await _pastVisitHasNote()) {
+      if (mounted) await _explainBlocked();
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

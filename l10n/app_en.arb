@@ -188,9 +188,20 @@
   "deleteAccountTitle": "Delete your account?",
   "deleteAccountBody": "If deletion can go ahead, it signs you out everywhere and cancels your upcoming confirmed bookings and the ones still waiting for confirmation. Eligible past visits stay with the clinic without your name or phone number. Some accounts need help from support before they can be deleted.",
   "accountDeleted": "Your account was deleted.",
-  "accountDeleteNeedsSupport": "This account needs a support review before it can be deleted.",
-  "accountDeleteNeedsSupportPhone": "This account needs a support review before it can be deleted. Call support on {phone}.",
+  "accountDeleteNeedsSupport": "Your account was not deleted. It has clinic history, and support has to delete it for you.",
+  "accountDeleteNeedsSupportPhone": "Your account was not deleted. It has clinic history, and support has to delete it for you. Call support on {phone}.",
+  "deleteAccountBlockedTitle": "Your account can't be deleted right now",
+  "deleteAccountBlockedBody": "One of your past visits carries a note, and the clinic has to keep that visit on file, so the app cannot delete the account for you. Nothing has been deleted. Contact support and they will do it.",
+  "deleteAccountBlockedBodyPhone": "One of your past visits carries a note, and the clinic has to keep that visit on file, so the app cannot delete the account for you. Nothing has been deleted. Call support on {phone} and they will do it.",
+  "closeDialog": "Close",
   "@accountDeleteNeedsSupportPhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteAccountBlockedBodyPhone": {
     "placeholders": {
       "phone": {
         "type": "String"
