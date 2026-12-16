@@ -155,7 +155,9 @@ class SettingsScreen extends ConsumerWidget {
                   textDirection: TextDirection.ltr,
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(Brand.supportPhone),
+                    // The dialer keeps the raw digits; people read the
+                    // grouped form, the same one the delete warning prints.
+                    child: Text(supportPhoneDisplay),
                   ),
                 ),
                 onTap: () =>
@@ -306,7 +308,7 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
               // One left-to-right run inside the Arabic sentence, the same way
               // the OTP screen prints the number.
               ? l10n.deleteAccountBlockedBodyPhone(
-                  '\u2066${Brand.supportPhone}\u2069',
+                  '\u2066$supportPhoneDisplay\u2069',
                 )
               : l10n.deleteAccountBlockedBody,
         ),

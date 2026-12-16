@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/core/config/brand.g.dart';
+import 'package:moonlight/core/config/support_phone.dart';
 import 'package:moonlight/core/config/env.dart';
 import 'package:moonlight/core/mock/mock_api_adapter.dart';
 import 'package:moonlight/features/auth/data/auth_repository.dart';
@@ -229,7 +230,7 @@ void main() {
       expect(
         find.descendant(
           of: refusal,
-          matching: find.textContaining(Brand.supportPhone),
+          matching: find.textContaining(supportPhoneDisplay),
         ),
         findsOneWidget,
       );

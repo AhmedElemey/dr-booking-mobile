@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moonlight/core/config/brand.g.dart';
+import 'package:moonlight/core/config/support_phone.dart';
 import 'package:moonlight/core/l10n/failure_messages.dart';
 import 'package:moonlight/core/l10n/generated/app_localizations.dart';
 import 'package:moonlight/core/network/failure.dart';
@@ -19,7 +19,7 @@ void main() {
       expect(message, contains('له سجل لدى العيادة'));
       expect(message, contains('اتصل بالدعم'));
       // One left-to-right run inside the Arabic sentence (U+2066 … U+2069).
-      expect(message, contains('\u2066${Brand.supportPhone}\u2069'));
+      expect(message, contains('\u2066$supportPhoneDisplay\u2069'));
     },
   );
 
@@ -32,7 +32,7 @@ void main() {
       expect(message, contains('Your account was not deleted'));
       expect(message, contains('clinic history'));
       expect(message, contains('Call support'));
-      expect(message, contains(Brand.supportPhone));
+      expect(message, contains(supportPhoneDisplay));
     },
   );
 
