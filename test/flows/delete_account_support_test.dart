@@ -42,9 +42,46 @@ Appointment pastVisitWithNote() {
   });
 }
 
+/// A past visit the clinic cancelled, carrying a reason and no note: the
+/// website counts that as clinic history too.
+Appointment pastVisitWithCancelReason() {
+  final start = DateTime.now().toUtc().subtract(const Duration(days: 12));
+  final local = start.add(const Duration(hours: 2));
+  String two(int n) => n.toString().padLeft(2, '0');
+  String stamp(DateTime d) =>
+      '${d.year}-${two(d.month)}-${two(d.day)}T${two(d.hour)}:${two(d.minute)}:00';
+  return Appointment.fromJson({
+    'id': 'apt-past-cancelled',
+    'status': 'Cancelled',
+    'slotId': 'slot-past-2',
+    'startsAt': start.toIso8601String(),
+    'endsAt': start.add(const Duration(minutes: 30)).toIso8601String(),
+    'startsAtLocal': stamp(local),
+    'timezone': 'Africa/Cairo',
+    'doctor': {
+      'id': 'doc-1',
+      'slug': 'mona-hassan',
+      'name': 'Dr. Mona Hassan',
+      'photoUrl': null,
+    },
+    'clinic': {
+      'id': 'clinic-1',
+      'name': 'Nile Smile',
+      'address': '12 Road 9, Maadi',
+      'phone': '+20227000000',
+    },
+    'patientNote': null,
+    'cancelledBy': 'Clinic',
+    'cancelReason': 'The doctor was called away',
+  });
+}
+
 /// Serves one past visit with a note, and nothing else.
 class _PastVisitsWithNote extends AppointmentsRepository {
-  _PastVisitsWithNote() : super(Dio());
+  _PastVisitsWithNote({this.cancelReasonOnly = false}) : super(Dio());
+
+  /// Serve the cancelled visit instead of the noted one.
+  final bool cancelReasonOnly;
 
   @override
   ApiResult<Paged<Appointment>> list(
@@ -53,7 +90,11 @@ class _PastVisitsWithNote extends AppointmentsRepository {
   }) async => scope == AppointmentScope.past
       ? right(
           Paged<Appointment>(
-            items: [pastVisitWithNote()],
+            items: [
+              cancelReasonOnly
+                  ? pastVisitWithCancelReason()
+                  : pastVisitWithNote(),
+            ],
             page: 1,
             pageSize: AppointmentsRepository.pageSize,
             totalCount: 1,
@@ -145,5 +186,30 @@ void main() {
         .join(' ');
     expect(snack, contains('Your account was not deleted'));
     expect(snack, contains('clinic history'));
+  });
+
+  testWidgets('a past visit with only a cancellation reason is explained too', (
+    tester,
+  ) async {
+    await _openSettings(
+      tester,
+      overrides: [
+        appointmentsRepositoryProvider.overrideWithValue(
+          _PastVisitsWithNote(cancelReasonOnly: true),
+        ),
+      ],
+    );
+
+    await tester.tap(find.byKey(const Key('deleteAccount')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('deleteAccountBlocked')), findsOneWidget);
+    expect(find.byKey(const Key('confirmDeleteAccount')), findsNothing);
+    final body = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .join(' ');
+    expect(body, contains('cancellation reason'));
+    expect(body, contains('Nothing has been deleted'));
   });
 }

@@ -264,17 +264,21 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
   /// visits; a note on any of them is what the server refuses on.
   static const _noteScanPages = 3;
 
-  /// A past visit with a note on it blocks a self-delete on the server
-  /// (`ACCOUNT_DELETE_REQUIRES_SUPPORT`). Asking first turns a surprise error
-  /// after the confirm step into an explanation before it. When the list
+  /// A past visit with a note or a cancellation reason on it blocks a
+  /// self-delete on the server (`ACCOUNT_DELETE_REQUIRES_SUPPORT`); the website
+  /// counts both, so the app asks about both. Asking first turns a surprise
+  /// error after the confirm step into an explanation before it. When the list
   /// cannot be read, this says nothing and the server's answer carries it.
-  Future<bool> _pastVisitHasNote() async {
+  Future<bool> _pastVisitBlocksSelfDelete() async {
     for (var page = 1; page <= _noteScanPages; page++) {
       final data = await _pastPage(page);
       if (data == null) return false;
-      if (data.items.any((a) => (a.patientNote ?? '').trim().isNotEmpty)) {
-        return true;
-      }
+      final blocks = data.items.any(
+        (a) =>
+            (a.patientNote ?? '').trim().isNotEmpty ||
+            (a.cancelReason ?? '').trim().isNotEmpty,
+      );
+      if (blocks) return true;
       if (data.items.isEmpty ||
           page * AppointmentsRepository.pageSize >= data.totalCount) {
         return false;
@@ -335,7 +339,7 @@ class _DeleteAccountButtonState extends ConsumerState<_DeleteAccountButton> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final controller = ref.read(authControllerProvider.notifier);
-    if (await _pastVisitHasNote()) {
+    if (await _pastVisitBlocksSelfDelete()) {
       if (mounted) await _explainBlocked();
       if (mounted) setState(() => _busy = false);
       return;
