@@ -28,9 +28,50 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
   String? _selectedDate;
   bool _saving = false;
 
+  /// Moving a visit is not a browse step: show the time the patient has now
+  /// beside the one they picked, and apply nothing until they say so.
+  Future<bool> _confirmMove(
+    Appointment appointment,
+    Slot slot,
+    String date,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final current =
+        '${ClinicTime.date(appointment.startsAtLocal, locale)} · '
+        '${ClinicTime.time(appointment.startsAtLocal, locale)}';
+    final proposed = ClinicTime.dateAndTime(
+      ClinicTime.parseTime(slot.local, onDate: ClinicTime.parseDate(date)),
+      locale,
+    );
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.rescheduleConfirmTitle),
+        content: Text(l10n.rescheduleConfirmBody(current, proposed)),
+        actions: [
+          TextButton(
+            key: const Key('keepCurrentTime'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.keepAppointment),
+          ),
+          TextButton(
+            key: const Key('confirmRescheduleMove'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.rescheduleConfirm),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
   Future<void> _submit(Appointment appointment) async {
     final slot = _selected;
-    if (slot == null) return;
+    final picked = _selectedDate;
+    if (slot == null || picked == null) return;
+    if (!await _confirmMove(appointment, slot, picked)) return;
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);

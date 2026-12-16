@@ -170,6 +170,19 @@
   "rescheduleAppointment": "Reschedule",
   "rescheduleTitle": "Choose a new time",
   "rescheduleConfirm": "Move appointment",
+  "rescheduleConfirmTitle": "Move this appointment?",
+  "rescheduleConfirmBody": "From {from} to {to}.",
+  "@rescheduleConfirmBody": {
+    "description": "Shown before a reschedule is applied: the time the patient has now, and the one they picked.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentRescheduled": "Appointment moved.",
   "cancelledByPatient": "Cancelled by you",
   "cancelledByClinic": "Cancelled by the clinic",

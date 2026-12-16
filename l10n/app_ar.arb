@@ -117,6 +117,19 @@
   "rescheduleAppointment": "تغيير الموعد",
   "rescheduleTitle": "اختر موعدًا جديدًا",
   "rescheduleConfirm": "نقل الموعد",
+  "rescheduleConfirmTitle": "تغيير هذا الموعد؟",
+  "rescheduleConfirmBody": "من {from} إلى {to}.",
+  "@rescheduleConfirmBody": {
+    "description": "Shown before a reschedule is applied: the time the patient has now, and the one they picked.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "appointmentRescheduled": "تم نقل الموعد.",
   "cancelledByPatient": "ألغيته أنت",
   "cancelledByClinic": "ألغته العيادة",
