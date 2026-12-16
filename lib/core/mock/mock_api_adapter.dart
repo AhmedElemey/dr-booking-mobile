@@ -55,6 +55,16 @@ class MockApiAdapter implements HttpClientAdapter {
     ('sp-endo', 'Endodontics', 'علاج الجذور'),
     ('sp-cosmetic', 'Cosmetic Dentistry', 'تجميل الأسنان'),
     ('sp-surgery', 'Oral Surgery', 'جراحة الفم'),
+    ('sp-internal', 'Internal Medicine', 'الباطنة'),
+    ('sp-peds', 'Pediatrics', 'طب الأطفال'),
+    ('sp-derma', 'Dermatology', 'الجلدية'),
+    ('sp-obgyn', 'Obstetrics and Gynecology', 'النساء والتوليد'),
+    ('sp-ortho-bone', 'Orthopedics', 'العظام'),
+    ('sp-ent', 'Ear, Nose and Throat', 'الأنف والأذن والحنجرة'),
+    ('sp-eye', 'Ophthalmology', 'العيون'),
+    ('sp-cardio', 'Cardiology', 'القلب'),
+    ('sp-psych', 'Psychiatry', 'الطب النفسي'),
+    ('sp-urology', 'Urology', 'المسالك البولية'),
   ];
 
   static const _doctors = [
