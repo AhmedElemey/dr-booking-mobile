@@ -453,5 +453,10 @@
   "dayFull": "هذا اليوم مكتمل",
   "clearCoupon": "امسح الكود",
   "notFoundTitle": "الصفحة غير موجودة",
-  "notFoundBody": "هذه الصفحة غير موجودة. تحقق من العنوان أو عد إلى الرئيسية."
+  "notFoundBody": "هذه الصفحة غير موجودة. تحقق من العنوان أو عد إلى الرئيسية.",
+  "couponCodeInvalid": "كود الخصم غير صالح.",
+  "couponCodeExpired": "انتهت صلاحية كود الخصم.",
+  "couponCodeNotStarted": "كود الخصم لم يبدأ بعد.",
+  "couponCodeExhausted": "انتهت مرات استخدام كود الخصم.",
+  "couponCodeAlreadyUsed": "لقد استخدمت كود الخصم هذا من قبل."
 }

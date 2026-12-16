@@ -147,7 +147,11 @@ class _CouponFieldState extends ConsumerState<CouponField> {
       );
       good = true;
     } else if (result != null) {
-      message = l10n.couponReasonMessage(result.reason);
+      // The API names the refusal in `code`; the older reason payload is the
+      // fallback for a server that does not send one yet.
+      message =
+          l10n.couponCodeMessage(result.errorCode) ??
+          l10n.couponReasonMessage(result.reason);
       good = false;
     } else if (_error != null) {
       message = l10n.failureMessage(_error!);
