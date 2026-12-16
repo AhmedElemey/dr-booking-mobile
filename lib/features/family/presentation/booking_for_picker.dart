@@ -90,6 +90,10 @@ class BookingForPicker extends ConsumerWidget {
                     width: MediaQuery.sizeOf(context).width * 0.55,
                     child: Text(
                       '${member.fullName} (${l10n.relationName(member.relation)})',
+                      // A long name used to be cut mid-word with no ellipsis on
+                      // a 360dp screen: one line, then "...".
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   selected: selected?.id == member.id,
