@@ -17,6 +17,7 @@ import '../../appointments/domain/appointment.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
+import '../../family/domain/family_member.dart';
 import '../data/profile_repository.dart';
 import 'language_switcher.dart';
 
@@ -563,6 +564,13 @@ class _NameDialogState extends State<_NameDialog> {
             final name = _controller.text.trim();
             if (name.length < 2) {
               setState(() => _error = l10n.nameRequired);
+              return;
+            }
+            // A number is not a name here either: the family member form
+            // already refuses "12345", and this name is the one the clinic
+            // and the booking confirm screen show.
+            if (nameIsOnlyDigits(name)) {
+              setState(() => _error = l10n.familyNameNotANumber);
               return;
             }
             Navigator.of(context).pop(name);

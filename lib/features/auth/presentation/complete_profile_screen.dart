@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/failure_messages.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../family/domain/family_member.dart';
 import '../../profile/data/profile_repository.dart';
 import 'auth_controller.dart';
 
@@ -35,6 +36,11 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     final name = _controller.text.trim();
     if (name.length < 2) {
       setState(() => _error = l10n.nameRequired);
+      return;
+    }
+    // Same rule the family member form applies: a number is not a name.
+    if (nameIsOnlyDigits(name)) {
+      setState(() => _error = l10n.familyNameNotANumber);
       return;
     }
     setState(() {
