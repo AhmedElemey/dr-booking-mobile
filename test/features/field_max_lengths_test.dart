@@ -13,7 +13,7 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('the coupon field stops at the 40 characters the API accepts', (
+  testWidgets('the coupon field stops at the 20 characters a code can have', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -28,7 +28,7 @@ void main() {
     final field = tester.widget<TextField>(
       find.byKey(const Key('couponField')),
     );
-    expect(field.maxLength, 40);
+    expect(field.maxLength, 20);
   });
 
   testWidgets(
