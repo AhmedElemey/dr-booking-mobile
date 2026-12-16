@@ -298,4 +298,22 @@ void main() {
     expect(find.byKey(const Key('slot-c')), findsOneWidget);
     expect(find.byKey(const Key('slot-a')), findsNothing);
   });
+  testWidgets('the day strip survives a 2x system text size at 320dp', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(640, 1136); // 320x568
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pump(tester, 'ar', (_) {});
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'the day tiles must hold a 2x weekday and day number',
+    );
+  });
 }

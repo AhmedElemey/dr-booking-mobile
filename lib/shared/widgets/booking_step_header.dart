@@ -14,7 +14,17 @@ class BookingStepHeader extends StatelessWidget implements PreferredSizeWidget {
     this.clinicName,
     this.clinicSubtitle,
     this.total = 3,
+    this.height = baseHeight,
   });
+
+  /// The header at the default system text size.
+  static const baseHeight = 84.0;
+
+  /// The header height for the current system text size. The doctor name and
+  /// the clinic chip under it are two stacked lines, so a larger text size
+  /// needs a taller header or the Column overflows inside the app bar.
+  static double heightFor(BuildContext context) =>
+      baseHeight * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
 
   final int step;
   final int total;
@@ -22,15 +32,18 @@ class BookingStepHeader extends StatelessWidget implements PreferredSizeWidget {
   final String? clinicName;
   final String? clinicSubtitle;
 
+  /// Height of the header, from [heightFor] on the screen that uses it.
+  final double height;
+
   @override
-  Size get preferredSize => const Size.fromHeight(84);
+  Size get preferredSize => Size.fromHeight(height);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return SizedBox(
-      height: preferredSize.height,
+      height: height,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -75,12 +88,16 @@ class BookingStepHeader extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           const Spacer(),
-          LinearProgressIndicator(
-            key: const Key('stepProgress'),
-            value: step / total,
-            minHeight: 4,
-            backgroundColor: AppColors.border,
-            color: AppColors.primary,
+          // Decorative: "Step 2 of 3" is already written beside the doctor's
+          // name, and a screen reader announced this bar as a bare "67".
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              key: const Key('stepProgress'),
+              value: step / total,
+              minHeight: 4,
+              backgroundColor: AppColors.border,
+              color: AppColors.primary,
+            ),
           ),
         ],
       ),

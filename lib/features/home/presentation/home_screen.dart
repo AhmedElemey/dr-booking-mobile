@@ -112,6 +112,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // The specialty strip is one 48dp tile plus two lines of label. A larger
+    // system text size needs more room than the fixed 92, so the strip grows
+    // with the text instead of overflowing its box.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final specialtyStrip = 92 + (textScale - 1).clamp(0.0, 1.0) * 40;
     final specialties = ref.watch(specialtiesProvider);
     final multiBranch = ref.watch(
       featuresProvider.select((f) => f.multiBranch),
@@ -234,7 +239,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
-                height: 92,
+                height: specialtyStrip,
                 child: specialties.when(
                   loading: () => const LoadingView(),
                   error: (error, _) => ErrorView(
@@ -275,13 +280,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              items[i].name,
-                              maxLines: 2,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Text(
+                                items[i].name,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],

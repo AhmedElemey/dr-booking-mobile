@@ -9,6 +9,12 @@ import '../../clinic_config/presentation/features_controller.dart';
 import '../domain/promotion.dart';
 import 'promotions_providers.dart';
 
+/// The height of a horizontal offers strip: one card plus room for a larger
+/// system text size. The home screen and a clinic's page both use it, so the
+/// two never drift apart.
+double offersStripHeight(BuildContext context) =>
+    196 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+
 /// The "Offers" section of the home screen: a horizontal strip of public
 /// promotions. Hidden when the feature is off, while loading, when there are
 /// none, and when they cannot be loaded.
@@ -31,7 +37,11 @@ class OffersStrip extends ConsumerWidget {
         Text(l10n.offersTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: 12),
         SizedBox(
-          height: 196,
+          // The card is a fixed 196 tall stack of discount, title, clinic,
+          // description and the code row. A larger system text size needs
+          // more room, so the strip grows with the text instead of clipping
+          // the card's contents.
+          height: offersStripHeight(context),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: offers.length,
@@ -62,6 +72,44 @@ class OfferCard extends ConsumerWidget {
     final value = offer.discountType == DiscountType.percent
         ? l10n.offerPercent(number.format(offer.value))
         : l10n.offerFixed(number.format(offer.value));
+    final codeChip = DecoratedBox(
+      key: const Key('offer-code-chip'),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 8,
+          vertical: 3,
+        ),
+        child: Text(
+          offer.code,
+          textDirection: TextDirection.ltr,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSecondaryContainer,
+            letterSpacing: 1,
+          ),
+        ),
+      ),
+    );
+    final validUntil = offer.validTo == null
+        ? null
+        : Text(
+            key: const Key('offer-valid-until'),
+            l10n.offerValidUntil(
+              DateFormat.MMMd(locale)
+                  .format(ClinicTime.parseDate(offer.validTo!)),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSecondaryContainer,
+            ),
+          );
+    // A large system text size makes the code chip alone as wide as the card,
+    // so the date goes under it instead of both overflowing the row.
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return SizedBox(
       width: 264,
       child: Material(
@@ -131,48 +179,27 @@ class OfferCard extends ConsumerWidget {
                     ),
                   ),
                 const Spacer(),
-                Row(
-                  key: const Key('offer-bottom-row'),
-                  children: [
-                    DecoratedBox(
-                      key: const Key('offer-code-chip'),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        child: Text(
-                          offer.code,
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.onSecondaryContainer,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (offer.validTo != null)
-                      Flexible(
-                        child: Text(
-                          key: const Key('offer-valid-until'),
-                          l10n.offerValidUntil(
-                            DateFormat.MMMd(locale)
-                                .format(ClinicTime.parseDate(offer.validTo!)),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.onSecondaryContainer,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                if (largeText)
+                  Column(
+                    key: const Key('offer-bottom-row'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      codeChip,
+                      if (validUntil != null) ...[
+                        const SizedBox(height: 4),
+                        validUntil,
+                      ],
+                    ],
+                  )
+                else
+                  Row(
+                    key: const Key('offer-bottom-row'),
+                    children: [
+                      codeChip,
+                      const SizedBox(width: 8),
+                      if (validUntil != null) Flexible(child: validUntil),
+                    ],
+                  ),
               ],
             ),
           ),

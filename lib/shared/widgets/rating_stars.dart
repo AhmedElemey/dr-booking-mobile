@@ -66,10 +66,16 @@ class RatingBadge extends StatelessWidget {
         const SizedBox(width: 2),
         Text(average, style: style?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(width: 4),
-        Text(
-          l10n.ratingCount(rating.count),
-          style: style?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+        // A larger system text size makes "4.8 (126)" wider than the card's
+        // row; the count gives way instead of the badge overflowing.
+        Flexible(
+          child: Text(
+            l10n.ratingCount(rating.count),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
