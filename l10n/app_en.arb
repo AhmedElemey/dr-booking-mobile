@@ -462,7 +462,7 @@
       }
     }
   },
-  "couponNotFound": "We don't recognise this code.",
+  "couponNotFound": "This code isn't valid at this clinic.",
   "couponNotStarted": "This code isn't active yet.",
   "couponExhausted": "This code has been fully redeemed.",
   "couponPerPatient": "You've already used this code.",
