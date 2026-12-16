@@ -442,7 +442,12 @@ class _BookingLimitHint extends ConsumerWidget {
   }
 }
 
-/// A compact picker field: icon, current choice, chevron. Opens a bottom sheet.
+/// The icon, the arrow and the padding a filter selector spends before its
+/// label gets any room. The selector draws them and the fit check measures
+/// them, so both read the same numbers.
+const _selectorIconSize = 20.0;
+const _selectorArrowSize = 24.0;
+
 /// Whether [label] fits on one line inside a selector [width] wide, once the
 /// icon, the arrow and the padding have taken their share.
 bool _selectorLabelFits(BuildContext context, String label, double width) {
@@ -452,10 +457,16 @@ bool _selectorLabelFits(BuildContext context, String label, double width) {
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
-  final usable = width - AppSpacing.md * 2 - 20 - AppSpacing.sm - 24;
+  final usable =
+      width -
+      AppSpacing.md * 2 -
+      _selectorIconSize -
+      AppSpacing.sm -
+      _selectorArrowSize;
   return painter.width <= usable;
 }
 
+/// A compact picker field: icon, current choice, chevron. Opens a bottom sheet.
 class _Selector extends StatelessWidget {
   const _Selector({
     super.key,
@@ -487,7 +498,7 @@ class _Selector extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.primary),
+                Icon(icon, size: _selectorIconSize, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -499,6 +510,7 @@ class _Selector extends StatelessWidget {
                 ),
                 const Icon(
                   Icons.keyboard_arrow_down_rounded,
+                  size: _selectorArrowSize,
                   color: AppColors.muted,
                 ),
               ],
