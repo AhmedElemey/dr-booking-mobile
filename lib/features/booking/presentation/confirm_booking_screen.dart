@@ -251,6 +251,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       appBar: AppBar(
         title: Text(l10n.confirmTitle),
         bottom: BookingStepHeader(
+          height: BookingStepHeader.heightFor(context),
           step: 3,
           doctorName: draft.doctor.name,
           clinicName: draft.doctor.clinic?.name,
