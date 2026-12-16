@@ -298,7 +298,10 @@ class _MemberFormState extends ConsumerState<_MemberForm> {
             TextField(
               key: const Key('familyNameField'),
               controller: _name,
-              maxLength: 200,
+              // The API refuses a name longer than 100 characters
+              // (RequireText(fullName, 100)); stop the patient at the same
+              // limit instead of letting the server be the first to say so.
+              maxLength: 100,
               buildCounter: localizedFieldCounter,
               inputFormatters: [noLeadingSpace],
               // The message about the name belongs to the name field: it goes

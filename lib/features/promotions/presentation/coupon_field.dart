@@ -166,6 +166,15 @@ class _CouponFieldState extends ConsumerState<CouponField> {
               child: TextField(
                 key: const Key('couponField'),
                 controller: _controller,
+                // POST /coupons/validate refuses a code longer than 40
+                // characters (RequireText(code, 40)), and a longer one used to
+                // come back as the generic "check your data" message. Cap the
+                // field at the same limit; the counter is hidden because the
+                // field sits in a compact row.
+                maxLength: 40,
+                buildCounter:
+                    (context, {required currentLength, required isFocused, maxLength}) =>
+                        null,
                 textCapitalization: TextCapitalization.characters,
                 textDirection: TextDirection.ltr,
                 autocorrect: false,
