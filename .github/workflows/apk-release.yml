@@ -44,6 +44,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Same network flake ci.yml guards against: a cold runner can fail to
+      # resolve `dev.flutter.flutter-plugin-loader` from the Gradle plugin
+      # repositories. Keep the Gradle distribution and artifacts between runs.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       # Pinned to the commit v2 pointed at on 2026-12-14: the same action ci.yml
       # uses, without following a moving tag.
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
@@ -64,11 +70,18 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           fi
       # Same build line as ci.yml: the dev flavor against the test backend.
-      - run: flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com
+      # One retry, the same as ci.yml: a network resolution that a second
+      # attempt after the cache is warm normally clears. A real build failure
+      # fails both attempts.
+      - run: |
+          flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com \
+            || flutter build apk --debug --flavor dev -t lib/main_dev.dart --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com
       # The one to install on a phone: AOT, no JIT kernel, one ABI per file.
       - name: Build the release APKs, one per ABI
         run: |
           flutter build apk --release --split-per-abi --flavor dev -t lib/main_dev.dart \
+            --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com \
+            || flutter build apk --release --split-per-abi --flavor dev -t lib/main_dev.dart \
             --dart-define=API_BASE_URL=https://moonlight-backend-test.onrender.com
       - name: List the APKs and their sizes
         run: |
