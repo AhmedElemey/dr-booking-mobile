@@ -15,6 +15,10 @@ import 'features/appointments/presentation/appointments_providers.dart';
 import 'features/clinic_config/presentation/features_controller.dart';
 import 'features/payments/presentation/payment_flow.dart';
 
+/// The largest system text size the app draws. A phone set to a bigger one
+/// gets this size instead of clipped screens.
+const maxTextScale = 1.6;
+
 class MoonlightApp extends ConsumerStatefulWidget {
   const MoonlightApp({super.key});
 
@@ -135,40 +139,50 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
       debugShowCheckedModeBanner: env.flavor == AppFlavor.dev,
       theme: buildTheme(),
       builder: (context, child) {
-        if (!env.useMockApi || !const bool.fromEnvironment('DESIGN_PREVIEW')) {
-          return child ?? const SizedBox.shrink();
-        }
-        final scheme = Theme.of(context).colorScheme;
-        return Column(
-          children: [
-            Material(
-              color: scheme.tertiaryContainer,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  child: Text(
-                    'DESIGN PREVIEW | Synthetic fixtures only | No real bookings or payments',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: scheme.onTertiaryContainer,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(child: child ?? const SizedBox.shrink()),
-          ],
+        // The patient's system text size is honoured up to 1.6x, and smaller
+        // sizes are left alone. Above 1.6x the fixed-height parts of the
+        // screens (strips, cards, headers) clip instead of growing, so the app
+        // caps the scale once, here, rather than every layout defending
+        // itself.
+        final content = _content(context, child, env);
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: maxTextScale,
+          child: content,
         );
       },
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
+    );
+  }
+
+  Widget _content(BuildContext context, Widget? child, Env env) {
+    if (!env.useMockApi || !const bool.fromEnvironment('DESIGN_PREVIEW')) {
+      return child ?? const SizedBox.shrink();
+    }
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        Material(
+          color: scheme.tertiaryContainer,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(
+                'DESIGN PREVIEW | Synthetic fixtures only | No real bookings or payments',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: scheme.onTertiaryContainer,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: child ?? const SizedBox.shrink()),
+      ],
     );
   }
 }
