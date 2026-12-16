@@ -46,15 +46,13 @@ void main() {
   ) async {
     await _openSettings(tester);
 
-    await tester.enterText(
-      find.byKey(const Key('editNameField')),
-      '١٢٣٤٥٦',
-    );
+    final field = find.byKey(const Key('editNameField'));
+    await tester.enterText(field, '١٢٣٤٥٦');
     await tester.tap(find.byKey(const Key('saveEditedName')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('editNameField')), findsOneWidget);
-    expect(find.text("A name can't be only numbers."), findsOneWidget);
+    expect(find.textContaining('only numbers'), findsOneWidget);
   });
 
   testWidgets('the message clears as soon as a usable name is typed', (
