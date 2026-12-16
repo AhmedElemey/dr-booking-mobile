@@ -139,13 +139,13 @@ class _MoonlightAppState extends ConsumerState<MoonlightApp>
       debugShowCheckedModeBanner: env.flavor == AppFlavor.dev,
       theme: buildTheme(),
       builder: (context, child) {
-        // The patient's system text size is honoured up to 1.6x. Beyond that
-        // the fixed-height parts of the screens (strips, cards, headers) clip
-        // instead of growing, so the app caps the scale once, here, rather than
-        // every layout defending itself.
+        // The patient's system text size is honoured up to 1.6x, and smaller
+        // sizes are left alone. Above 1.6x the fixed-height parts of the
+        // screens (strips, cards, headers) clip instead of growing, so the app
+        // caps the scale once, here, rather than every layout defending
+        // itself.
         final content = _content(context, child, env);
         return MediaQuery.withClampedTextScaling(
-          minScaleFactor: 1.0,
           maxScaleFactor: maxTextScale,
           child: content,
         );

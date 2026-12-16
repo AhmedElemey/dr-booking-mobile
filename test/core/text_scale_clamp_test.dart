@@ -23,6 +23,18 @@ void main() {
     expect(scaleInside(tester), maxTextScale);
   });
 
+  testWidgets('a phone set smaller than the default is left alone', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 0.85;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpMoonlight(tester);
+
+    expect(scaleInside(tester), closeTo(0.85, 0.001));
+  });
+
   testWidgets('the default and 1.3x sizes are left alone', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.reset);
