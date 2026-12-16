@@ -85,7 +85,9 @@ extension FailureMessage on AppLocalizations {
   /// Why a coupon code was refused (`reason` of `POST /coupons/validate`).
   String couponReasonMessage(CouponReason? reason) => switch (reason) {
     CouponReason.notFound => couponNotFound,
-    CouponReason.expired => couponExpired,
+    // One sentence for an expired code, whether the API names the code or
+    // only the reason: the wording the site uses.
+    CouponReason.expired => couponCodeExpired,
     CouponReason.notStarted => couponNotStarted,
     CouponReason.exhausted => couponExhausted,
     CouponReason.perPatientLimit => couponPerPatient,

@@ -236,11 +236,13 @@ void main() {
     });
 
     test('COUPON_INVALID is explained by its reason', () {
+      // An expired code reads the same sentence as the site, whether the API
+      // names the code or only the reason.
       expect(
         en.failureMessage(
           const Failure(code: 'COUPON_INVALID', reason: 'Expired'),
         ),
-        'This code has expired.',
+        'This coupon code has expired.',
       );
       expect(
         ar.failureMessage(
