@@ -37,9 +37,7 @@ class _RescheduleScreenState extends ConsumerState<RescheduleScreen> {
   ) async {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final current =
-        '${ClinicTime.date(appointment.startsAtLocal, locale)} · '
-        '${ClinicTime.time(appointment.startsAtLocal, locale)}';
+    final current = ClinicTime.dateAndTime(appointment.startsAtLocal, locale);
     final proposed = ClinicTime.dateAndTime(
       ClinicTime.parseTime(slot.local, onDate: ClinicTime.parseDate(date)),
       locale,
