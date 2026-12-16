@@ -463,7 +463,6 @@
     }
   },
   "couponNotFound": "We don't recognise this code.",
-  "couponExpired": "This code has expired.",
   "couponNotStarted": "This code isn't active yet.",
   "couponExhausted": "This code has been fully redeemed.",
   "couponPerPatient": "You've already used this code.",

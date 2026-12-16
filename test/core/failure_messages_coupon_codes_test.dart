@@ -18,8 +18,10 @@ void main() {
     const notFound = Failure(code: 'COUPON_INVALID', reason: 'NotFound');
     expect(ar.failureMessage(notFound), ar.couponNotFound);
 
+    // One wording for an expired code, whichever field the API fills in.
     const expired = Failure(code: 'COUPON_INVALID', reason: 'Expired');
-    expect(ar.failureMessage(expired), ar.couponExpired);
+    expect(ar.failureMessage(expired), ar.couponCodeExpired);
+    expect(ar.failureMessage(expired), 'انتهت صلاحية كود الخصم.');
 
     const notApplicable = Failure(
       code: 'COUPON_INVALID',
@@ -73,7 +75,7 @@ void main() {
       });
       expect(invalid.errorCode, 'COUPON_INVALID');
       expect(ar.couponCodeMessage(invalid.errorCode), isNull);
-      expect(ar.couponReasonMessage(invalid.reason), ar.couponExpired);
+      expect(ar.couponReasonMessage(invalid.reason), ar.couponCodeExpired);
 
       final expired = CouponValidation.fromJson('WELCOME10', const {
         'valid': false,
