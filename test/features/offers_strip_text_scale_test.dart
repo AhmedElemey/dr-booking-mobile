@@ -53,4 +53,47 @@ void main() {
     );
     expect(find.byKey(const Key('offersStrip')), findsOneWidget);
   });
+
+  testWidgets('a clinic page strip grows the same way at 1.6x', (tester) async {
+    tester.view.physicalSize = const Size(640, 1136);
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          featuresOverride((f) => f.copyWith(promotions: true)),
+          promotionsProvider.overrideWith((ref) async => const [_offer]),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => SizedBox(
+                width: 320,
+                height: offersStripHeight(context),
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: const [
+                    OfferCard(offer: _offer, insideClinic: true),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'the clinic card must not overflow at 1.6x text',
+    );
+  });
 }

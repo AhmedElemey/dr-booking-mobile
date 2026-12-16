@@ -9,6 +9,12 @@ import '../../clinic_config/presentation/features_controller.dart';
 import '../domain/promotion.dart';
 import 'promotions_providers.dart';
 
+/// The height of a horizontal offers strip: one card plus room for a larger
+/// system text size. The home screen and a clinic's page both use it, so the
+/// two never drift apart.
+double offersStripHeight(BuildContext context) =>
+    196 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+
 /// The "Offers" section of the home screen: a horizontal strip of public
 /// promotions. Hidden when the feature is off, while loading, when there are
 /// none, and when they cannot be loaded.
@@ -35,8 +41,7 @@ class OffersStrip extends ConsumerWidget {
           // description and the code row. A larger system text size needs
           // more room, so the strip grows with the text instead of clipping
           // the card's contents.
-          height:
-              196 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+          height: offersStripHeight(context),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: offers.length,
