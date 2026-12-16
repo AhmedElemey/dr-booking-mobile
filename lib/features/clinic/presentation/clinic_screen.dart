@@ -212,7 +212,7 @@ class ClinicScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       SizedBox(
-                        height: 196,
+                        height: offersStripHeight(context),
                         child: ListView.separated(
                           key: const Key('clinicOffers'),
                           scrollDirection: Axis.horizontal,
