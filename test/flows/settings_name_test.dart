@@ -41,6 +41,22 @@ void main() {
     expect(find.text('Please enter your name.'), findsOneWidget);
   });
 
+  testWidgets('a name of digits only is refused the way the family form does', (
+    tester,
+  ) async {
+    await _openSettings(tester);
+
+    await tester.enterText(
+      find.byKey(const Key('editNameField')),
+      '١٢٣٤٥٦',
+    );
+    await tester.tap(find.byKey(const Key('saveEditedName')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('editNameField')), findsOneWidget);
+    expect(find.text("A name can't be only numbers."), findsOneWidget);
+  });
+
   testWidgets('the message clears as soon as a usable name is typed', (
     tester,
   ) async {
