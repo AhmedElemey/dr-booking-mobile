@@ -19,10 +19,6 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await pumpMoonlight(tester);
-    // The strips, cards and headers that overflow at this size each have their
-    // own fix and their own test; drain them so this one speaks only for the
-    // cap.
-    while (tester.takeException() != null) {}
 
     expect(scaleInside(tester), maxTextScale);
   });
@@ -33,7 +29,6 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await pumpMoonlight(tester);
-    while (tester.takeException() != null) {}
 
     expect(scaleInside(tester), closeTo(1.3, 0.001));
   });
