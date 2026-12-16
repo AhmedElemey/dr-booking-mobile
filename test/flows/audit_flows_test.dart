@@ -397,11 +397,13 @@ void main() {
     await _scrollTo(tester, const Key('addMemberChip'));
     await tester.tap(find.byKey(const Key('addMemberChip')));
     await tester.pumpAndSettle();
+    // The API refuses a family name above 100 characters, so the field stops
+    // there instead of letting the server be the first to say so.
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('familyNameField')))
           .maxLength,
-      200,
+      100,
     );
   });
 }
