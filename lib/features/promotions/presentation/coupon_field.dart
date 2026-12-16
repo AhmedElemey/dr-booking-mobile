@@ -121,7 +121,11 @@ class _CouponFieldState extends ConsumerState<CouponField> {
           _result = null;
           _error = failure;
         });
-        widget.onChanged(code, null);
+        // A code whose check could not be confirmed is not attached to the
+        // booking. Sending it anyway made the server refuse the whole request,
+        // so one problem read as two: the field's "could not check this code"
+        // and the bar's refusal of the booking.
+        widget.onChanged(code, CouponValidation(code: code, valid: false));
       },
       (validation) {
         setState(() {
