@@ -88,12 +88,16 @@ class BookingStepHeader extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           const Spacer(),
-          LinearProgressIndicator(
-            key: const Key('stepProgress'),
-            value: step / total,
-            minHeight: 4,
-            backgroundColor: AppColors.border,
-            color: AppColors.primary,
+          // Decorative: "Step 2 of 3" is already written beside the doctor's
+          // name, and a screen reader announced this bar as a bare "67".
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              key: const Key('stepProgress'),
+              value: step / total,
+              minHeight: 4,
+              backgroundColor: AppColors.border,
+              color: AppColors.primary,
+            ),
           ),
         ],
       ),
