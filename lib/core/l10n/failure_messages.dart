@@ -1,6 +1,5 @@
 import '../../features/promotions/domain/promotion.dart';
 import '../network/failure.dart';
-import '../config/brand.g.dart';
 import '../config/brand_l10n.dart';
 import '../config/support_phone.dart';
 import 'generated/app_localizations.dart';
@@ -54,9 +53,7 @@ extension FailureMessage on AppLocalizations {
         hasSupportPhone
             // One left-to-right run inside the Arabic sentence (U+2066 … U+2069),
             // the same way the OTP screen prints the phone number.
-            ? accountDeleteNeedsSupportPhone(
-                '\u2066${Brand.supportPhone}\u2069',
-              )
+            ? accountDeleteNeedsSupportPhone('\u2066$supportPhoneDisplay\u2069')
             : accountDeleteNeedsSupport,
       'PROVIDER_ERROR' => errProvider,
       _ when (error.detail ?? '').isNotEmpty => error.detail!,
