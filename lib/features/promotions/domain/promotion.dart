@@ -85,6 +85,7 @@ class CouponValidation {
     this.discountEgp = 0,
     this.totalEgp,
     this.reason,
+    this.errorCode,
   });
 
   final String code;
@@ -92,6 +93,10 @@ class CouponValidation {
   final num discountEgp;
   final num? totalEgp;
   final CouponReason? reason;
+
+  /// The refusal code the API names (`COUPON_INVALID`, `COUPON_EXPIRED`, ...),
+  /// read from the response's `code` field. Null on a valid coupon.
+  final String? errorCode;
 
   factory CouponValidation.fromJson(String code, Map<String, dynamic> json) {
     final valid = json['valid'] == true;
@@ -101,6 +106,7 @@ class CouponValidation {
       discountEgp: (json['discountEgp'] as num?) ?? 0,
       totalEgp: json['totalEgp'] as num?,
       reason: valid ? null : CouponReason.parse(json['reason'] as String?),
+      errorCode: valid ? null : json['code'] as String?,
     );
   }
 }

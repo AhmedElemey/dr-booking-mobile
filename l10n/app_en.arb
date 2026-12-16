@@ -625,5 +625,10 @@
   "dayFull": "This day is fully booked",
   "clearCoupon": "Clear the code",
   "notFoundTitle": "Page not found",
-  "notFoundBody": "This page doesn't exist. Check the address, or go back home."
+  "notFoundBody": "This page doesn't exist. Check the address, or go back home.",
+  "couponCodeInvalid": "That coupon code is not valid.",
+  "couponCodeExpired": "It has expired.",
+  "couponCodeNotStarted": "That coupon code is not active yet.",
+  "couponCodeExhausted": "That coupon code has been fully used.",
+  "couponCodeAlreadyUsed": "You have already used that coupon code."
 }

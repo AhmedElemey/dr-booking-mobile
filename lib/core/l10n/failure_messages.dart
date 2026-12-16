@@ -68,6 +68,18 @@ extension FailureMessage on AppLocalizations {
   int _waitMinutes(Duration wait) =>
       wait.inSeconds <= 60 ? 1 : (wait.inSeconds / 60).ceil();
 
+  /// Why a coupon code was refused, by the `code` the API names on
+  /// `POST /coupons/validate`. Null for a code the app does not know, so the
+  /// caller can fall back to the reason-based message or the generic one.
+  String? couponCodeMessage(String? code) => switch (code) {
+    'COUPON_INVALID' => couponCodeInvalid,
+    'COUPON_EXPIRED' => couponCodeExpired,
+    'COUPON_NOT_STARTED' => couponCodeNotStarted,
+    'COUPON_EXHAUSTED' => couponCodeExhausted,
+    'COUPON_ALREADY_USED' => couponCodeAlreadyUsed,
+    _ => null,
+  };
+
   /// Why a coupon code was refused (`reason` of `POST /coupons/validate`).
   String couponReasonMessage(CouponReason? reason) => switch (reason) {
     CouponReason.notFound => couponNotFound,

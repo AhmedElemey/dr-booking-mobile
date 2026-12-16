@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/core/l10n/failure_messages.dart';
 import 'package:moonlight/core/l10n/generated/app_localizations.dart';
 import 'package:moonlight/core/network/failure.dart';
+import 'package:moonlight/features/promotions/domain/promotion.dart';
 
 void main() {
   late AppLocalizations ar;
@@ -33,5 +34,30 @@ void main() {
   test('an unknown code still falls back to the generic message', () {
     const other = Failure(code: 'SOMETHING_ELSE');
     expect(ar.failureMessage(other), ar.errUnknown);
+  });
+
+  test('the coupon codes the API names map to their own messages', () {
+    expect(ar.couponCodeMessage('COUPON_INVALID'), ar.couponCodeInvalid);
+    expect(ar.couponCodeMessage('COUPON_EXPIRED'), ar.couponCodeExpired);
+    expect(ar.couponCodeMessage('COUPON_NOT_STARTED'), ar.couponCodeNotStarted);
+    expect(ar.couponCodeMessage('COUPON_EXHAUSTED'), ar.couponCodeExhausted);
+    expect(ar.couponCodeMessage('COUPON_ALREADY_USED'), ar.couponCodeAlreadyUsed);
+    expect(ar.couponCodeMessage('SOMETHING_ELSE'), isNull);
+    expect(ar.couponCodeMessage(null), isNull);
+  });
+
+  test('an invalid coupon validation carries the error code from the API', () {
+    final validation = CouponValidation.fromJson('WELCOME10', const {
+      'valid': false,
+      'discountEgp': 0,
+      'code': 'COUPON_EXPIRED',
+      'reason': 'Expired',
+    });
+    expect(validation.valid, isFalse);
+    expect(validation.errorCode, 'COUPON_EXPIRED');
+    expect(
+      ar.couponCodeMessage(validation.errorCode),
+      ar.couponCodeExpired,
+    );
   });
 }
