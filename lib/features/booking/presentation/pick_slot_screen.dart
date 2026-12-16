@@ -99,6 +99,7 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
             .watch(doctorProvider(widget.slug))
             .whenOrNull(
               data: (doctor) => BookingStepHeader(
+                height: BookingStepHeader.heightFor(context),
                 step: 2,
                 doctorName: doctor.name,
                 clinicName: doctor.clinic?.name,
