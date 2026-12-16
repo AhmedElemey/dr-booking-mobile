@@ -40,10 +40,13 @@ extension FailureMessage on AppLocalizations {
             : errRateLimitedWait(_waitMinutes(error.retryAfter!)),
       'INTERNAL_ERROR' => errServer,
       'CLINIC_CLOSED' => errClinicClosed,
+      // A refused coupon names why in `reason`; the four codes below are the
+      // ones the API can send on their own, without a reason payload.
       'COUPON_INVALID' => couponReasonMessage(CouponReason.parse(error.reason)),
-      // The API can also answer with the expiry on its own, without a reason
-      // payload: name the expiry rather than falling back to a generic message.
-      'COUPON_EXPIRED' => couponExpired,
+      'COUPON_EXPIRED' => couponCodeExpired,
+      'COUPON_NOT_STARTED' => couponCodeNotStarted,
+      'COUPON_EXHAUSTED' => couponCodeExhausted,
+      'COUPON_ALREADY_USED' => couponCodeAlreadyUsed,
       'ALREADY_REVIEWED' => errAlreadyReviewed,
       'NOT_REVIEWABLE' => errNotReviewable,
       'PAYMENT_NOT_ALLOWED' => errPaymentNotAllowed,
@@ -72,7 +75,6 @@ extension FailureMessage on AppLocalizations {
   /// `POST /coupons/validate`. Null for a code the app does not know, so the
   /// caller can fall back to the reason-based message or the generic one.
   String? couponCodeMessage(String? code) => switch (code) {
-    'COUPON_INVALID' => couponCodeInvalid,
     'COUPON_EXPIRED' => couponCodeExpired,
     'COUPON_NOT_STARTED' => couponCodeNotStarted,
     'COUPON_EXHAUSTED' => couponCodeExhausted,
