@@ -41,7 +41,10 @@ void main() {
     expect(ar.couponCodeMessage('COUPON_EXPIRED'), ar.couponCodeExpired);
     expect(ar.couponCodeMessage('COUPON_NOT_STARTED'), ar.couponCodeNotStarted);
     expect(ar.couponCodeMessage('COUPON_EXHAUSTED'), ar.couponCodeExhausted);
-    expect(ar.couponCodeMessage('COUPON_ALREADY_USED'), ar.couponCodeAlreadyUsed);
+    expect(
+      ar.couponCodeMessage('COUPON_ALREADY_USED'),
+      ar.couponCodeAlreadyUsed,
+    );
     expect(ar.couponCodeMessage('SOMETHING_ELSE'), isNull);
     expect(ar.couponCodeMessage(null), isNull);
   });
@@ -55,9 +58,6 @@ void main() {
     });
     expect(validation.valid, isFalse);
     expect(validation.errorCode, 'COUPON_EXPIRED');
-    expect(
-      ar.couponCodeMessage(validation.errorCode),
-      ar.couponCodeExpired,
-    );
+    expect(ar.couponCodeMessage(validation.errorCode), ar.couponCodeExpired);
   });
 }
