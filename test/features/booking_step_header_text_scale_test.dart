@@ -8,13 +8,6 @@ import '../support/pump_app.dart';
 /// sized 84dp. At a larger system text size those two lines need more room and
 /// the Column overflowed inside the app bar, so the header now asks for a
 /// taller box.
-/// The home specialty strip and the slot day tiles overflow at this text size
-/// too; each has its own fix and its own test. Drain those so this test speaks
-/// only for the booking header.
-void _drain(WidgetTester tester) {
-  while (tester.takeException() != null) {}
-}
-
 void main() {
   testWidgets('the slots screen reserves a taller header at 1.6x text', (
     tester,
@@ -28,7 +21,6 @@ void main() {
     tester.view.physicalSize = const Size(640, 1136);
     tester.view.devicePixelRatio = 2;
     await tester.pumpAndSettle();
-    _drain(tester);
     // At 320dp with large text the strip is below the fold.
     await tester.scrollUntilVisible(
       find.byKey(const Key('specialty-sp-general')),
@@ -36,16 +28,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    _drain(tester);
     await tester.tap(find.byKey(const Key('specialty-sp-general')));
     await tester.pumpAndSettle();
-    _drain(tester);
     await tester.tap(find.text('Dr. Mona Hassan'));
     await tester.pumpAndSettle();
-    _drain(tester);
     await tester.tap(find.byKey(const Key('bookAppointment')));
     await tester.pumpAndSettle();
-    _drain(tester);
 
     final header = find.byType(BookingStepHeader);
     expect(header, findsOneWidget);
