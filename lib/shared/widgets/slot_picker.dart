@@ -145,6 +145,13 @@ class _SlotPickerState extends State<SlotPicker> {
     final l10n = AppLocalizations.of(context);
     final day = _days[_dayIndex];
     final date = ClinicTime.parseDate(day.date);
+    // How far the system text size sits above the default, capped at the app's
+    // 1.6x ceiling. Everything that wraps a text label grows by this, so a
+    // larger setting makes the boxes bigger instead of clipping the words.
+    final textGrowth = (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(
+      0.0,
+      1.0,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -152,10 +159,7 @@ class _SlotPickerState extends State<SlotPicker> {
           // The day tile is a weekday label over the day number. A larger
           // system text size makes both taller and the weekday wider, so the
           // strip grows with the text instead of clipping the tile.
-          height:
-              82 +
-              (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0.0, 1.0) *
-                  44,
+          height: 82 + textGrowth * 44,
           child: ListView.separated(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
             scrollDirection: Axis.horizontal,
@@ -184,13 +188,7 @@ class _SlotPickerState extends State<SlotPicker> {
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => setState(() => _dayIndex = index),
                   child: SizedBox(
-                    width:
-                        64 +
-                        (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(
-                              0.0,
-                              1.0,
-                            ) *
-                            44,
+                    width: 64 + textGrowth * 44,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -307,9 +305,14 @@ class _SlotPickerState extends State<SlotPicker> {
           Expanded(
             child: GridView.builder(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 110,
-                mainAxisExtent: 46,
+              // The time chip is a pill around the clock label. A larger
+              // system text size makes that label taller and wider, so the tile
+              // grows with it: a fixed 46dp tile left the label spilling out of
+              // the pill on a 320dp phone at 1.6x, and a fixed 110dp column was
+              // too narrow for the same label.
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 110 + textGrowth * 40,
+                mainAxisExtent: 46 + textGrowth * 30,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
               ),
