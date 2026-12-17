@@ -314,6 +314,11 @@
   "couponLabel": "كود الخصم (اختياري)",
   "applyCoupon": "تطبيق",
   "couponApplied": "تم تطبيق {code}: خصم {amount}",
+
+  "couponAppliedNoAmount": "تم تطبيق الخصم.",
+  "@couponAppliedNoAmount": {
+    "description": "تم تطبيق الخصم بدون مبلغ لأن أسعار الطبيب مخفية."
+  },
   "couponNotFound": "هذا الكود غير موجود.",
   "couponNotStarted": "هذا الكود لم يبدأ سريانه بعد.",
   "couponExhausted": "تم استنفاد هذا الكود.",

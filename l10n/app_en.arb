@@ -488,6 +488,11 @@
       }
     }
   },
+
+  "couponAppliedNoAmount": "Discount applied.",
+  "@couponAppliedNoAmount": {
+    "description": "The discount applied, with no amount because the doctor hides his prices."
+  },
   "couponNotFound": "This code does not exist.",
   "couponNotStarted": "This code isn't active yet.",
   "couponExhausted": "This code has been fully redeemed.",

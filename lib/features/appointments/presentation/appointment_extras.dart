@@ -29,8 +29,14 @@ class PriceCard extends ConsumerWidget {
     // The appointment belongs to a clinic, so its clinic answers for the features a clinic decides.
     final features = effectiveFeatures(ref, appointment.clinic.id);
     final price = appointment.priceEgp;
-    if (price == null || !(features.onlinePayments || features.promotions)) {
+    if (!(features.onlinePayments || features.promotions)) {
       return const SizedBox.shrink();
+    }
+    if (price == null) {
+      // The API leaves the amounts out for a doctor who hides his prices, at
+      // every status and paid or not, so the card says where the price is
+      // instead of showing nothing.
+      return const PriceAtClinicCard();
     }
     final total = appointment.totalEgp ?? price;
     final status = appointment.paymentStatus;
@@ -100,6 +106,30 @@ class PriceCard extends ConsumerWidget {
               const SizedBox(height: 14),
               PayOnlineButton(appointment: appointment),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the price is, for a doctor who hides his own prices: no amount at all.
+class PriceAtClinicCard extends StatelessWidget {
+  const PriceAtClinicCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('priceAtClinic'),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.payments_outlined, color: theme.colorScheme.outline),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l10n.priceAtClinic)),
           ],
         ),
       ),

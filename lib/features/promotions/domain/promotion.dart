@@ -108,7 +108,7 @@ class CouponValidation {
   const CouponValidation({
     required this.code,
     required this.valid,
-    this.discountEgp = 0,
+    this.discountEgp,
     this.totalEgp,
     this.reason,
     this.errorCode,
@@ -116,7 +116,9 @@ class CouponValidation {
 
   final String code;
   final bool valid;
-  final num discountEgp;
+
+  /// Null while the clinic hides prices: the code applies, its amount does not show.
+  final num? discountEgp;
   final num? totalEgp;
   final CouponReason? reason;
 
@@ -129,7 +131,7 @@ class CouponValidation {
     return CouponValidation(
       code: code,
       valid: valid,
-      discountEgp: (json['discountEgp'] as num?) ?? 0,
+      discountEgp: json['discountEgp'] as num?,
       totalEgp: json['totalEgp'] as num?,
       reason: valid ? null : CouponReason.parse(json['reason'] as String?),
       errorCode: valid ? null : json['code'] as String?,

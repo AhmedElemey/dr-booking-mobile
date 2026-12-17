@@ -140,11 +140,13 @@ class _CouponFieldState extends ConsumerState<CouponField> {
     final result = _result;
     final String? message;
     final bool good;
+    final discount = result?.discountEgp;
     if (result != null && result.valid) {
-      message = l10n.couponApplied(
-        result.code,
-        l10n.priceEgp(result.discountEgp),
-      );
+      // A hidden price keeps its discount hidden too: the code applied, but the
+      // amount is not printed.
+      message = discount == null
+          ? l10n.couponAppliedNoAmount
+          : l10n.couponApplied(result.code, l10n.priceEgp(discount));
       good = true;
     } else if (result != null) {
       // The API names the refusal in `code`; the older reason payload is the
