@@ -112,26 +112,26 @@ class _ProfileBody extends ConsumerWidget {
             ),
           ],
         ),
-        if (doctor.consultationFeeEgp != null ||
-            doctor.services.any((s) => s.priceEgp == null)) ...[
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.payments_outlined),
-              title: Text(
-                // A doctor who hides his own prices leaves the fee out; say where the price is instead.
-                doctor.consultationFeeEgp == null
-                    ? l10n.priceAtClinic
-                    : l10n.consultationFee(l10n.priceEgp(doctor.consultationFeeEgp!)),
-              ),
-              subtitle: Text(
-                features.onlinePayments
-                    ? l10n.payOnlineOrClinic
-                    : l10n.payAtClinic,
-              ),
+        const SizedBox(height: 16),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.payments_outlined),
+            // A doctor who hides his own prices leaves the fee out; the price
+            // line still shows and says where the price is instead.
+            title: Text(
+              doctor.consultationFeeEgp == null
+                  ? l10n.priceAtClinic
+                  : l10n.consultationFee(
+                      l10n.priceEgp(doctor.consultationFeeEgp!),
+                    ),
+            ),
+            subtitle: Text(
+              features.onlinePayments
+                  ? l10n.payOnlineOrClinic
+                  : l10n.payAtClinic,
             ),
           ),
-        ],
+        ),
         if ((doctor.bio ?? '').isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(l10n.aboutSection, style: theme.textTheme.titleMedium),
