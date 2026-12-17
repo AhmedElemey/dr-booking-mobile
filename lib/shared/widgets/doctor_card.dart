@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
-import '../../features/clinic_config/presentation/features_controller.dart';
 import '../../features/doctor/domain/doctor.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/format/display_labels.dart';
@@ -27,7 +26,6 @@ class DoctorCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final features = ref.watch(featuresProvider);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final details = <String>[
@@ -65,19 +63,19 @@ class DoctorCard extends ConsumerWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                        if ((features.reviews && doctor.rating != null) ||
-                            (features.videoConsultation &&
-                                doctor.offersVideo)) ...[
+                        // The list mixes doctors from different clinics, so the card follows the
+                        // doctor's own answer: the API leaves rating and offersVideo out when that
+                        // clinic has the switch off.
+                        if (doctor.rating != null || doctor.offersVideo) ...[
                           const SizedBox(height: 6),
                           Wrap(
                             spacing: 8,
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              if (features.reviews && doctor.rating != null)
+                              if (doctor.rating != null)
                                 RatingBadge(rating: doctor.rating!),
-                              if (features.videoConsultation &&
-                                  doctor.offersVideo)
+                              if (doctor.offersVideo)
                                 Pill(
                                   key: const Key('videoBadge'),
                                   label: l10n.videoBadge,

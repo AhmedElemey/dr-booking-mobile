@@ -57,6 +57,13 @@ class _ProfileBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final features = ref.watch(featuresProvider);
+    // The doctor's own answer decides the rating, the video badge and the insurers (the API leaves
+    // them out when his clinic has the switch off); the reviews section asks his clinic directly,
+    // because a clinic override never shows in the deployment-wide answer.
+    final clinicId = doctor.clinic?.id;
+    final clinicFeatures = clinicId == null
+        ? null
+        : ref.watch(clinicFeaturesProvider(clinicId)).value;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final clinic = doctor.clinic;
@@ -88,11 +95,11 @@ class _ProfileBody extends ConsumerWidget {
                       l10n.yearsExperience(doctor.yearsExperience!),
                       style: theme.textTheme.bodyMedium,
                     ),
-                  if (features.reviews && doctor.rating != null) ...[
+                  if (doctor.rating != null) ...[
                     const SizedBox(height: 4),
                     RatingBadge(rating: doctor.rating!, large: true),
                   ],
-                  if (features.videoConsultation && doctor.offersVideo) ...[
+                  if (doctor.offersVideo) ...[
                     const SizedBox(height: 6),
                     Pill(
                       key: const Key('videoBadge'),
@@ -175,7 +182,7 @@ class _ProfileBody extends ConsumerWidget {
             ),
           ),
         ],
-        if (features.insurance && doctor.insuranceProviders.isNotEmpty) ...[
+        if (doctor.insuranceProviders.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(l10n.insuranceLabel, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -216,7 +223,8 @@ class _ProfileBody extends ConsumerWidget {
             ),
           ),
         ],
-        if (features.reviews) _ReviewsSection(doctor: doctor, slug: slug),
+        if (clinicFeatures?.reviews ?? false)
+          _ReviewsSection(doctor: doctor, slug: slug),
       ],
     );
   }
