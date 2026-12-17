@@ -28,6 +28,7 @@ class DoctorCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final fee = doctor.consultationFeeEgp;
     final details = <String>[
       ?doctor.specialty?.name,
       if (doctor.yearsExperience != null)
@@ -93,15 +94,25 @@ class DoctorCard extends ConsumerWidget {
                                 : cityLabel(doctor.clinic!.city!, l10n),
                           ),
                         ],
-                        if (doctor.consultationFeeEgp != null) ...[
+                        // A doctor who hides his prices leaves the fee out, and
+                        // the card says where the price is instead of dropping
+                        // the line. Only a real amount is printed, never a dash.
+                        if (fee != null && fee.isFinite) ...[
                           const SizedBox(height: 10),
                           Text(
-                            l10n.consultationFee(
-                              l10n.priceEgp(doctor.consultationFeeEgp!),
-                            ),
+                            l10n.consultationFee(l10n.priceEgp(fee)),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ] else ...[
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.priceAtClinic,
+                            key: const Key('doctorPriceAtClinic'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
