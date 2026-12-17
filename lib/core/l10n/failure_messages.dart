@@ -52,6 +52,9 @@ extension FailureMessage on AppLocalizations {
       'PAYMENT_NOT_ALLOWED' => errPaymentNotAllowed,
       'VIDEO_NOT_OPEN' => errVideoNotOpen,
       'ALREADY_WAITING' => errAlreadyWaiting,
+      // The account has no name on the server, so the booking is refused until
+      // the patient gives one.
+      'PATIENT_NAME_REQUIRED' => errPatientNameRequired,
       // Deleting an account the server will not delete on its own is a support
       // errand, not a failure: name support, and give the number when the
       // clinic has a real one (the placeholder number never ships).

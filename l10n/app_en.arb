@@ -544,6 +544,11 @@
   "errPaymentNotAllowed": "This appointment can't be paid online.",
   "errVideoNotOpen": "The video room opens 15 minutes before the visit.",
   "errAlreadyWaiting": "You're already on this waiting list.",
+
+  "errPatientNameRequired": "Enter your name before confirming the booking.",
+  "@errPatientNameRequired": {
+    "description": "The booking was refused because the account has no name yet."
+  },
   "errProvider": "The payment service had a problem. Please try again.",
   "payOnlineOrClinic": "Pay at the clinic, or online right after you book.",
   "continuePayment": "Continue payment",

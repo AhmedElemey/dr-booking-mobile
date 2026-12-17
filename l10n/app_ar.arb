@@ -363,6 +363,11 @@
   "errPaymentNotAllowed": "لا يمكن دفع هذا الموعد أونلاين.",
   "errVideoNotOpen": "تفتح غرفة الفيديو قبل الموعد بـ 15 دقيقة.",
   "errAlreadyWaiting": "أنت بالفعل في قائمة الانتظار هذه.",
+
+  "errPatientNameRequired": "أدخل اسمك قبل تأكيد الحجز.",
+  "@errPatientNameRequired": {
+    "description": "The booking was refused because the account has no name yet."
+  },
   "errProvider": "واجهت خدمة الدفع مشكلة. حاول مرة أخرى.",
   "payOnlineOrClinic": "ادفع في العيادة، أو أونلاين بعد إتمام الحجز.",
   "continuePayment": "متابعة الدفع",
