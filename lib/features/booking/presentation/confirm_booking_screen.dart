@@ -20,7 +20,6 @@ import '../../../shared/widgets/input_formatters.dart';
 import '../../appointments/data/appointments_repository.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../appointments/presentation/appointments_providers.dart';
-import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
 import '../../doctor/presentation/doctor_providers.dart';
@@ -28,6 +27,7 @@ import '../../family/domain/family_member.dart';
 import '../../family/presentation/family_providers.dart';
 import '../../family/presentation/booking_for_picker.dart';
 import '../../insurance/domain/insurance.dart';
+import '../../profile/data/profile_repository.dart';
 import '../../promotions/domain/promotion.dart';
 import '../../promotions/presentation/coupon_field.dart';
 import '../../promotions/presentation/promotions_providers.dart';
@@ -69,6 +69,12 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
   bool _booking = false;
   String? _error;
 
+  /// The patient's name, asked for in this step when the account has none: the
+  /// API refuses a booking from a nameless account (PATIENT_NAME_REQUIRED), so
+  /// the step that books is the step that must ask.
+  final _name = TextEditingController();
+  bool _needsName = false;
+
   /// The insurance fields were left empty when the patient sent the request.
   /// The message is shown inside the insurance card, where the missing fields
   /// are, not only at the bottom of the scrolling body.
@@ -80,9 +86,18 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
   final _refusedInsurers = <String>{};
 
   @override
+  void initState() {
+    super.initState();
+    final user = ref.read(authControllerProvider).value;
+    _needsName = user != null && !user.hasName;
+    _name.text = user?.fullName ?? '';
+  }
+
+  @override
   void dispose() {
     _note.dispose();
     _memberNumber.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -117,6 +132,43 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         );
       }
       return;
+    }
+    if (_needsName) {
+      final name = _name.text.trim();
+      if (name.length < 2) {
+        setState(() => _error = l10n.nameRequired);
+        return;
+      }
+      if (nameIsOnlyDigits(name)) {
+        setState(() => _error = l10n.familyNameNotANumber);
+        return;
+      }
+      setState(() {
+        _booking = true;
+        _error = null;
+      });
+      // The booking is made against the account, so the name goes to the
+      // account first and only then to the booking.
+      final saved = await ref
+          .read(profileRepositoryProvider)
+          .updateMe(fullName: name);
+      if (!mounted) return;
+      final savedUser = saved.toNullable();
+      if (savedUser == null) {
+        setState(() {
+          _booking = false;
+          _error = saved.fold(
+            (f) => l10n.failureMessage(f),
+            (_) => l10n.errUnknown,
+          );
+        });
+        return;
+      }
+      ref.read(authControllerProvider.notifier).userUpdated(savedUser);
+      setState(() {
+        _needsName = false;
+        _booking = false;
+      });
     }
     setState(() {
       _booking = true;
@@ -197,29 +249,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         return;
       }
       if (failure.code == 'PATIENT_NAME_REQUIRED') {
-        // The server has no name for this account, so no retry can help. The
-        // local copy says otherwise, which is why the name step never opened:
-        // drop the stale name so the router lets it open, and come back here
-        // with the draft still in place once the patient has given one.
-        final current = ref.read(authControllerProvider).value;
-        if (current != null) {
-          ref
-              .read(authControllerProvider.notifier)
-              .userUpdated(
-                AppUser(
-                  id: current.id,
-                  phone: current.phone,
-                  role: current.role,
-                  preferredLanguage: current.preferredLanguage,
-                  whatsAppOptIn: current.whatsAppOptIn,
-                  marketingOptIn: current.marketingOptIn,
-                ),
-              );
-        }
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.failureMessage(failure))));
-        context.go('/profile/complete?from=/booking/confirm');
+        // The account on the server has no name. The reason is already in the
+        // bar above the button; the name field this step asks with is what the
+        // patient needs, so it appears and the step stays put.
+        setState(() => _needsName = true);
         return;
       }
       if (failure.code == 'SLOT_TAKEN' || failure.code == 'SLOT_UNAVAILABLE') {
@@ -365,6 +398,52 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
               ),
             ),
           ),
+          if (_needsName) ...[
+            const SizedBox(height: 12),
+            Card(
+              key: const Key('patientNameCard'),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.completeProfileTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.completeProfileSubtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      key: const Key('patientNameField'),
+                      controller: _name,
+                      textCapitalization: TextCapitalization.words,
+                      maxLength: 200,
+                      buildCounter: (
+                        context, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => null,
+                      decoration: InputDecoration(
+                        labelText: l10n.fullNameLabel,
+                      ),
+                      onChanged: (_) {
+                        if (_error != null) setState(() => _error = null);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (doctor.services.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(l10n.visitType, style: theme.textTheme.titleSmall),

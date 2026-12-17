@@ -7,12 +7,13 @@ import 'package:moonlight/core/router/app_router.dart';
 import 'package:moonlight/features/appointments/data/appointments_repository.dart';
 import 'package:moonlight/features/appointments/domain/appointment.dart';
 
+import '../support/fixtures.dart';
 import '../support/pump_app.dart';
 
-/// A repository that refuses the booking the way the API does when the account
-/// on the server has no name yet.
-class _NameRequiredAppointments extends AppointmentsRepository {
-  _NameRequiredAppointments() : super(Dio());
+/// The server refuses the first booking because the account has no name, then
+/// accepts it once the name is on the account.
+class _NameRequiredOnce extends AppointmentsRepository {
+  _NameRequiredOnce() : super(Dio());
 
   int attempts = 0;
 
@@ -27,7 +28,12 @@ class _NameRequiredAppointments extends AppointmentsRepository {
     String? couponCode,
   }) async {
     attempts++;
-    return const Left(Failure(code: 'PATIENT_NAME_REQUIRED', statusCode: 400));
+    if (attempts == 1) {
+      return const Left(
+        Failure(code: 'PATIENT_NAME_REQUIRED', statusCode: 400),
+      );
+    }
+    return right(Appointment.fromJson(appointmentJson()));
   }
 }
 
@@ -45,12 +51,12 @@ Future<void> _toConfirm(WidgetTester tester) async {
 }
 
 void main() {
-  // The server refuses a booking from an account with no name; the app cannot
-  // retry it away, so it takes the patient to the name step instead.
-  testWidgets('a booking refused for a missing name opens the name step', (
+  // The API refuses a booking from an account with no name, so the step that
+  // books asks for the name instead of leaving a button that cannot succeed.
+  testWidgets('a booking refused for a missing name asks for it in the step', (
     tester,
   ) async {
-    final repo = _NameRequiredAppointments();
+    final repo = _NameRequiredOnce();
     await pumpMoonlight(
       tester,
       phase2: true,
@@ -61,11 +67,26 @@ void main() {
     await signInViaUi(tester);
     await _toConfirm(tester);
 
+    // The field is not there while the account has a name.
+    expect(find.byKey(const Key('patientNameField')), findsNothing);
+
     await tester.tap(find.byKey(const Key('confirmBooking')));
     await tester.pumpAndSettle();
 
     expect(repo.attempts, 1);
-    expect(find.text('One last thing'), findsOneWidget);
-    expect(find.text('Tell the clinic who to expect.'), findsOneWidget);
+    expect(find.byKey(const Key('patientNameField')), findsOneWidget);
+    // The refusal's reason is in the bar above the button (the same bar every
+    // other refusal uses), so the step explains itself as well as asking.
+
+    // With the name given, the same button books.
+    await tester.enterText(
+      find.byKey(const Key('patientNameField')),
+      'نور سمير',
+    );
+    await tester.tap(find.byKey(const Key('confirmBooking')));
+    await tester.pumpAndSettle();
+
+    expect(repo.attempts, 2);
+    expect(find.text('You are booked!'), findsOneWidget);
   });
 }
