@@ -15,19 +15,32 @@ if (file("google-services.json").exists()) {
 
 // Release signing: the upload keystore and its passwords are CI secrets, and CI
 // writes android/key.properties from them before the build. With no
-// key.properties the release build keeps signing with the debug key, so a plain
-// local `flutter build apk --release` still works.
+// key.properties at all the release build uses the debug key, so a plain local
+// `flutter build apk --release` still works. A key.properties that is there but
+// cannot find its keystore is an error instead: falling back to the debug key
+// would produce a release APK that cannot replace an upload-key install.
 val keystorePropertiesFile = rootProject.file("key.properties")
+val hasKeystoreProperties = keystorePropertiesFile.exists()
 val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
+if (hasKeystoreProperties) {
     keystorePropertiesFile.inputStream().use { stream -> keystoreProperties.load(stream) }
 }
 
 // The storeFile in key.properties may be absolute or relative to android/.
-val releaseStoreFile: File? = keystoreProperties.getProperty("storeFile")
-    ?.trim()
-    ?.takeIf { it.isNotEmpty() }
-    ?.let { path -> listOf(rootProject.file(path), file(path)).firstOrNull { it.exists() } }
+val releaseStoreFile: File? = if (!hasKeystoreProperties) {
+    null
+} else {
+    val storePath = keystoreProperties.getProperty("storeFile")?.trim().orEmpty()
+    if (storePath.isEmpty()) {
+        throw GradleException("android/key.properties exists but has no storeFile entry.")
+    }
+    listOf(rootProject.file(storePath), file(storePath)).firstOrNull { it.exists() }
+        ?: throw GradleException(
+            "android/key.properties points at the keystore '$storePath', which does not exist " +
+                "(looked in ${rootProject.projectDir} and ${projectDir}). The upload keystore is a CI " +
+                "secret; the release build refuses to fall back to the debug key when key.properties is present.",
+        )
+}
 
 android {
     namespace = "com.drbooking.app"
@@ -83,8 +96,9 @@ android {
 
     buildTypes {
         release {
-            // The upload key when key.properties is present (CI writes it from
-            // secrets); the debug key otherwise, so `flutter run --release` works.
+            // The upload key whenever key.properties is present (CI writes it from
+            // secrets, and a missing keystore fails the build); the debug key only
+            // when there is no key.properties, so `flutter run --release` works.
             signingConfig = if (releaseStoreFile != null) {
                 signingConfigs.getByName("release")
             } else {
