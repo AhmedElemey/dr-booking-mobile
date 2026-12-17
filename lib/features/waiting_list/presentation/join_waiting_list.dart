@@ -22,11 +22,15 @@ class JoinWaitingListButton extends ConsumerWidget {
   const JoinWaitingListButton({
     super.key,
     required this.doctorId,
+    required this.clinicId,
     required this.slots,
     required this.loginReturnTo,
   });
 
   final String doctorId;
+
+  /// The doctor's clinic, which decides whether its patients can wait for a day.
+  final String? clinicId;
 
   /// The slots the picker shows: days with open times cannot be waited for.
   final DoctorSlots? slots;
@@ -37,7 +41,8 @@ class JoinWaitingListButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final enabled = ref.watch(featuresProvider.select((f) => f.waitingList));
+    // The doctor's clinic decides whether its patients can wait for a day.
+    final enabled = effectiveFeatures(ref, clinicId).waitingList;
     if (!enabled) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),

@@ -22,8 +22,9 @@ class BookingSuccessScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final appointment = ref.watch(lastBookingProvider);
-    final features = ref.watch(featuresProvider);
     if (appointment == null) return const Scaffold();
+    // The appointment belongs to a clinic, so its clinic answers for the features a clinic decides.
+    final features = effectiveFeatures(ref, appointment.clinic.id);
     final isPending = appointment.status == AppointmentStatus.pending;
 
     return PopScope(

@@ -73,7 +73,6 @@ class LoadingView extends StatelessWidget {
       const Center(child: CircularProgressIndicator());
 }
 
-/// An icon + message for empty lists.
 /// The failure a page shows, or the quiet "not available" state when the clinic
 /// has switched the page off: a switch that is off is not a failed fetch, so it
 /// gets no retry button (Ahmed, Dec 17, 2026).
@@ -108,6 +107,7 @@ class FeatureUnavailableView extends StatelessWidget {
   }
 }
 
+/// An icon + message for empty lists.
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,

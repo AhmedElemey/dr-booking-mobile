@@ -56,6 +56,35 @@ void main() {
       expect(FeaturesRepository(testDio(adapter), settings).cached(), fetched);
     });
 
+    test(
+      'fetchFor asks one clinic and leaves the deployment cache alone',
+      () async {
+        final settings = await _settings({
+          'features': jsonEncode({'reviews': false}),
+        });
+        final adapter = FakeAdapter(
+          (_) => jsonResponse(_body({...defaults.toJson(), 'reviews': true})),
+        );
+        final repo = FeaturesRepository(testDio(adapter), settings);
+
+        final clinic = await repo.fetchFor('c-dental');
+
+        expect(adapter.requests.single.path, '/features');
+        expect(adapter.requests.single.queryParameters['clinicId'], 'c-dental');
+        expect(clinic.reviews, isTrue);
+        // The deployment cache still says reviews are off: a clinic override is not the deployment answer.
+        expect(repo.cached().reviews, isFalse);
+      },
+    );
+
+    test('fetchFor throws instead of answering with another clinic', () async {
+      final repo = FeaturesRepository(
+        testDio(FakeAdapter((_) => jsonResponse(null, status: 500))),
+        await _settings(),
+      );
+      expect(() => repo.fetchFor('c-1'), throwsA(isA<Failure>()));
+    });
+
     test('a pinned build asks for that clinic\'s switches', () async {
       final adapter = FakeAdapter(
         (_) => jsonResponse(_body(defaults.toJson())),

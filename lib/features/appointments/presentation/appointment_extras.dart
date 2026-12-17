@@ -26,7 +26,8 @@ class PriceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final features = ref.watch(featuresProvider);
+    // The appointment belongs to a clinic, so its clinic answers for the features a clinic decides.
+    final features = effectiveFeatures(ref, appointment.clinic.id);
     final price = appointment.priceEgp;
     if (price == null || !(features.onlinePayments || features.promotions)) {
       return const SizedBox.shrink();
@@ -204,7 +205,8 @@ class ReviewSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final enabled = ref.watch(featuresProvider.select((f) => f.reviews));
+    // The visit's clinic decides whether reviews are on for it.
+    final enabled = effectiveFeatures(ref, appointment.clinic.id).reviews;
     if (!enabled) return const SizedBox.shrink();
     final review = appointment.review;
     if (review != null) {

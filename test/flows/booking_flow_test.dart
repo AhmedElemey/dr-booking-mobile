@@ -13,6 +13,13 @@ Future<void> _openFirstSlotOfDoctor(WidgetTester tester) async {
 
   await tester.tap(find.text('Dr. Mona Hassan'));
   await tester.pumpAndSettle();
+  // The profile is a lazy list, and the insurers the doctor accepts come before the
+  // services, so the services are scrolled to rather than assumed on screen.
+  await tester.scrollUntilVisible(
+    find.text('Check-up'),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   expect(find.text('Check-up'), findsOneWidget); // services on the profile
   await tester.tap(find.byKey(const Key('bookAppointment')));
   await tester.pumpAndSettle();
