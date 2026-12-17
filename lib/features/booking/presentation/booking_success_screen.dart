@@ -125,7 +125,7 @@ class BookingSuccessScreen extends ConsumerWidget {
               if (features.onlinePayments || features.promotions) ...[
                 const SizedBox(height: 12),
                 if (pricesHidden)
-                  const _PriceAtClinicCard()
+                  const PriceAtClinicCard()
                 else
                   PriceCard(appointment: appointment),
               ],
@@ -167,30 +167,6 @@ class BookingSuccessScreen extends ConsumerWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Where the price is, for a doctor who hides his own prices: no amount at all.
-class _PriceAtClinicCard extends StatelessWidget {
-  const _PriceAtClinicCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Card(
-      key: const Key('priceAtClinic'),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(16),
-        child: Row(
-          children: [
-            Icon(Icons.payments_outlined, color: theme.colorScheme.outline),
-            const SizedBox(width: 10),
-            Expanded(child: Text(l10n.priceAtClinic)),
-          ],
         ),
       ),
     );
