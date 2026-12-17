@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -9,6 +12,22 @@ plugins {
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
+
+// Release signing: the upload keystore and its passwords are CI secrets, and CI
+// writes android/key.properties from them before the build. With no
+// key.properties the release build keeps signing with the debug key, so a plain
+// local `flutter build apk --release` still works.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { stream -> keystoreProperties.load(stream) }
+}
+
+// The storeFile in key.properties may be absolute or relative to android/.
+val releaseStoreFile: File? = keystoreProperties.getProperty("storeFile")
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?.let { path -> listOf(rootProject.file(path), file(path)).firstOrNull { it.exists() } }
 
 android {
     namespace = "com.drbooking.app"
@@ -48,11 +67,29 @@ android {
         }
     }
 
+    // Created only when key.properties exists, so a build without the upload key
+    // never refers to a half-filled signing config.
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storeType = keystoreProperties.getProperty("storeType") ?: "JKS"
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // The upload key when key.properties is present (CI writes it from
+            // secrets); the debug key otherwise, so `flutter run --release` works.
+            signingConfig = if (releaseStoreFile != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

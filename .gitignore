@@ -53,3 +53,9 @@ app.*.map.json
 # Per-clinic Firebase config: injected in CI, never committed.
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# Android release signing: the upload keystore and its passwords are CI secrets,
+# never committed. android/.gitignore covers the same files from the module side.
+key.properties
+*.jks
+*.keystore

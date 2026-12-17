@@ -69,6 +69,32 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           fi
+      # Release signing: the upload keystore and its passwords are GitHub Secrets,
+      # never committed. Written here, before Gradle configures the build, so
+      # android/key.properties and android/upload-keystore.jks are found; with no
+      # secret set the release APKs fall back to the debug key, as before.
+      - name: Release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 is not set; the release APKs will be signed with the debug key."
+            exit 0
+          fi
+          # The passwords are hex, so they need no escaping in a .properties file.
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storeType=JKS"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > android/key.properties
+          echo "Wrote android/key.properties and android/upload-keystore.jks for alias $ANDROID_KEY_ALIAS."
+
       # Same build line as ci.yml: the dev flavor against the test backend.
       # One retry, the same as ci.yml: a network resolution that a second
       # attempt after the cache is warm normally clears. A real build failure
@@ -88,6 +114,16 @@ jobs:
           cd build/app/outputs/flutter-apk
           ls -l *.apk
           du -h *.apk
+      # Which certificate each APK carries: the release APKs must show the upload
+      # key, the debug APK the debug key.
+      - name: Check the APK signing certificate
+        run: |
+          cd build/app/outputs/flutter-apk
+          apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          for apk in *.apk; do
+            echo "== $apk"
+            "$apksigner" verify --print-certs "$apk" | grep -E 'Signer #1 certificate (DN|SHA-256 digest)' || true
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: dev-apks
