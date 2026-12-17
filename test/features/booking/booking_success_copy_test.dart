@@ -19,23 +19,23 @@ class _FixedLastBooking extends LastBookingController {
   Appointment? build() => value;
 }
 
-Future<void> _pump(WidgetTester tester, String status) async {
+Future<void> _pump(WidgetTester t, String status, {Locale? locale}) async {
   final appointment = Appointment.fromJson(appointmentJson(status: status));
-  await tester.pumpWidget(
+  await t.pumpWidget(
     ProviderScope(
       overrides: [
         featuresOverride((f) => f),
         lastBookingProvider.overrideWith(() => _FixedLastBooking(appointment)),
       ],
       child: MaterialApp(
-        locale: const Locale('ar'),
+        locale: locale ?? const Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const BookingSuccessScreen(),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await t.pumpAndSettle();
 }
 
 void main() {
@@ -44,7 +44,7 @@ void main() {
     await _pump(tester, 'Confirmed');
     expect(find.text('تم تأكيد حجزك!'), findsOneWidget);
     expect(
-      find.text('حجزك بانتظار تأكيد العيادة. سنخبرك بمجرد تأكيده.'),
+      find.text('حجزك بانتظار تأكيد العيادة. تابع حالة الحجز من «مواعيدي».'),
       findsNothing,
     );
     expect(find.text('استلمنا حجزك'), findsNothing);
@@ -54,9 +54,19 @@ void main() {
     await _pump(tester, 'Pending');
     expect(find.text('استلمنا حجزك'), findsOneWidget);
     expect(
-      find.text('حجزك بانتظار تأكيد العيادة. سنخبرك بمجرد تأكيده.'),
+      find.text('حجزك بانتظار تأكيد العيادة. تابع حالة الحجز من «مواعيدي».'),
       findsOneWidget,
     );
     expect(find.text('تم تأكيد حجزك!'), findsNothing);
+  });
+
+  // English says the same thing without the Arabic quotation marks, which are not written in English.
+  testWidgets('the English pending copy points at My appointments', (
+    tester,
+  ) async {
+    const sentence =
+        'Your booking is awaiting clinic confirmation. Follow the status in My appointments.';
+    await _pump(tester, 'Pending', locale: const Locale('en'));
+    expect(find.text(sentence), findsOneWidget);
   });
 }
