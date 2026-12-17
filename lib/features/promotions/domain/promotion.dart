@@ -20,6 +20,7 @@ class Promotion {
     this.clinicId,
     this.clinicName,
     this.clinicSlug,
+    this.imageUrl,
   });
 
   final String code;
@@ -39,6 +40,13 @@ class Promotion {
   final String? clinicName;
   final String? clinicSlug;
 
+  /// The offer's banner, set in the console for the home screen. Null keeps the
+  /// plain card.
+  final String? imageUrl;
+
+  /// True when the card has a banner to draw across its top.
+  bool get hasBanner => (imageUrl ?? '').trim().isNotEmpty;
+
   factory Promotion.fromJson(Map<String, dynamic> json) => Promotion(
     code: json['code'] as String,
     title: json['title'] as String,
@@ -51,6 +59,7 @@ class Promotion {
     clinicId: json['clinicId'] as String?,
     clinicName: json['clinicName'] as String?,
     clinicSlug: json['clinicSlug'] as String?,
+    imageUrl: json['imageUrl'] as String?,
   );
 }
 
