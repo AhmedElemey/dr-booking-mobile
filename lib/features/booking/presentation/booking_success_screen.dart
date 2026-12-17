@@ -26,6 +26,9 @@ class BookingSuccessScreen extends ConsumerWidget {
     // The appointment belongs to a clinic, so its clinic answers for the features a clinic decides.
     final features = effectiveFeatures(ref, appointment.clinic.id);
     final isPending = appointment.status == AppointmentStatus.pending;
+    // The doctor hides his own prices, so there is no amount to print even
+    // though the appointment the API returned carries one.
+    final pricesHidden = ref.watch(lastBookingPricesHiddenProvider);
 
     return PopScope(
       // Booking replaced the stack, so the system back gesture has nothing to
@@ -121,7 +124,10 @@ class BookingSuccessScreen extends ConsumerWidget {
               ),
               if (features.onlinePayments || features.promotions) ...[
                 const SizedBox(height: 12),
-                PriceCard(appointment: appointment),
+                if (pricesHidden)
+                  const _PriceAtClinicCard()
+                else
+                  PriceCard(appointment: appointment),
               ],
             ],
           ),
@@ -161,6 +167,30 @@ class BookingSuccessScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the price is, for a doctor who hides his own prices: no amount at all.
+class _PriceAtClinicCard extends StatelessWidget {
+  const _PriceAtClinicCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('priceAtClinic'),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(16),
+        child: Row(
+          children: [
+            Icon(Icons.payments_outlined, color: theme.colorScheme.outline),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l10n.priceAtClinic)),
+          ],
         ),
       ),
     );

@@ -103,6 +103,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     state = const AsyncData(null);
     ref.invalidate(bookingDraftProvider);
     ref.invalidate(lastBookingProvider);
+    ref.invalidate(lastBookingPricesHiddenProvider);
     ref.invalidate(appointmentListProvider);
     ref.invalidate(appointmentProvider);
     ref.invalidate(familyMembersProvider);
