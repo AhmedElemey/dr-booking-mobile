@@ -83,7 +83,9 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
           Expanded(
             child: records.when(
               loading: () => const LoadingView(),
-              error: (error, _) => ErrorView(
+              // A clinic that has the medical file switched off gets a quiet
+              // "not available", not a failed fetch with a retry button.
+              error: (error, _) => FeatureAwareErrorView(
                 error: error,
                 onRetry: () => ref.invalidate(recordsProvider(_memberId)),
               ),

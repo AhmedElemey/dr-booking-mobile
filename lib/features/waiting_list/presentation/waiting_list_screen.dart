@@ -29,7 +29,9 @@ class WaitingListScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.waitingListTitle)),
       body: entries.when(
         loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
+        // A clinic that has the waiting list switched off gets a quiet
+        // "not available", not a failed fetch with a retry button.
+        error: (error, _) => FeatureAwareErrorView(
           error: error,
           onRetry: () => ref.invalidate(waitingListProvider),
         ),
