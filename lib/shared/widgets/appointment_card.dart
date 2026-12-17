@@ -26,7 +26,8 @@ class AppointmentCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final features = ref.watch(featuresProvider);
+    // The card shows one appointment, and its clinic answers for the features a clinic decides.
+    final features = effectiveFeatures(ref, appointment.clinic.id);
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     return Card(

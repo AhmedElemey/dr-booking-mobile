@@ -93,7 +93,8 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     final draft = ref.read(bookingDraftProvider);
     if (draft == null) return;
     final l10n = AppLocalizations.of(context);
-    final features = ref.read(featuresProvider);
+    // The booking is for one doctor's clinic, so that clinic answers for the features it decides.
+    final features = readEffectiveFeatures(ref, draft.doctor.clinic?.id);
     final insurer = _insurer;
     final number = _memberNumber.text.trim();
     if (features.insurance &&
@@ -224,7 +225,11 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     final draft = ref.watch(bookingDraftProvider);
     if (draft == null) return const Scaffold();
     final isGuest = ref.watch(authControllerProvider).value == null;
-    final features = ref.watch(featuresProvider);
+    // The booking is for one doctor's clinic, so that clinic answers for the features it decides.
+    final features = effectiveFeatures(
+      ref,
+      ref.watch(bookingDraftProvider)?.doctor.clinic?.id,
+    );
     final price = _price(draft);
     final counts = isGuest ? null : ref.watch(bookingCountsProvider);
     final clinicId = draft.doctor.clinic?.id;

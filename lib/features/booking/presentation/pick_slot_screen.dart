@@ -89,6 +89,7 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
         ? null
         : JoinWaitingListButton(
             doctorId: slotsNow.doctorId,
+            clinicId: ref.read(doctorProvider(widget.slug)).value?.clinic?.id,
             slots: slotsNow,
             loginReturnTo: '/doctors/${widget.slug}/slots',
           );

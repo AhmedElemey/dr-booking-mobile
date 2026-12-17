@@ -72,7 +72,8 @@ class _AppointmentDetailsScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final appointment = ref.watch(appointmentProvider(widget.id));
-    final features = ref.watch(featuresProvider);
+    // The appointment belongs to a clinic, so its clinic answers for the features a clinic decides.
+    final features = effectiveFeatures(ref, appointment.value?.clinic.id);
     final selfService = features.patientSelfService;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appointmentDetailsTitle)),

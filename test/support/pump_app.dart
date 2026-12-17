@@ -8,6 +8,7 @@ import 'package:moonlight/core/config/env_provider.dart';
 import 'package:moonlight/core/mock/mock_api_adapter.dart';
 import 'package:moonlight/core/network/dio_provider.dart';
 import 'package:moonlight/core/storage/local_settings.dart';
+import 'package:moonlight/features/clinic_config/presentation/features_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixed_features.dart';
@@ -38,6 +39,12 @@ Future<void> pumpMoonlight(
         if (!phase2 &&
             !overrides.any((o) => '$o'.contains('FeaturesController')))
           featuresOverride((f) => f),
+        // A screen that asks its own clinic gets whatever this test pinned for the
+        // platform, so the clinic call never overrides the switches under test.
+        if (!overrides.any((o) => '$o'.contains('clinicFeaturesProvider')))
+          clinicFeaturesProvider.overrideWith(
+            (ref, clinicId) async => ref.watch(featuresProvider),
+          ),
       ],
       child: const MoonlightApp(),
     ),
