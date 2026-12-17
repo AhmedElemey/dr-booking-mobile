@@ -79,7 +79,7 @@
   "bookingConfirmedTitle": "تم تأكيد حجزك!",
   "bookingConfirmedSubtitle": "سنذكّرك قبل الموعد بيوم.",
   "bookingPendingTitle": "استلمنا حجزك",
-  "bookingPendingSubtitle": "حجزك بانتظار تأكيد العيادة. سنخبرك بمجرد تأكيده.",
+  "bookingPendingSubtitle": "حجزك بانتظار تأكيد العيادة. تابع حالة الحجز من «مواعيدي».",
   "addToCalendar": "إضافة إلى التقويم",
   "calendarEventTitle": "موعد مع {doctor}",
   "@calendarEventTitle": {

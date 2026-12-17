@@ -132,7 +132,7 @@
   "bookingConfirmedTitle": "You are booked!",
   "bookingConfirmedSubtitle": "We will remind you the day before.",
   "bookingPendingTitle": "We received your booking",
-  "bookingPendingSubtitle": "Your booking is awaiting clinic confirmation. We will let you know once it is confirmed.",
+  "bookingPendingSubtitle": "Your booking is awaiting clinic confirmation. Follow the status in My appointments.",
   "addToCalendar": "Add to calendar",
   "calendarEventTitle": "Appointment with {doctor}",
   "@calendarEventTitle": {
