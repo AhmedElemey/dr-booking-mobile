@@ -133,7 +133,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       }
       return;
     }
-    if (_needsName) {
+    if (_needsName && _member == null) {
       final name = _name.text.trim();
       if (name.length < 2) {
         setState(() => _error = l10n.nameRequired);
@@ -252,7 +252,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         // The account on the server has no name. The reason is already in the
         // bar above the button; the name field this step asks with is what the
         // patient needs, so it appears and the step stays put.
-        setState(() => _needsName = true);
+        setState(() => _needsName = _member == null);
         return;
       }
       if (failure.code == 'SLOT_TAKEN' || failure.code == 'SLOT_UNAVAILABLE') {
@@ -398,7 +398,9 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
               ),
             ),
           ),
-          if (_needsName) ...[
+          // Only when the booking is for the account holder: a booking for a
+          // family member carries that member's name, not his.
+          if (_needsName && _member == null) ...[
             const SizedBox(height: 12),
             Card(
               key: const Key('patientNameCard'),
