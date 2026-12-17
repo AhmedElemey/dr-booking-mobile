@@ -69,6 +69,40 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           fi
+      # Release signing: the upload keystore and its passwords are GitHub Secrets,
+      # never committed. Written here, before Gradle configures the build, so
+      # android/key.properties and android/upload-keystore.jks are found. A missing
+      # secret stops the run: a release APK must never be silently signed with the
+      # debug key, because a debug-signed build cannot replace an upload-key one.
+      - name: Release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The upload-key secrets are missing: $name is empty."
+              missing=1
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "Set all four upload-key secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD); refusing to build release APKs that would fall back to the debug key."
+            exit 1
+          fi
+          # The passwords are hex, so they need no escaping in a .properties file.
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storeType=JKS"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > android/key.properties
+          echo "Wrote android/key.properties and android/upload-keystore.jks for alias $ANDROID_KEY_ALIAS."
+
       # Same build line as ci.yml: the dev flavor against the test backend.
       # One retry, the same as ci.yml: a network resolution that a second
       # attempt after the cache is warm normally clears. A real build failure
@@ -88,6 +122,31 @@ jobs:
           cd build/app/outputs/flutter-apk
           ls -l *.apk
           du -h *.apk
+      # Every release APK must carry the upload key's certificate, checked by its
+      # SHA-256 fingerprint (a public value, not a secret). A mismatch fails the
+      # run, so a release APK signed by any other key cannot be published. The
+      # debug APK is not part of this check: it is signed by the debug key.
+      - name: Check the APK signing certificate
+        run: |
+          set -euo pipefail
+          expected="65cf26f84bd35aa49e9242ee08b7130d38a831b43d2d863ebfcd739aec571e76"
+          cd build/app/outputs/flutter-apk
+          apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          shopt -s nullglob
+          release_apks=(*-release.apk)
+          if [ ${#release_apks[@]} -eq 0 ]; then
+            echo "::error::No release APK found to check."
+            exit 1
+          fi
+          for apk in "${release_apks[@]}"; do
+            got="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr 'A-F' 'a-f' | tr -d ' ')"
+            echo "$apk: certificate SHA-256 $got"
+            if [ "$got" != "$expected" ]; then
+              echo "::error file=$apk::$apk is not signed by the upload key: got '$got', expected $expected."
+              exit 1
+            fi
+          done
+          echo "All ${#release_apks[@]} release APKs carry the upload key certificate."
       - uses: actions/upload-artifact@v4
         with:
           name: dev-apks
