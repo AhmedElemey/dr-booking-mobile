@@ -240,8 +240,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     final clinicLimit = counts?.atClinicLimit(clinicId) ?? false;
     final totalLimit = counts?.atTotalLimit ?? false;
     final limited = clinicLimit || totalLimit;
+    // A hidden price keeps the discount amount hidden too, so a null counts as
+    // nothing to subtract.
     final discount = _coupon != null && _coupon!.valid
-        ? _coupon!.discountEgp
+        ? (_coupon!.discountEgp ?? 0)
         : 0;
     final slotLocal = ClinicTime.parseTime(
       draft.slot.local,
