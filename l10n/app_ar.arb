@@ -55,6 +55,7 @@
   "noDoctorsFound": "لا يوجد أطباء مطابقون لبحثك.",
   "clearFilters": "مسح الفلاتر",
   "yearsExperience": "خبرة {count} سنة",
+  "priceAtClinic": "السعر عند العيادة",
   "consultationFee": "الكشف: {fee}",
   "aboutSection": "نبذة",
   "clinicSection": "العيادة",

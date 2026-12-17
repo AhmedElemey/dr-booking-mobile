@@ -112,13 +112,17 @@ class _ProfileBody extends ConsumerWidget {
             ),
           ],
         ),
-        if (doctor.consultationFeeEgp != null) ...[
+        if (doctor.consultationFeeEgp != null ||
+            doctor.services.any((s) => s.priceEgp == null)) ...[
           const SizedBox(height: 16),
           Card(
             child: ListTile(
               leading: const Icon(Icons.payments_outlined),
               title: Text(
-                l10n.consultationFee(l10n.priceEgp(doctor.consultationFeeEgp!)),
+                // A doctor who hides his own prices leaves the fee out; say where the price is instead.
+                doctor.consultationFeeEgp == null
+                    ? l10n.priceAtClinic
+                    : l10n.consultationFee(l10n.priceEgp(doctor.consultationFeeEgp!)),
               ),
               subtitle: Text(
                 features.onlinePayments
@@ -216,7 +220,7 @@ class _ProfileBody extends ConsumerWidget {
                         ? null
                         : Text(l10n.minutesShort(service.durationMinutes!)),
                     trailing: service.priceEgp == null
-                        ? null
+                        ? Text(l10n.priceAtClinic)
                         : Text(l10n.priceEgp(service.priceEgp!)),
                   ),
               ],
