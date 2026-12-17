@@ -130,8 +130,21 @@ jobs:
         run: |
           set -euo pipefail
           expected="65cf26f84bd35aa49e9242ee08b7130d38a831b43d2d863ebfcd739aec571e76"
+          # apksigner ships with the Android SDK's build-tools. The runner image
+          # does not export ANDROID_HOME to the steps, so the usual SDK locations
+          # are tried before giving up.
+          apksigner=""
+          for root in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" /usr/local/lib/android/sdk "$HOME/Android/Sdk"; do
+            [ -n "$root" ] && [ -d "$root/build-tools" ] || continue
+            apksigner="$(find "$root/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+            [ -n "$apksigner" ] && break
+          done
+          if [ -z "$apksigner" ]; then
+            echo "::error::apksigner was not found in the Android SDK, so the APK signatures cannot be checked."
+            exit 1
+          fi
+          echo "apksigner: $apksigner"
           cd build/app/outputs/flutter-apk
-          apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           shopt -s nullglob
           release_apks=(*-release.apk)
           if [ ${#release_apks[@]} -eq 0 ]; then
@@ -139,14 +152,17 @@ jobs:
             exit 1
           fi
           for apk in "${release_apks[@]}"; do
-            got="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr 'A-F' 'a-f' | tr -d ' ')"
-            echo "$apk: certificate SHA-256 $got"
+            echo "== $apk"
+            certs="$("$apksigner" verify --print-certs "$apk")" || { echo "::error::apksigner could not read $apk."; exit 1; }
+            printf '%s\n' "$certs" | sed 's/^/  /'
+            got="$(printf '%s\n' "$certs" | awk '/SHA-256 digest/ {print $NF}' | tr 'A-F' 'a-f' | tr -d '[:space:]')"
             if [ "$got" != "$expected" ]; then
               echo "::error file=$apk::$apk is not signed by the upload key: got '$got', expected $expected."
               exit 1
             fi
+            echo "   certificate SHA-256 matches the upload key."
           done
-          echo "All ${#release_apks[@]} release APKs carry the upload key certificate."
+          echo "All ${#release_apks[@]} release APKs carry the upload key certificate ($expected)."
       - uses: actions/upload-artifact@v4
         with:
           name: dev-apks
