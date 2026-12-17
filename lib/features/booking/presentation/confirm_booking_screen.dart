@@ -20,6 +20,7 @@ import '../../../shared/widgets/input_formatters.dart';
 import '../../appointments/data/appointments_repository.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../appointments/presentation/appointments_providers.dart';
+import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
 import '../../doctor/presentation/doctor_providers.dart';
@@ -193,6 +194,32 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       if (failure.code == 'CLINIC_CLOSED') {
         ref.invalidate(doctorSlotsProvider(draft.doctor.slug));
         context.go('/doctors/${draft.doctor.slug}/slots');
+        return;
+      }
+      if (failure.code == 'PATIENT_NAME_REQUIRED') {
+        // The server has no name for this account, so no retry can help. The
+        // local copy says otherwise, which is why the name step never opened:
+        // drop the stale name so the router lets it open, and come back here
+        // with the draft still in place once the patient has given one.
+        final current = ref.read(authControllerProvider).value;
+        if (current != null) {
+          ref
+              .read(authControllerProvider.notifier)
+              .userUpdated(
+                AppUser(
+                  id: current.id,
+                  phone: current.phone,
+                  role: current.role,
+                  preferredLanguage: current.preferredLanguage,
+                  whatsAppOptIn: current.whatsAppOptIn,
+                  marketingOptIn: current.marketingOptIn,
+                ),
+              );
+        }
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.failureMessage(failure))));
+        context.go('/profile/complete?from=/booking/confirm');
         return;
       }
       if (failure.code == 'SLOT_TAKEN' || failure.code == 'SLOT_UNAVAILABLE') {
