@@ -20,6 +20,7 @@ class Promotion {
     this.clinicId,
     this.clinicName,
     this.clinicSlug,
+    this.imageUrl,
     this.platformOffer = false,
     this.appliesToAllClinics = false,
     this.clinicCount = 0,
@@ -41,6 +42,13 @@ class Promotion {
   final String? clinicId;
   final String? clinicName;
   final String? clinicSlug;
+
+  /// The offer's banner, set in the console for the home screen. Null keeps the
+  /// plain card.
+  final String? imageUrl;
+
+  /// True when the card has a banner to draw across its top.
+  bool get hasBanner => (imageUrl ?? '').trim().isNotEmpty;
 
   /// True when the platform runs the coupon rather than a clinic: the card
   /// names the platform and the clinics it reaches instead of one clinic, and
@@ -65,6 +73,7 @@ class Promotion {
     clinicId: json['clinicId'] as String?,
     clinicName: json['clinicName'] as String?,
     clinicSlug: json['clinicSlug'] as String?,
+    imageUrl: json['imageUrl'] as String?,
     platformOffer: json['platformOffer'] == true,
     appliesToAllClinics: json['appliesToAllClinics'] == true,
     clinicCount: (json['clinicCount'] as num?)?.toInt() ?? 0,
