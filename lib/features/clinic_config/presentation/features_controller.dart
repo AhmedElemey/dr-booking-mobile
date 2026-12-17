@@ -29,3 +29,13 @@ class FeaturesController extends Notifier<ClinicFeatures> {
 final featuresProvider = NotifierProvider<FeaturesController, ClinicFeatures>(
   FeaturesController.new,
 );
+
+/// The switches of one clinic, asked of that clinic: a doctor, an appointment or
+/// a booking belongs to a clinic, and the deployment-wide answer cannot show a
+/// clinic's own override (D-QA-2). Screens that show one clinic's data read this
+/// instead of [featuresProvider]; the platform keys (family accounts, the English
+/// language, online payments) stay on the deployment answer.
+final clinicFeaturesProvider = FutureProvider.autoDispose
+    .family<ClinicFeatures, String>((ref, clinicId) {
+      return ref.watch(featuresRepositoryProvider).fetchFor(clinicId);
+    });

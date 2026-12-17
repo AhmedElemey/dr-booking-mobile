@@ -66,6 +66,27 @@ class FeaturesRepository {
       return features;
     });
   }
+
+  /// Fetches the switches of one clinic (`GET /features?clinicId=…`), without
+  /// touching the cached deployment answer: a clinic override is invisible in
+  /// the deployment-wide value, so the two are kept apart. A failure is thrown
+  /// for the caller's page to show, rather than falling back to the wrong
+  /// clinic's switches.
+  Future<ClinicFeatures> fetchFor(String clinicId) async {
+    final result = await guardApi(() async {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/features',
+        queryParameters: clinicId.isEmpty ? null : {'clinicId': clinicId},
+      );
+      final body = response.data;
+      final features = body?['features'];
+      if (features is! Map<String, dynamic>) {
+        throw const Failure(code: Failure.unknown);
+      }
+      return ClinicFeatures.fromJson(features, defaults: defaults);
+    });
+    return result.fold((failure) => throw failure, (features) => features);
+  }
 }
 
 final featuresRepositoryProvider = Provider<FeaturesRepository>(
