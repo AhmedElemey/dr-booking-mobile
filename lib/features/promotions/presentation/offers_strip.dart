@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +10,19 @@ import '../../clinic_config/presentation/features_controller.dart';
 import '../domain/promotion.dart';
 import 'promotions_providers.dart';
 
+/// The width of one card in an offers strip, and the height of the banner band
+/// the console can give it: 16:9, the shape the console asks clinics to upload.
+const double offerCardWidth = 264;
+const double offerBannerHeight = offerCardWidth * 9 / 16;
+
 /// The height of a horizontal offers strip: one card plus room for a larger
-/// system text size. The home screen and a clinic's page both use it, so the
-/// two never drift apart.
-double offersStripHeight(BuildContext context) =>
-    196 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+/// system text size, and the banner band when the offers carry one. The band is
+/// a picture at the card's 16:9 shape, so it keeps its height whatever the text
+/// size is; only the card's own text grows with the system setting. The home
+/// screen and a clinic's page both use it, so the two never drift apart.
+double offersStripHeight(BuildContext context, {bool withBanner = false}) =>
+    196 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6) +
+    (withBanner ? offerBannerHeight : 0);
 
 /// The "Offers" section of the home screen: a horizontal strip of public
 /// promotions. Hidden when the feature is off, while loading, when there are
@@ -38,10 +47,13 @@ class OffersStrip extends ConsumerWidget {
         const SizedBox(height: 12),
         SizedBox(
           // The card is a fixed 196 tall stack of discount, title, clinic,
-          // description and the code row. A larger system text size needs
-          // more room, so the strip grows with the text instead of clipping
-          // the card's contents.
-          height: offersStripHeight(context),
+          // description and the code row, with the banner's band above it when
+          // an offer has one. A larger system text size needs more room, so the
+          // strip grows with the text instead of clipping the card's contents.
+          height: offersStripHeight(
+            context,
+            withBanner: offers.any((offer) => offer.hasBanner),
+          ),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: offers.length,
@@ -111,7 +123,7 @@ class OfferCard extends ConsumerWidget {
     // so the date goes under it instead of both overflowing the row.
     final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return SizedBox(
-      width: 264,
+      width: offerCardWidth,
       child: Material(
         color: theme.colorScheme.secondaryContainer,
         borderRadius: BorderRadius.circular(18),
@@ -134,75 +146,118 @@ class OfferCard extends ConsumerWidget {
               SnackBar(content: Text(l10n.offerSaved(offer.code))),
             );
           },
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  offer.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                  ),
-                ),
-                if (!insideClinic && (offer.clinicName ?? '').isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(top: 2),
-                    child: Text(
-                      l10n.offerAtClinic(offer.clinicName!),
-                      key: const Key('offerClinic'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSecondaryContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                if ((offer.description ?? '').isNotEmpty)
-                  Text(
-                    offer.description!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                const Spacer(),
-                if (largeText)
-                  Column(
-                    key: const Key('offer-bottom-row'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (offer.hasBanner) _OfferBanner(offer: offer),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.all(14),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      codeChip,
-                      if (validUntil != null) ...[
-                        const SizedBox(height: 4),
-                        validUntil,
-                      ],
-                    ],
-                  )
-                else
-                  Row(
-                    key: const Key('offer-bottom-row'),
-                    children: [
-                      codeChip,
-                      const SizedBox(width: 8),
-                      if (validUntil != null) Flexible(child: validUntil),
+                      Text(
+                        value,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        offer.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                      if (!insideClinic && (offer.clinicName ?? '').isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(top: 2),
+                          child: Text(
+                            l10n.offerAtClinic(offer.clinicName!),
+                            key: const Key('offerClinic'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      if ((offer.description ?? '').isNotEmpty)
+                        Text(
+                          offer.description!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSecondaryContainer,
+                          ),
+                        ),
+                      const Spacer(),
+                      if (largeText)
+                        Column(
+                          key: const Key('offer-bottom-row'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            codeChip,
+                            if (validUntil != null) ...[
+                              const SizedBox(height: 4),
+                              validUntil,
+                            ],
+                          ],
+                        )
+                      else
+                        Row(
+                          key: const Key('offer-bottom-row'),
+                          children: [
+                            codeChip,
+                            const SizedBox(width: 8),
+                            if (validUntil != null) Flexible(child: validUntil),
+                          ],
+                        ),
                     ],
                   ),
-              ],
-            ),
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The console's banner across the top of an offer's card, at the 16:9 shape the
+/// console asks clinics for. While it loads, and if it cannot be loaded, the band
+/// keeps its place in the card's colours instead of showing a broken image or
+/// letting the text jump under it.
+class _OfferBanner extends StatelessWidget {
+  const _OfferBanner({required this.offer});
+
+  final Promotion offer;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = (offer.imageUrl ?? '').trim();
+    if (url.isEmpty) return const SizedBox.shrink();
+    final band = ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+      child: const SizedBox.expand(),
+    );
+    return SizedBox(
+      key: const Key('offer-banner'),
+      width: offerCardWidth,
+      height: offerBannerHeight,
+      child: Semantics(
+        image: true,
+        label: offer.title,
+        child: CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.cover,
+          placeholder: (context, _) => band,
+          errorWidget: (context, _, _) => band,
         ),
       ),
     );
