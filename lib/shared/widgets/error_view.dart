@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/failure_messages.dart';
+import '../../core/network/failure.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 
 /// A centered failure message with a retry button.
@@ -73,6 +74,40 @@ class LoadingView extends StatelessWidget {
 }
 
 /// An icon + message for empty lists.
+/// The failure a page shows, or the quiet "not available" state when the clinic
+/// has switched the page off: a switch that is off is not a failed fetch, so it
+/// gets no retry button (Ahmed, Dec 17, 2026).
+class FeatureAwareErrorView extends StatelessWidget {
+  const FeatureAwareErrorView({super.key, required this.error, this.onRetry});
+
+  final Object error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final failure = error;
+    if (failure is Failure && failure.code == 'FEATURE_DISABLED') {
+      return const FeatureUnavailableView();
+    }
+    return ErrorView(error: error, onRetry: onRetry);
+  }
+}
+
+/// A page the clinic has switched off: nothing failed, so it says so in the
+/// empty style instead of an error with a retry button (Ahmed, Dec 17, 2026).
+class FeatureUnavailableView extends StatelessWidget {
+  const FeatureUnavailableView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return EmptyView(
+      key: const Key('featureUnavailable'),
+      icon: Icons.info_outline,
+      message: AppLocalizations.of(context).errFeatureDisabled,
+    );
+  }
+}
+
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
