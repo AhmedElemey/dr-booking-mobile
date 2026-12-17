@@ -55,14 +55,14 @@ const _patientOnly = [
 
 /// The feature switch each phase 2 page depends on; a page whose feature is off
 /// is not reachable (not even through a deep link).
+/// The pages whose switch is a platform key and can be read from the
+/// deployment's answer. The medical file, the waiting list and a doctor's
+/// reviews are the patient's own data at a clinic, and a clinic override is
+/// invisible in that answer, so those pages are left open here and show the
+/// endpoint's own answer instead (entries, an empty state, or the API refusal).
 bool _routeEnabled(String location, ClinicFeatures features) {
   if (location.startsWith('/family')) return features.familyAccounts;
-  if (location.startsWith('/waiting-list')) return features.waitingList;
-  if (location.startsWith('/records')) return features.patientRecords;
   if (location.startsWith('/payment-return')) return features.onlinePayments;
-  if (RegExp(r'^/doctors/[^/]+/reviews$').hasMatch(location)) {
-    return features.reviews;
-  }
   return true;
 }
 

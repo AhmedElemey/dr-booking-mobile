@@ -50,9 +50,13 @@ void main() {
     await signInViaUi(tester);
     containerOf(tester).read(routerProvider).go('/settings');
     await tester.pumpAndSettle();
+    // The medical file and the waiting list are the patient's own data at a
+    // clinic, so they follow their endpoints rather than the deployment
+    // switches: with the switches off but the API answering, both are offered.
+    expect(find.byKey(const Key('openWaitingList')), findsOneWidget);
+    expect(find.byKey(const Key('openRecords')), findsOneWidget);
+    // Family stays behind its platform key, and so does the messaging switch.
     expect(find.byKey(const Key('openFamily')), findsNothing);
-    expect(find.byKey(const Key('openWaitingList')), findsNothing);
-    expect(find.byKey(const Key('openRecords')), findsNothing);
     expect(find.byKey(const Key('whatsappOptIn')), findsNothing);
   });
 

@@ -18,6 +18,8 @@ import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
 import '../../family/domain/family_member.dart';
+import '../../records/presentation/records_screen.dart';
+import '../../waiting_list/presentation/waiting_list_providers.dart';
 import '../data/profile_repository.dart';
 import 'language_switcher.dart';
 
@@ -33,6 +35,12 @@ class SettingsScreen extends ConsumerWidget {
     final language = ref.watch(localeProvider).languageCode;
     final features = ref.watch(featuresProvider);
     final englishEnabled = features.englishLanguage;
+    // The medical file and the waiting list belong to the clinic the patient
+    // goes to, and a clinic override is invisible in the deployment switches.
+    // Each entry therefore follows its endpoint: it is offered when the call
+    // answers, and left out when the API refuses the feature.
+    final recordsOn = user != null && ref.watch(recordsProvider(null)).hasValue;
+    final waitingOn = user != null && ref.watch(waitingListProvider).hasValue;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -62,9 +70,7 @@ class SettingsScreen extends ConsumerWidget {
           else
             _AccountCard(user: user),
           if (user != null &&
-              (features.familyAccounts ||
-                  features.waitingList ||
-                  features.patientRecords)) ...[
+              (features.familyAccounts || waitingOn || recordsOn)) ...[
             const SizedBox(height: 24),
             Text(l10n.sectionMyHealth, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
@@ -78,14 +84,14 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.familyTitle,
                       onTap: () => context.push('/family'),
                     ),
-                  if (features.waitingList)
+                  if (waitingOn)
                     _NavTile(
                       key: const Key('openWaitingList'),
                       icon: Icons.notifications_active_outlined,
                       label: l10n.waitingListTitle,
                       onTap: () => context.push('/waiting-list'),
                     ),
-                  if (features.patientRecords)
+                  if (recordsOn)
                     _NavTile(
                       key: const Key('openRecords'),
                       icon: Icons.folder_shared_outlined,
