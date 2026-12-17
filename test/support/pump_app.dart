@@ -21,6 +21,10 @@ Future<void> pumpMoonlight(
   List<Override> overrides = const [],
   bool phase2 = false,
   Env env = Env.mock,
+
+  /// Pin a clinic's own answer to the platform one; a test about a clinic
+  /// override passes false and overrides clinicFeaturesProvider itself.
+  bool pinClinicFeatures = true,
 }) async {
   tester.view.physicalSize = const Size(780, 1688);
   tester.view.devicePixelRatio = 2;
@@ -41,7 +45,7 @@ Future<void> pumpMoonlight(
           featuresOverride((f) => f),
         // A screen that asks its own clinic gets whatever this test pinned for the
         // platform, so the clinic call never overrides the switches under test.
-        if (!overrides.any((o) => '$o'.contains('clinicFeaturesProvider')))
+        if (pinClinicFeatures)
           clinicFeaturesProvider.overrideWith(
             (ref, clinicId) async => ref.watch(featuresProvider),
           ),
