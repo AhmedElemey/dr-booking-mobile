@@ -313,7 +313,7 @@
   "couponLabel": "كود الخصم (اختياري)",
   "applyCoupon": "تطبيق",
   "couponApplied": "تم تطبيق {code}: خصم {amount}",
-  "couponNotFound": "هذا الكود غير صالح في هذه العيادة.",
+  "couponNotFound": "هذا الكود غير موجود.",
   "couponNotStarted": "هذا الكود لم يبدأ سريانه بعد.",
   "couponExhausted": "تم استنفاد هذا الكود.",
   "couponPerPatient": "لقد استخدمت هذا الكود من قبل.",
