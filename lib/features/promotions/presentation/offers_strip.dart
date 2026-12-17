@@ -84,6 +84,30 @@ class OfferCard extends ConsumerWidget {
     final value = offer.discountType == DiscountType.percent
         ? l10n.offerPercent(number.format(offer.value))
         : l10n.offerFixed(number.format(offer.value));
+    // A platform coupon belongs to no clinic, so the card says so beside the
+    // discount instead of naming one clinic.
+    final platformChip = !offer.platformOffer
+        ? null
+        : DecoratedBox(
+            key: const Key('offer-platform-chip'),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: theme.colorScheme.primary),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 8,
+                vertical: 2,
+              ),
+              child: Text(
+                l10n.offerPlatform,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          );
     final codeChip = DecoratedBox(
       key: const Key('offer-code-chip'),
       decoration: BoxDecoration(
@@ -134,6 +158,13 @@ class OfferCard extends ConsumerWidget {
             ref
                 .read(selectedCouponProvider.notifier)
                 .select(offer.code, clinicId: offer.clinicId);
+            // The platform's campaign is not any one clinic's, so the card
+            // opens the doctors search and the code is applied wherever the
+            // patient books.
+            if (offer.platformOffer) {
+              context.push('/doctors');
+              return;
+            }
             // A code belongs to one clinic: the card takes the patient there so
             // the code is waiting in its place at checkout instead of being
             // refused at another clinic.
@@ -156,12 +187,23 @@ class OfferCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        value,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: theme.colorScheme.onSecondaryContainer,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Row(
+                        key: const Key('offer-top-row'),
+                        children: [
+                          Flexible(
+                            child: Text(
+                              value,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: theme.colorScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          if (platformChip != null) ...[
+                            const SizedBox(width: 8),
+                            platformChip,
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -172,7 +214,26 @@ class OfferCard extends ConsumerWidget {
                           color: theme.colorScheme.onSecondaryContainer,
                         ),
                       ),
-                      if (!insideClinic && (offer.clinicName ?? '').isNotEmpty)
+                      if (offer.platformOffer)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(top: 2),
+                          child: Text(
+                            offer.appliesToAllClinics
+                                ? l10n.offerAllClinics
+                                : l10n.offerSelectedClinics(
+                                    number.format(offer.clinicCount),
+                                  ),
+                            key: const Key('offerReach'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        )
+                      else if (!insideClinic &&
+                          (offer.clinicName ?? '').isNotEmpty)
                         Padding(
                           padding: const EdgeInsetsDirectional.only(top: 2),
                           child: Text(

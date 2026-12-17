@@ -21,6 +21,9 @@ class Promotion {
     this.clinicName,
     this.clinicSlug,
     this.imageUrl,
+    this.platformOffer = false,
+    this.appliesToAllClinics = false,
+    this.clinicCount = 0,
   });
 
   final String code;
@@ -47,6 +50,17 @@ class Promotion {
   /// True when the card has a banner to draw across its top.
   bool get hasBanner => (imageUrl ?? '').trim().isNotEmpty;
 
+  /// True when the platform runs the coupon rather than a clinic: the card
+  /// names the platform and the clinics it reaches instead of one clinic, and
+  /// tapping it opens the doctors search.
+  final bool platformOffer;
+
+  /// On a platform offer, whether the code works at every clinic.
+  final bool appliesToAllClinics;
+
+  /// On a platform offer, how many clinics it reaches when it is not every one.
+  final int clinicCount;
+
   factory Promotion.fromJson(Map<String, dynamic> json) => Promotion(
     code: json['code'] as String,
     title: json['title'] as String,
@@ -60,6 +74,9 @@ class Promotion {
     clinicName: json['clinicName'] as String?,
     clinicSlug: json['clinicSlug'] as String?,
     imageUrl: json['imageUrl'] as String?,
+    platformOffer: json['platformOffer'] == true,
+    appliesToAllClinics: json['appliesToAllClinics'] == true,
+    clinicCount: (json['clinicCount'] as num?)?.toInt() ?? 0,
   );
 }
 

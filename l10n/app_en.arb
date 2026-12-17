@@ -455,6 +455,18 @@
     }
   },
   "offerSaved": "Code {code} saved. We'll apply it when you book.",
+  "offerPlatform": "Platform offer",
+  "@offerPlatform": {},
+  "offerAllClinics": "Valid at every clinic",
+  "@offerAllClinics": {},
+  "offerSelectedClinics": "Selected clinics: {count}",
+  "@offerSelectedClinics": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "@offerSaved": {
     "placeholders": {
       "code": {
