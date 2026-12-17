@@ -18,8 +18,7 @@ void main() {
 
   test('the six dental branches share one icon', () {
     final dental = <String>[
-      for (var i = 1; i <= 6; i++)
-        'a1000000-0000-0000-0000-00000000000$i',
+      for (var i = 1; i <= 6; i++) 'a1000000-0000-0000-0000-00000000000$i',
     ];
     final icons = dental.map(specialtyIcon).toSet();
     expect(icons, {Icons.medical_services_outlined});
