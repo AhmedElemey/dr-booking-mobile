@@ -34,6 +34,12 @@
             </intent-filter>
             <!-- end payment-return deep link -->
         </activity>
+        <!-- The push glyph FCM draws in the status bar when the message names no
+             icon of its own: ic_stat_drbooking is the icon set's dotless Dr. mark,
+             white on transparent, which is what the status bar needs. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_drbooking" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
