@@ -10,8 +10,20 @@ class PromotionsRepository {
 
   final Dio _dio;
 
+  /// A clinic's own offers, for its page.
   ApiResult<List<Promotion>> offers() => guardApi(() async {
     final response = await _dio.get<List<dynamic>>('/promotions');
+    return [
+      for (final p in response.data!)
+        Promotion.fromJson(p as Map<String, dynamic>),
+    ];
+  });
+
+  /// The offers the console approved for the home screen, in the console's
+  /// order. A clinic's coupon that is waiting for approval is not here, which
+  /// is the only difference from [offers].
+  ApiResult<List<Promotion>> homeOffers() => guardApi(() async {
+    final response = await _dio.get<List<dynamic>>('/promotions/home');
     return [
       for (final p in response.data!)
         Promotion.fromJson(p as Map<String, dynamic>),
