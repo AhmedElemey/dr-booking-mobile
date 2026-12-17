@@ -18,6 +18,7 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../promotions/presentation/offers_strip.dart';
 import '../../profile/presentation/language_switcher.dart';
 import '../../search/domain/specialty.dart';
+import '../../search/presentation/specialty_icons.dart';
 import '../../search/presentation/search_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -290,12 +291,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                               child: Icon(
-                                [
-                                  Icons.health_and_safety_outlined,
-                                  Icons.auto_awesome_outlined,
-                                  Icons.child_care_outlined,
-                                  Icons.medical_services_outlined,
-                                ][i % 4],
+                                specialtyIcon(items[i].id),
                                 color: AppColors.primaryPressed,
                                 size: 22,
                               ),
