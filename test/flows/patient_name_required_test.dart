@@ -89,4 +89,35 @@ void main() {
     expect(repo.attempts, 2);
     expect(find.text('You are booked!'), findsOneWidget);
   });
+
+  // A booking for a family member carries that member's name, so the account
+  // holder is not asked for his.
+  testWidgets(
+    'a booking for a family member does not ask for the holder name',
+    (tester) async {
+      final repo = _NameRequiredOnce();
+      await pumpMoonlight(
+        tester,
+        phase2: true,
+        overrides: [appointmentsRepositoryProvider.overrideWithValue(repo)],
+      );
+      await tester.tap(find.byIcon(Icons.event_note_outlined));
+      await tester.pumpAndSettle();
+      await signInViaUi(tester);
+      await _toConfirm(tester);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('for-fam-1')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byKey(const Key('for-fam-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmBooking')));
+      await tester.pumpAndSettle();
+
+      expect(repo.attempts, 1);
+      expect(find.byKey(const Key('patientNameField')), findsNothing);
+    },
+  );
 }
