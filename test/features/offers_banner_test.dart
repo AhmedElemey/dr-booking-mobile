@@ -93,6 +93,28 @@ void main() {
     );
   });
 
+  testWidgets('a larger text size does not stretch the banner band', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpStrip(tester, const [_bannered]);
+
+    // The band is a picture at the card's 16:9 shape: only the text grows with
+    // the system setting, so the card is 196 scaled plus the band's own height,
+    // and nothing is clipped or left empty.
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byKey(const Key('offer-WELCOME10'))).height,
+      moreOrLessEquals(196 * 1.6 + offerBannerHeight),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('offer-banner'))).height,
+      moreOrLessEquals(offerBannerHeight),
+    );
+    expect(find.byKey(const Key('offer-bottom-row')), findsOneWidget);
+  });
+
   test('the banner travels in the API payload', () {
     final parsed = Promotion.fromJson(const {
       'code': 'WELCOME10',

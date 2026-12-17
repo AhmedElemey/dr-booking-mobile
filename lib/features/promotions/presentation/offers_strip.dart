@@ -16,11 +16,13 @@ const double offerCardWidth = 264;
 const double offerBannerHeight = offerCardWidth * 9 / 16;
 
 /// The height of a horizontal offers strip: one card plus room for a larger
-/// system text size, and the banner band when the offers carry one. The home
+/// system text size, and the banner band when the offers carry one. The band is
+/// a picture at the card's 16:9 shape, so it keeps its height whatever the text
+/// size is; only the card's own text grows with the system setting. The home
 /// screen and a clinic's page both use it, so the two never drift apart.
 double offersStripHeight(BuildContext context, {bool withBanner = false}) =>
-    (196 + (withBanner ? offerBannerHeight : 0)) *
-    MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    196 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6) +
+    (withBanner ? offerBannerHeight : 0);
 
 /// The "Offers" section of the home screen: a horizontal strip of public
 /// promotions. Hidden when the feature is off, while loading, when there are
