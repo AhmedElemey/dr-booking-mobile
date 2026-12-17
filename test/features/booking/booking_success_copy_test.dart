@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonlight/core/config/clinic_features.dart';
 import 'package:moonlight/core/l10n/generated/app_localizations.dart';
 import 'package:moonlight/features/appointments/domain/appointment.dart';
 import 'package:moonlight/features/booking/presentation/booking_providers.dart';
@@ -19,13 +20,34 @@ class _FixedLastBooking extends LastBookingController {
   Appointment? build() => value;
 }
 
-Future<void> _pump(WidgetTester t, String status, {Locale? locale}) async {
-  final appointment = Appointment.fromJson(appointmentJson(status: status));
+/// The doctor hides his own prices, as the confirm screen decides before it books.
+class _FixedPricesHidden extends LastBookingPricesHiddenController {
+  _FixedPricesHidden(this.value);
+
+  final bool value;
+
+  @override
+  bool build() => value;
+}
+
+Future<void> _pump(
+  WidgetTester t,
+  String status, {
+  Locale? locale,
+  Appointment? appointment,
+  ClinicFeatures Function(ClinicFeatures)? features,
+  bool pricesHidden = false,
+}) async {
+  final booked =
+      appointment ?? Appointment.fromJson(appointmentJson(status: status));
   await t.pumpWidget(
     ProviderScope(
       overrides: [
-        featuresOverride((f) => f),
-        lastBookingProvider.overrideWith(() => _FixedLastBooking(appointment)),
+        featuresOverride(features ?? (f) => f),
+        lastBookingProvider.overrideWith(() => _FixedLastBooking(booked)),
+        lastBookingPricesHiddenProvider.overrideWith(
+          () => _FixedPricesHidden(pricesHidden),
+        ),
       ],
       child: MaterialApp(
         locale: locale ?? const Locale('ar'),
@@ -68,5 +90,55 @@ void main() {
         'Your booking is awaiting clinic confirmation. Follow the status in My appointments.';
     await _pump(tester, 'Pending', locale: const Locale('en'));
     expect(find.text(sentence), findsOneWidget);
+  });
+
+  // The appointment the API returns still carries the amounts, so a doctor who
+  // hides his prices must not get a price or a total on the confirmation.
+  testWidgets('a doctor who hides his prices gets the price-at-clinic line', (
+    tester,
+  ) async {
+    // The price card sits below the fold of the default 800x600 window.
+    tester.view.physicalSize = const Size(1200, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      'Confirmed',
+      appointment: Appointment.fromJson({
+        ...appointmentJson(status: 'Confirmed'),
+        'priceEgp': 300,
+        'discountEgp': 0,
+        'totalEgp': 300,
+      }),
+      features: (f) => f.copyWith(onlinePayments: true),
+      pricesHidden: true,
+    );
+
+    expect(find.text('السعر عند العيادة'), findsOneWidget);
+    expect(find.text('السعر'), findsNothing);
+    expect(find.text('الإجمالي'), findsNothing);
+    expect(find.textContaining('جنيه'), findsNothing);
+  });
+
+  // The same appointment for a doctor who shows his prices keeps the card.
+  testWidgets('a doctor who shows prices keeps the amount', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      'Confirmed',
+      appointment: Appointment.fromJson({
+        ...appointmentJson(status: 'Confirmed'),
+        'priceEgp': 300,
+        'discountEgp': 0,
+        'totalEgp': 300,
+      }),
+      features: (f) => f.copyWith(onlinePayments: true),
+    );
+
+    expect(find.text('السعر'), findsOneWidget);
+    expect(find.text('الإجمالي'), findsOneWidget);
+    expect(find.text('السعر عند العيادة'), findsNothing);
   });
 }

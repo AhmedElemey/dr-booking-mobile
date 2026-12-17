@@ -210,6 +210,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     }
     final appointment = result.toNullable()!;
     ref.read(lastBookingProvider.notifier).set(appointment);
+    // A doctor who hides his own prices leaves this flow without a price, so
+    // the confirmation must not print the amount the server still returns.
+    final pricesHidden = _price(draft) == null;
+    ref.read(lastBookingPricesHiddenProvider.notifier).set(pricesHidden);
     ref.read(selectedCouponProvider.notifier).clear();
     invalidateAppointments(ref);
     ref.invalidate(doctorSlotsProvider(draft.doctor.slug));
