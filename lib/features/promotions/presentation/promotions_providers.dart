@@ -5,10 +5,18 @@ import '../../../core/network/failure.dart';
 import '../data/promotions_repository.dart';
 import '../domain/promotion.dart';
 
-/// Public offers for the home screen; localized, so reloads on language change.
+/// A clinic's own offers, for its page; localized, so reloads on language change.
 final promotionsProvider = FutureProvider.autoDispose<List<Promotion>>((ref) {
   ref.watch(localeProvider);
   return ref.watch(promotionsRepositoryProvider).offers().unwrap();
+});
+
+/// The home screen's offers: only the ones the console approved, in its order.
+final homePromotionsProvider = FutureProvider.autoDispose<List<Promotion>>((
+  ref,
+) {
+  ref.watch(localeProvider);
+  return ref.watch(promotionsRepositoryProvider).homeOffers().unwrap();
 });
 
 /// A code the patient picked from an offer, with the clinic it belongs to: a

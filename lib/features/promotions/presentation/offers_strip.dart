@@ -25,7 +25,7 @@ class OffersStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(featuresProvider.select((f) => f.promotions));
     if (!enabled) return const SizedBox.shrink();
-    final offers = ref.watch(promotionsProvider).value;
+    final offers = ref.watch(homePromotionsProvider).value;
     if (offers == null || offers.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);

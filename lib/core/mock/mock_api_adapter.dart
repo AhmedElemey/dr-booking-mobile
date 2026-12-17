@@ -500,7 +500,10 @@ class MockApiAdapter implements HttpClientAdapter {
         ],
       );
     }
-    if (method == 'GET' && path == '/promotions') {
+    // The home screen reads the approved list; the mock has no approval state,
+    // so both paths answer the same offers.
+    if (method == 'GET' &&
+        (path == '/promotions' || path == '/promotions/home')) {
       if (!_on('promotions')) throw _MockError.featureDisabled('promotions');
       return (200, _promotions(lang));
     }

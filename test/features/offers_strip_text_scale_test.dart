@@ -34,7 +34,9 @@ void main() {
       ProviderScope(
         overrides: [
           featuresOverride((f) => f.copyWith(promotions: true)),
-          promotionsProvider.overrideWith((ref) async => const [_offer]),
+          // The home strip reads the console-approved list; the clinic card
+          // below still reads the clinic's own list.
+          homePromotionsProvider.overrideWith((ref) async => const [_offer]),
         ],
         child: const MaterialApp(
           locale: Locale('en'),
