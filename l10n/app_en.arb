@@ -94,6 +94,7 @@
       }
     }
   },
+  "priceAtClinic": "Price at the clinic",
   "consultationFee": "Consultation: {fee}",
   "@consultationFee": {
     "placeholders": {
