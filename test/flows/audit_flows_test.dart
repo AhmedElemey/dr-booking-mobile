@@ -1,16 +1,16 @@
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:moonlight/core/links/url_opener.dart';
-import 'package:moonlight/core/network/dio_provider.dart';
 import 'package:moonlight/core/network/failure.dart';
 import 'package:moonlight/core/router/app_router.dart';
 import 'package:moonlight/features/appointments/data/appointments_repository.dart';
 import 'package:moonlight/features/appointments/domain/appointment.dart';
 import 'package:moonlight/features/insurance/domain/insurance.dart';
 import 'package:moonlight/features/records/data/records_repository.dart';
+import 'package:moonlight/features/records/domain/record_attachment.dart';
 import 'package:moonlight/features/waiting_list/data/waiting_list_repository.dart';
 import 'package:dio/dio.dart';
 
@@ -151,21 +151,13 @@ void main() {
   testWidgets('a record attachment is downloaded with the session and opened', (
     tester,
   ) async {
-    final dir = Directory.systemTemp.createTempSync('rec_');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final opened = <File>[];
+    final opened = <RecordAttachment>[];
     await pumpMoonlight(
       tester,
       phase2: true,
       overrides: [
-        recordsRepositoryProvider.overrideWith(
-          (ref) => RecordsRepository(
-            ref.watch(dioProvider),
-            tempDir: () async => dir,
-          ),
-        ),
-        fileOpenerProvider.overrideWithValue((file) async {
-          opened.add(file);
+        attachmentOpenerProvider.overrideWithValue((attachment) async {
+          opened.add(attachment);
           return true;
         }),
       ],
@@ -183,8 +175,8 @@ void main() {
     await tester.tap(find.byKey(const Key('open-rec-3')));
     await _settleWithIo(tester);
     expect(opened, hasLength(1));
-    expect(opened.single.path.endsWith('/panorama.pdf'), isTrue);
-    expect(opened.single.readAsStringSync(), startsWith('%PDF'));
+    expect(opened.single.fileName, 'panorama.pdf');
+    expect(utf8.decode(opened.single.bytes), startsWith('%PDF'));
     expect(
       find.text("Couldn't open the file. Check your connection and try again."),
       findsNothing,
@@ -192,19 +184,11 @@ void main() {
   });
 
   testWidgets('an attachment that cannot be opened says so', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('rec_');
-    addTearDown(() => dir.deleteSync(recursive: true));
     await pumpMoonlight(
       tester,
       phase2: true,
       overrides: [
-        recordsRepositoryProvider.overrideWith(
-          (ref) => RecordsRepository(
-            ref.watch(dioProvider),
-            tempDir: () async => dir,
-          ),
-        ),
-        fileOpenerProvider.overrideWithValue((file) async => false),
+        attachmentOpenerProvider.overrideWithValue((_) async => false),
       ],
     );
     await _signIn(tester);

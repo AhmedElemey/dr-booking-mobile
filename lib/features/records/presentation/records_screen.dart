@@ -269,11 +269,11 @@ class _AttachmentButtonState extends ConsumerState<_AttachmentButton> {
       final result = await ref
           .read(recordsRepositoryProvider)
           .downloadAttachment(widget.entry.id);
-      final file = result.toNullable();
-      if (file == null) {
+      final attachment = result.toNullable();
+      if (attachment == null) {
         failed = true;
       } else {
-        failed = !await ref.read(fileOpenerProvider)(file);
+        failed = !await ref.read(attachmentOpenerProvider)(attachment);
       }
     } catch (_) {
       failed = true;
