@@ -488,7 +488,6 @@
       }
     }
   },
-
   "couponAppliedNoAmount": "Discount applied.",
   "@couponAppliedNoAmount": {
     "description": "The discount applied, with no amount because the doctor hides his prices."
@@ -544,7 +543,6 @@
   "errPaymentNotAllowed": "This appointment can't be paid online.",
   "errVideoNotOpen": "The video room opens 15 minutes before the visit.",
   "errAlreadyWaiting": "You're already on this waiting list.",
-
   "errPatientNameRequired": "Enter your name before confirming the booking.",
   "@errPatientNameRequired": {
     "description": "The booking was refused because the account has no name yet."
@@ -665,5 +663,11 @@
   "couponCodeExpired": "This coupon code has expired.",
   "couponCodeNotStarted": "That coupon code is not active yet.",
   "couponCodeExhausted": "That coupon code has been fully used.",
-  "couponCodeAlreadyUsed": "You have already used that coupon code."
+  "couponCodeAlreadyUsed": "You have already used that coupon code.",
+  "areaLabel": "Your area",
+  "areaHint": "Pick your governorate and city, and the doctors closest to you show first.",
+  "areaNotSet": "Not set",
+  "governorateLabel": "Governorate",
+  "cityOrMarkazLabel": "City or markaz",
+  "areaSaved": "Your area is saved"
 }

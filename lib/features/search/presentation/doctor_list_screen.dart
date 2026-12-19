@@ -13,6 +13,8 @@ import '../../../shared/widgets/doctor_card.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../../doctor/domain/doctor.dart';
+import '../../profile/data/places_repository.dart';
+import '../../profile/domain/place.dart';
 import '../domain/doctor_query.dart';
 import '../domain/specialty.dart';
 import 'search_providers.dart';
@@ -135,6 +137,15 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     _applyQuery(_query.copyWith(specialtyId: () => picked));
   }
 
+  /// The governorate named in the patient's language: the platform's place list is the source, and
+  /// a name the list does not know falls back to the label map the app shipped with.
+  String _regionLabel(BuildContext context, String region, AppLocalizations l10n) {
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final places = ref.read(placesProvider).value ?? const <PlaceGovernorate>[];
+    final match = places.where((one) => one.matchesRegion(region)).firstOrNull;
+    return match?.label(english: english) ?? cityLabel(region, l10n);
+  }
+
   Future<void> _pickRegion(List<String> regions) async {
     final l10n = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<String?>(
@@ -158,7 +169,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
             for (final region in regions)
               ListTile(
                 key: Key('region-$region'),
-                title: Text(cityLabel(region, l10n)),
+                title: Text(_regionLabel(context, region, l10n)),
                 selected: _query.region == region,
                 onTap: () => Navigator.of(context).pop(region),
               ),

@@ -8,6 +8,8 @@ class AppUser {
     this.fullName,
     this.whatsAppOptIn = true,
     this.marketingOptIn = true,
+    this.governorateId,
+    this.cityId,
   });
 
   final String id;
@@ -22,6 +24,11 @@ class AppUser {
   final bool whatsAppOptIn;
   final bool marketingOptIn;
 
+  /// Where the patient is, from the platform's place list. Optional: nothing depends on it, and
+  /// when it is set the clinics in their city and governorate come first in the search.
+  final String? governorateId;
+  final String? cityId;
+
   bool get isPatient => role == 'Patient';
   bool get hasName => (fullName ?? '').trim().isNotEmpty;
 
@@ -35,6 +42,8 @@ class AppUser {
     'fullName': fullName,
     'whatsAppOptIn': whatsAppOptIn,
     'marketingOptIn': marketingOptIn,
+    'governorateId': governorateId,
+    'cityId': cityId,
   };
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
@@ -45,6 +54,8 @@ class AppUser {
     fullName: json['fullName'] as String?,
     whatsAppOptIn: json['whatsAppOptIn'] as bool? ?? true,
     marketingOptIn: json['marketingOptIn'] as bool? ?? true,
+    governorateId: json['governorateId'] as String?,
+    cityId: json['cityId'] as String?,
   );
 }
 

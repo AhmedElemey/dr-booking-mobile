@@ -16,6 +16,9 @@ class ProfileRepository {
     String? preferredLanguage,
     bool? whatsAppOptIn,
     bool? marketingOptIn,
+    String? governorateId,
+    String? cityId,
+    bool? clearPlace,
   }) => guardApi(() async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/me',
@@ -24,6 +27,9 @@ class ProfileRepository {
         'preferredLanguage': ?preferredLanguage,
         'whatsAppOptIn': ?whatsAppOptIn,
         'marketingOptIn': ?marketingOptIn,
+        'governorateId': ?governorateId,
+        'cityId': ?cityId,
+        'clearPlace': ?clearPlace,
       },
     );
     final data = response.data;

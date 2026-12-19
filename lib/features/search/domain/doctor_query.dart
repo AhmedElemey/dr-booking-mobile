@@ -7,6 +7,8 @@ class DoctorQuery {
     this.clinic,
     this.text,
     this.insuranceProviderId,
+    this.nearGovernorateId,
+    this.nearCityId,
   });
 
   final String? specialtyId;
@@ -24,6 +26,11 @@ class DoctorQuery {
   /// Only doctors that accept this insurance provider (`insurance` feature).
   final String? insuranceProviderId;
 
+  /// The patient's own place: their city, then their governorate, come first. It never hides a
+  /// doctor, so the region and city filters keep letting them look elsewhere.
+  final String? nearGovernorateId;
+  final String? nearCityId;
+
   DoctorQuery copyWith({
     String? Function()? specialtyId,
     String? Function()? city,
@@ -31,6 +38,8 @@ class DoctorQuery {
     String? Function()? clinic,
     String? Function()? text,
     String? Function()? insuranceProviderId,
+    String? Function()? nearGovernorateId,
+    String? Function()? nearCityId,
   }) => DoctorQuery(
     specialtyId: specialtyId != null ? specialtyId() : this.specialtyId,
     city: city != null ? city() : this.city,
@@ -40,6 +49,10 @@ class DoctorQuery {
     insuranceProviderId: insuranceProviderId != null
         ? insuranceProviderId()
         : this.insuranceProviderId,
+    nearGovernorateId: nearGovernorateId != null
+        ? nearGovernorateId()
+        : this.nearGovernorateId,
+    nearCityId: nearCityId != null ? nearCityId() : this.nearCityId,
   );
 
   @override
@@ -50,9 +63,20 @@ class DoctorQuery {
       other.region == region &&
       other.clinic == clinic &&
       other.text == text &&
-      other.insuranceProviderId == insuranceProviderId;
+      other.insuranceProviderId == insuranceProviderId &&
+      other.nearGovernorateId == nearGovernorateId &&
+      other.nearCityId == nearCityId;
 
   @override
   int get hashCode =>
-      Object.hash(specialtyId, city, region, clinic, text, insuranceProviderId);
+      Object.hash(
+        specialtyId,
+        city,
+        region,
+        clinic,
+        text,
+        insuranceProviderId,
+        nearGovernorateId,
+        nearCityId,
+      );
 }
