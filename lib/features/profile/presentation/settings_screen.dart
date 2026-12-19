@@ -508,7 +508,8 @@ class _AccountCard extends ConsumerWidget {
   String _areaLabel(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final english = Localizations.localeOf(context).languageCode == 'en';
-    final places = ref.watch(placesProvider).value ?? const <PlaceGovernorate>[];
+    final places =
+        ref.watch(placesProvider).value ?? const <PlaceGovernorate>[];
     final governorate = places
         .where((one) => one.id == user.governorateId)
         .firstOrNull;
@@ -526,10 +527,8 @@ class _AccountCard extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final picked = await showDialog<({String? governorateId, String? cityId})>(
       context: context,
-      builder: (context) => _AreaDialog(
-        governorateId: user.governorateId,
-        cityId: user.cityId,
-      ),
+      builder: (context) =>
+          _AreaDialog(governorateId: user.governorateId, cityId: user.cityId),
     );
     if (picked == null) return;
     // Both or neither: an empty pair takes the place back off, which is what a patient who moved

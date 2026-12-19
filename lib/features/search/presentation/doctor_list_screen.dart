@@ -139,7 +139,11 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
 
   /// The governorate named in the patient's language: the platform's place list is the source, and
   /// a name the list does not know falls back to the label map the app shipped with.
-  String _regionLabel(BuildContext context, String region, AppLocalizations l10n) {
+  String _regionLabel(
+    BuildContext context,
+    String region,
+    AppLocalizations l10n,
+  ) {
     final english = Localizations.localeOf(context).languageCode == 'en';
     final places = ref.read(placesProvider).value ?? const <PlaceGovernorate>[];
     final match = places.where((one) => one.matchesRegion(region)).firstOrNull;

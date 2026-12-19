@@ -1,7 +1,11 @@
 /// One city or markaz of the platform's place list (`GET /places`): the app shows the name in the
 /// patient's language, and the id is what the profile saves and what the search orders by.
 class PlaceCity {
-  const PlaceCity({required this.id, required this.nameAr, required this.nameEn});
+  const PlaceCity({
+    required this.id,
+    required this.nameAr,
+    required this.nameEn,
+  });
 
   final String id;
   final String nameAr;
@@ -37,13 +41,14 @@ class PlaceGovernorate {
       region.trim().toLowerCase() == nameEn.trim().toLowerCase() ||
       region.trim() == nameAr.trim();
 
-  factory PlaceGovernorate.fromJson(Map<String, dynamic> json) => PlaceGovernorate(
-    id: json['id'] as String,
-    nameAr: (json['nameAr'] as String?) ?? '',
-    nameEn: (json['nameEn'] as String?) ?? '',
-    cities: [
-      for (final city in (json['cities'] as List<dynamic>? ?? const []))
-        PlaceCity.fromJson(city as Map<String, dynamic>),
-    ],
-  );
+  factory PlaceGovernorate.fromJson(Map<String, dynamic> json) =>
+      PlaceGovernorate(
+        id: json['id'] as String,
+        nameAr: (json['nameAr'] as String?) ?? '',
+        nameEn: (json['nameEn'] as String?) ?? '',
+        cities: [
+          for (final city in (json['cities'] as List<dynamic>? ?? const []))
+            PlaceCity.fromJson(city as Map<String, dynamic>),
+        ],
+      );
 }

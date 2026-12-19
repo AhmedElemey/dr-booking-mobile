@@ -68,15 +68,14 @@ class DoctorQuery {
       other.nearCityId == nearCityId;
 
   @override
-  int get hashCode =>
-      Object.hash(
-        specialtyId,
-        city,
-        region,
-        clinic,
-        text,
-        insuranceProviderId,
-        nearGovernorateId,
-        nearCityId,
-      );
+  int get hashCode => Object.hash(
+    specialtyId,
+    city,
+    region,
+    clinic,
+    text,
+    insuranceProviderId,
+    nearGovernorateId,
+    nearCityId,
+  );
 }
