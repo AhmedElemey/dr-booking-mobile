@@ -47,6 +47,9 @@ extension EnumLabels on AppLocalizations {
     RecordKind.diagnosis => recordKindDiagnosis,
     RecordKind.prescription => recordKindPrescription,
     RecordKind.attachment => recordKindAttachment,
+    RecordKind.consent => recordKindConsent,
+    RecordKind.xray => recordKindXray,
+    RecordKind.voiceNote => recordKindVoiceNote,
   };
 
   /// `For Youssef (Child)`

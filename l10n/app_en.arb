@@ -669,5 +669,10 @@
   "areaNotSet": "Not set",
   "governorateLabel": "Governorate",
   "cityOrMarkazLabel": "City or markaz",
-  "areaSaved": "Your area is saved"
+  "areaSaved": "Your area is saved",
+  "recordKindConsent": "Consent",
+  "recordKindXray": "X-ray",
+  "recordKindVoiceNote": "Voice note",
+  "viewXray": "Open the X-ray",
+  "playVoiceNote": "Play the voice note"
 }

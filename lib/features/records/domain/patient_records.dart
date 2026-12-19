@@ -2,12 +2,18 @@ enum RecordKind {
   note,
   diagnosis,
   prescription,
-  attachment;
+  attachment,
+  consent,
+  xray,
+  voiceNote;
 
   static RecordKind parse(String? value) => switch (value) {
     'Diagnosis' => diagnosis,
     'Prescription' => prescription,
     'Attachment' => attachment,
+    'Consent' => consent,
+    'Xray' => xray,
+    'VoiceNote' => voiceNote,
     _ => note,
   };
 }

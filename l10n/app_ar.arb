@@ -488,5 +488,10 @@
   "areaNotSet": "مش محدد",
   "governorateLabel": "المحافظة",
   "cityOrMarkazLabel": "المدينة أو المركز",
-  "areaSaved": "منطقتك اتحفظت"
+  "areaSaved": "منطقتك اتحفظت",
+  "recordKindConsent": "إقرار",
+  "recordKindXray": "أشعة",
+  "recordKindVoiceNote": "رسالة صوتية",
+  "viewXray": "افتح الأشعة",
+  "playVoiceNote": "شغّل الرسالة الصوتية"
 }
