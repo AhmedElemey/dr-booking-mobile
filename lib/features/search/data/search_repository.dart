@@ -53,6 +53,8 @@ class SearchRepository {
             'region': ?query.region,
             'clinic': ?query.clinic,
             'insuranceProviderId': ?query.insuranceProviderId,
+            'nearGovernorateId': ?query.nearGovernorateId,
+            'nearCityId': ?query.nearCityId,
             if (text != null && text.isNotEmpty) 'q': text,
             'page': page,
             'pageSize': pageSize,

@@ -314,7 +314,6 @@
   "couponLabel": "كود الخصم (اختياري)",
   "applyCoupon": "تطبيق",
   "couponApplied": "تم تطبيق {code}: خصم {amount}",
-
   "couponAppliedNoAmount": "تم تطبيق الخصم.",
   "@couponAppliedNoAmount": {
     "description": "تم تطبيق الخصم بدون مبلغ لأن أسعار الطبيب مخفية."
@@ -363,7 +362,6 @@
   "errPaymentNotAllowed": "لا يمكن دفع هذا الموعد أونلاين.",
   "errVideoNotOpen": "تفتح غرفة الفيديو قبل الموعد بـ 15 دقيقة.",
   "errAlreadyWaiting": "أنت بالفعل في قائمة الانتظار هذه.",
-
   "errPatientNameRequired": "أدخل اسمك قبل تأكيد الحجز.",
   "@errPatientNameRequired": {
     "description": "The booking was refused because the account has no name yet."
@@ -484,5 +482,11 @@
   "couponCodeExpired": "انتهت صلاحية كود الخصم.",
   "couponCodeNotStarted": "كود الخصم لم يبدأ بعد.",
   "couponCodeExhausted": "انتهت مرات استخدام كود الخصم.",
-  "couponCodeAlreadyUsed": "لقد استخدمت كود الخصم هذا من قبل."
+  "couponCodeAlreadyUsed": "لقد استخدمت كود الخصم هذا من قبل.",
+  "areaLabel": "منطقتك",
+  "areaHint": "اختار محافظتك ومدينتك، والدكاترة الأقرب ليك هيظهروا الأول.",
+  "areaNotSet": "مش محدد",
+  "governorateLabel": "المحافظة",
+  "cityOrMarkazLabel": "المدينة أو المركز",
+  "areaSaved": "منطقتك اتحفظت"
 }

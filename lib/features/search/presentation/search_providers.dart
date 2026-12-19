@@ -4,6 +4,7 @@ import '../../../core/l10n/locale_controller.dart';
 import '../../../core/network/failure.dart';
 import '../../../core/network/paged.dart';
 import '../../../core/network/paged_notifier.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../../doctor/domain/doctor.dart';
 import '../data/search_repository.dart';
 import '../domain/doctor_query.dart';
@@ -34,8 +35,16 @@ class DoctorListNotifier extends PagedNotifier<Doctor> {
   void watchInputs() => ref.watch(localeProvider);
 
   @override
-  ApiResult<Paged<Doctor>> fetchPage(int page) =>
-      ref.read(searchRepositoryProvider).doctors(query, page: page);
+  ApiResult<Paged<Doctor>> fetchPage(int page) {
+    // The patient's own area comes first, taken from their profile rather than from the filter:
+    // the filters decide which clinics are in the list, this only decides the order.
+    final user = ref.read(authControllerProvider).value;
+    final withArea = query.copyWith(
+      nearGovernorateId: () => user?.governorateId,
+      nearCityId: () => user?.cityId,
+    );
+    return ref.read(searchRepositoryProvider).doctors(withArea, page: page);
+  }
 }
 
 final doctorListProvider = AsyncNotifierProvider.autoDispose

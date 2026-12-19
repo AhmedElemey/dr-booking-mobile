@@ -463,6 +463,49 @@ class MockApiAdapter implements HttpClientAdapter {
     if (method == 'GET' && path == '/cities') {
       return (200, [lang == 'en' ? 'Cairo' : 'القاهرة']);
     }
+    // The platform's place list (item 13): two governorates are enough for the demo, and the
+    // profile and the search read the same rows the real API serves.
+    if (method == 'GET' && path == '/places') {
+      return (
+        200,
+        [
+          {
+            'id': 'g-cairo',
+            'name': lang == 'en' ? 'Cairo' : 'القاهرة',
+            'nameAr': 'القاهرة',
+            'nameEn': 'Cairo',
+            'cities': [
+              {
+                'id': 'c-cairo',
+                'name': lang == 'en' ? 'Cairo' : 'القاهرة',
+                'nameAr': 'القاهرة',
+                'nameEn': 'Cairo',
+              },
+              {
+                'id': 'c-nasr-city',
+                'name': lang == 'en' ? 'Nasr City' : 'مدينة نصر',
+                'nameAr': 'مدينة نصر',
+                'nameEn': 'Nasr City',
+              },
+            ],
+          },
+          {
+            'id': 'g-dakahlia',
+            'name': lang == 'en' ? 'Dakahlia' : 'الدقهلية',
+            'nameAr': 'الدقهلية',
+            'nameEn': 'Dakahlia',
+            'cities': [
+              {
+                'id': 'c-mansoura',
+                'name': lang == 'en' ? 'Mansoura' : 'المنصورة',
+                'nameAr': 'المنصورة',
+                'nameEn': 'Mansoura',
+              },
+            ],
+          },
+        ],
+      );
+    }
     if (method == 'GET' && path == '/doctors') return (200, _search(q, lang));
     if (method == 'GET' && path == '/clinics/nile-smile') {
       return (

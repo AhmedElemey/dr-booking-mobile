@@ -20,7 +20,9 @@ import '../../clinic_config/presentation/features_controller.dart';
 import '../../family/domain/family_member.dart';
 import '../../records/presentation/records_screen.dart';
 import '../../waiting_list/presentation/waiting_list_providers.dart';
+import '../data/places_repository.dart';
 import '../data/profile_repository.dart';
+import '../domain/place.dart';
 import 'language_switcher.dart';
 
 /// Name, language and logout (or a sign-in prompt for guests).
@@ -478,6 +480,15 @@ class _AccountCard extends ConsumerWidget {
           ),
           const Divider(height: 1),
           ListTile(
+            key: const Key('areaTile'),
+            leading: const Icon(Icons.place_outlined),
+            title: Text(_areaLabel(context, ref)),
+            subtitle: Text(l10n.areaLabel),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _editArea(context, ref),
+          ),
+          const Divider(height: 1),
+          ListTile(
             leading: const Icon(Icons.phone_outlined),
             title: Directionality(
               textDirection: TextDirection.ltr,
@@ -490,6 +501,53 @@ class _AccountCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// The patient's own place, named in the language they are reading; unset until they pick one.
+  String _areaLabel(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final places =
+        ref.watch(placesProvider).value ?? const <PlaceGovernorate>[];
+    final governorate = places
+        .where((one) => one.id == user.governorateId)
+        .firstOrNull;
+    if (governorate == null) return l10n.areaNotSet;
+    final city = governorate.cities
+        .where((one) => one.id == user.cityId)
+        .firstOrNull;
+    return city == null
+        ? governorate.label(english: english)
+        : '${city.label(english: english)} · ${governorate.label(english: english)}';
+  }
+
+  Future<void> _editArea(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picked = await showDialog<({String? governorateId, String? cityId})>(
+      context: context,
+      builder: (context) =>
+          _AreaDialog(governorateId: user.governorateId, cityId: user.cityId),
+    );
+    if (picked == null) return;
+    // Both or neither: an empty pair takes the place back off, which is what a patient who moved
+    // wants, and it is the same call the site makes.
+    final result = await ref
+        .read(profileRepositoryProvider)
+        .updateMe(
+          governorateId: picked.governorateId,
+          cityId: picked.cityId,
+          clearPlace: picked.governorateId == null,
+        );
+    result.fold(
+      (failure) => messenger.showSnackBar(
+        SnackBar(content: Text(l10n.failureMessage(failure))),
+      ),
+      (updated) {
+        ref.read(authControllerProvider.notifier).userUpdated(updated);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.areaSaved)));
+      },
     );
   }
 
@@ -580,6 +638,112 @@ class _NameDialogState extends State<_NameDialog> {
               return;
             }
             Navigator.of(context).pop(name);
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Governorate, then a city or markaz inside it, from the platform's list. Saving with nothing
+/// picked takes the place back off, so a patient who moved is not stuck in the old town.
+class _AreaDialog extends ConsumerStatefulWidget {
+  const _AreaDialog({this.governorateId, this.cityId});
+
+  final String? governorateId;
+  final String? cityId;
+
+  @override
+  ConsumerState<_AreaDialog> createState() => _AreaDialogState();
+}
+
+class _AreaDialogState extends ConsumerState<_AreaDialog> {
+  late String? _governorateId = widget.governorateId;
+  late String? _cityId = widget.cityId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final places = ref.watch(placesProvider);
+    final governorates = places.value ?? const <PlaceGovernorate>[];
+    final cities = governorates
+        .where((one) => one.id == _governorateId)
+        .expand((one) => one.cities)
+        .toList();
+
+    return AlertDialog(
+      title: Text(l10n.areaLabel),
+      content: places.when(
+        loading: () => const SizedBox(
+          height: 64,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (_, _) => Text(l10n.areaHint),
+        data: (_) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.areaHint),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String?>(
+              key: const Key('areaGovernorate'),
+              initialValue: _governorateId,
+              decoration: InputDecoration(labelText: l10n.governorateLabel),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l10n.areaNotSet),
+                ),
+                for (final governorate in governorates)
+                  DropdownMenuItem<String?>(
+                    value: governorate.id,
+                    child: Text(governorate.label(english: english)),
+                  ),
+              ],
+              // A different governorate drops a city that does not belong to it.
+              onChanged: (value) => setState(() {
+                _governorateId = value;
+                _cityId = null;
+              }),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              key: const Key('areaCity'),
+              initialValue: _cityId,
+              decoration: InputDecoration(labelText: l10n.cityOrMarkazLabel),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l10n.areaNotSet),
+                ),
+                for (final city in cities)
+                  DropdownMenuItem<String?>(
+                    value: city.id,
+                    child: Text(city.label(english: english)),
+                  ),
+              ],
+              onChanged: _governorateId == null
+                  ? null
+                  : (value) => setState(() => _cityId = value),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('areaSave'),
+          onPressed: () {
+            final governorateId = _governorateId;
+            Navigator.of(context).pop((
+              governorateId: governorateId,
+              cityId: governorateId == null ? null : _cityId,
+            ));
           },
           child: Text(l10n.save),
         ),
