@@ -193,6 +193,9 @@ class _EntryCard extends ConsumerWidget {
       RecordKind.diagnosis => Icons.medical_information_outlined,
       RecordKind.prescription => Icons.medication_outlined,
       RecordKind.attachment => Icons.attach_file,
+      RecordKind.consent => Icons.assignment_turned_in_outlined,
+      RecordKind.xray => Icons.image_outlined,
+      RecordKind.voiceNote => Icons.graphic_eq,
     };
     return Card(
       key: Key('record-${entry.id}'),
@@ -296,7 +299,12 @@ class _AttachmentButtonState extends ConsumerState<_AttachmentButton> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.open_in_new, size: 18),
-      label: Text(l10n.openAttachment),
+      // An X-ray and a voice note are files too; the button says what the patient is about to open.
+      label: Text(switch (widget.entry.kind) {
+        RecordKind.xray => l10n.viewXray,
+        RecordKind.voiceNote => l10n.playVoiceNote,
+        _ => l10n.openAttachment,
+      }),
     );
   }
 }
