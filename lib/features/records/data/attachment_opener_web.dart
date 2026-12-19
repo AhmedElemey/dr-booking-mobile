@@ -18,16 +18,21 @@ AttachmentOpener createAttachmentOpener() => (attachment) async {
     web.BlobPropertyBag(type: type),
   );
   final url = web.URL.createObjectURL(blob);
-  final anchor = web.HTMLAnchorElement()
-    ..href = url
-    ..target = '_blank'
-    ..rel = 'noopener';
   if (attachment.target == AttachmentTarget.file) {
-    anchor.download = attachment.fileName;
+    // A download is not a new tab, so the browser never blocks it and the name
+    // the server gave the file is kept.
+    final anchor = web.HTMLAnchorElement()
+      ..href = url
+      ..download = attachment.fileName;
+    web.document.body?.append(anchor);
+    anchor.click();
+    anchor.remove();
+  } else if (web.window.open(url, '_blank') == null) {
+    // The bytes were fetched first, so the browser may treat the tab as a popup
+    // and refuse it. Then the file opens in the tab the patient is already in,
+    // rather than nothing happening at all (Ahmed, Dec 20, 2026).
+    web.window.location.href = url;
   }
-  web.document.body?.append(anchor);
-  anchor.click();
-  anchor.remove();
   // Released once the tab has the bytes: revoking straight away cancels a
   // download in some browsers.
   Future<void>.delayed(

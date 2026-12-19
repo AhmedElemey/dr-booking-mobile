@@ -219,7 +219,9 @@ class _EntryCard extends ConsumerWidget {
                 ),
                 const Spacer(),
                 Text(
-                  DateFormat.yMMMd(locale).format(entry.createdAt),
+                  // The clinic writes the day in UTC; the patient reads it in the day they live in, which is the
+                  // day the website shows them (Ahmed, Dec 20, 2026).
+                  DateFormat.yMMMd(locale).format(entry.createdAt.toLocal()),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
