@@ -37,11 +37,14 @@ jobs:
         with:
           ref: ${{ inputs.commit != '' && inputs.commit || github.sha }}
           fetch-depth: 0
-      # The commit has to be on a branch of this repository: main's head, or a branch
-      # when a commit is named so a fix can be tested before it merges. A fork never
-      # reaches this workflow, since a dispatch runs only for refs of this repository;
-      # the ancestry check is what keeps a detached or foreign commit out, and it names
-      # the branch the build came from for the release title.
+      # The commit has to be on a branch of this repository: main, or a branch when a commit
+      # is named so a fix can be tested before it merges. A fork never reaches this workflow,
+      # since a dispatch runs only for refs of this repository; the ancestry check is what
+      # keeps a detached or foreign commit out, and it names the branch for the release title.
+      #
+      # main is resolved first: a commit on main is a main build whatever else contains it.
+      # Only a commit that is not on main takes the branch it was dispatched from, or else the
+      # first other branch that contains it.
       - name: Refuse a commit that is on no branch of this repository
         env:
           COMMIT_INPUT: ${{ inputs.commit }}
@@ -53,25 +56,34 @@ jobs:
           fi
           git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
           head_sha="$(git rev-parse HEAD)"
-          branch=""
-          # origin/HEAD is a symbolic pointer, not a branch of its own.
-          for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v '/HEAD$'); do
-            if git merge-base --is-ancestor "$head_sha" "$ref"; then
-              branch="${ref#refs/remotes/origin/}"
-              break
+          short="$(git rev-parse --short=7 HEAD)"
+          if git merge-base --is-ancestor "$head_sha" refs/remotes/origin/main; then
+            branch="main"
+          elif [ -z "$COMMIT_INPUT" ]; then
+            # No commit named: the branch that was dispatched is the branch being built.
+            if [ "${GITHUB_REF_TYPE:-}" != "branch" ] || [ -z "${GITHUB_REF_NAME:-}" ]; then
+              echo "::error::Dispatch a branch (or name a commit that is on one); $GITHUB_REF is not a branch."
+              exit 1
             fi
-          done
+            branch="$GITHUB_REF_NAME"
+          else
+            # A commit named from a branch that is not main: the branch that contains it.
+            branch=""
+            # origin/HEAD is a symbolic pointer, and main was already ruled out above.
+            for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v -e '/HEAD$' -e '/main$'); do
+              if git merge-base --is-ancestor "$head_sha" "$ref"; then
+                branch="${ref#refs/remotes/origin/}"
+                break
+              fi
+            done
+          fi
           if [ -z "$branch" ]; then
-            echo "::error::HEAD $(git rev-parse --short=7 HEAD) is on no branch of this repository; refusing to publish."
+            echo "::error::HEAD ${short} is on no branch of this repository; refusing to publish."
             exit 1
           fi
-          # An empty commit input builds the ref that was dispatched, so the two must agree.
-          if [ -z "$COMMIT_INPUT" ] && [ "${GITHUB_REF_TYPE:-}" != "branch" ]; then
-            echo "::error::Dispatch a branch (or name a commit that is on one); $GITHUB_REF is not a branch."
-            exit 1
-          fi
-          echo "HEAD $(git rev-parse --short=7 HEAD) is on origin/$branch."
-          echo "BUILD_BRANCH=$branch" >> "$GITHUB_ENV"
+          echo "HEAD ${short} is on ${branch}."
+          echo "BUILD_BRANCH=${branch}" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
