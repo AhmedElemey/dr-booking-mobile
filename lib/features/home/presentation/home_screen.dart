@@ -670,8 +670,7 @@ class _SheetBody<T> extends StatelessWidget {
                         key: Key('pick-${valueOf(item)}'),
                         title: Text(labelOf(item)),
                         selected: currentValue == valueOf(item),
-                        onTap: () =>
-                            Navigator.of(context).pop(_Pick<T>(item)),
+                        onTap: () => Navigator.of(context).pop(_Pick<T>(item)),
                       ),
                   ],
                 ),
