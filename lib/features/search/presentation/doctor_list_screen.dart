@@ -316,7 +316,8 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                   _FilterChip(
                     key: const Key('regionFilter'),
                     icon: Icons.map_outlined,
-                    label: selectedArea?.label(english: english) ??
+                    label:
+                        selectedArea?.label(english: english) ??
                         _query.region ??
                         l10n.regionLabel,
                     selected: _query.region != null,
@@ -382,10 +383,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                               cityLabel(_query.region!, l10n),
                         ),
                         onDeleted: () => _applyQuery(
-                          _query.copyWith(
-                            region: () => null,
-                            city: () => null,
-                          ),
+                          _query.copyWith(region: () => null, city: () => null),
                         ),
                       ),
                     if (_query.clinic != null)

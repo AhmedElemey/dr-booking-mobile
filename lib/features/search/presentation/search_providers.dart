@@ -35,7 +35,9 @@ String _placeKey(String value) => value.trim().toLowerCase();
 /// with the clinics that have a visible doctor, so every pick returns doctors and every name reads
 /// in the patient's language. A governorate or a town the place list does not know keeps its own
 /// text, so a clinic whose area was typed by hand never disappears from the filter.
-final searchAreasProvider = FutureProvider.autoDispose<List<SearchArea>>((ref) async {
+final searchAreasProvider = FutureProvider.autoDispose<List<SearchArea>>((
+  ref,
+) async {
   ref.watch(localeProvider);
   // One round trip, not three in a row: the three lists are independent and the picker should
   // open as fast as the slowest of them.
@@ -77,9 +79,7 @@ SearchArea _area(
       continue;
     }
     if (governorate != null) continue;
-    areaCities.add(
-      SearchAreaCity(value: city, labelAr: city, labelEn: city),
-    );
+    areaCities.add(SearchAreaCity(value: city, labelAr: city, labelEn: city));
   }
   return SearchArea(
     value: region,
