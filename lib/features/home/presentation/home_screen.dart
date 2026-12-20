@@ -17,6 +17,7 @@ import '../../clinic_config/presentation/features_controller.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../promotions/presentation/offers_strip.dart';
 import '../../profile/presentation/language_switcher.dart';
+import '../../search/domain/search_area.dart';
 import '../../search/domain/specialty.dart';
 import '../../search/presentation/specialty_icons.dart';
 import '../../search/presentation/search_providers.dart';
@@ -31,6 +32,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _search = TextEditingController();
   String? _specialtyId;
   String? _region;
+
+  /// The chosen governorate as the API named it, with its label in the reading language and the
+  /// areas inside it. Kept from the picker so the home screen shows the name without asking the
+  /// API again on every visit.
+  String? _regionLabel;
+  List<SearchAreaCity> _areas = const [];
+  String? _city;
+  String? _cityLabel;
   @override
   void dispose() {
     _search.dispose();
@@ -45,6 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         queryParameters: {
           'specialtyId': ?(specialtyId ?? _specialtyId),
           'region': ?_region,
+          'city': ?_city,
           if (text.isNotEmpty) 'q': text,
         },
       ).toString(),
@@ -53,58 +63,120 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _pickSpecialty(List<Specialty> items) async {
     final l10n = AppLocalizations.of(context);
-    final picked = await _sheet(
+    final picked = await _sheet<Specialty>(
       title: l10n.specialtiesTitle,
       anyLabel: l10n.allSpecialties,
-      current: _specialtyId,
-      options: [for (final i in items) (i.id, i.name)],
+      currentValue: _specialtyId,
+      items: items,
+      valueOf: (specialty) => specialty.id,
+      labelOf: (specialty) => specialty.name,
     );
     if (picked == null || !mounted) return;
-    setState(() => _specialtyId = picked.isEmpty ? null : picked);
+    setState(() => _specialtyId = picked.item?.id);
   }
 
-  Future<void> _pickRegion(List<String> regions) async {
+  /// The governorates come from the API, so the sheet reads the provider itself: it fills in when
+  /// the list arrives instead of opening empty, which is what the old one did.
+  Future<void> _pickRegion() async {
     final l10n = AppLocalizations.of(context);
-    final picked = await _sheet(
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final picked = await _asyncSheet<SearchArea>(
       title: l10n.regionLabel,
       anyLabel: l10n.allRegions,
-      current: _region,
-      options: [for (final r in regions) (r, r)],
+      currentValue: _region,
+      items: (ref) => ref.watch(searchAreasProvider),
+      valueOf: (area) => area.value,
+      labelOf: (area) => area.label(english: english),
+      onRetry: (ref) => ref.invalidate(searchAreasProvider),
     );
     if (picked == null || !mounted) return;
-    setState(() => _region = picked.isEmpty ? null : picked);
+    final area = picked.item;
+    setState(() {
+      if (area?.value != _region) {
+        _city = null;
+        _cityLabel = null;
+        _areas = const [];
+      }
+      _region = area?.value;
+      _regionLabel = area?.label(english: english);
+      _areas = area?.cities ?? const [];
+    });
   }
 
-  /// A bottom sheet of choices; '' means "any", null means dismissed.
-  Future<String?> _sheet({
+  /// The areas inside the chosen governorate: the city or markaz the patient knows by name.
+  Future<void> _pickCity() async {
+    final l10n = AppLocalizations.of(context);
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final picked = await _sheet<SearchAreaCity>(
+      title: l10n.cityLabel,
+      anyLabel: l10n.allCities,
+      currentValue: _city,
+      items: _areas,
+      valueOf: (city) => city.value,
+      labelOf: (city) => city.label(english: english),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _city = picked.item?.value;
+      _cityLabel = picked.item?.label(english: english);
+    });
+  }
+
+  /// A bottom sheet of choices. A null result means the patient closed it; [_Pick.item] is null
+  /// when they chose the "any" row.
+  Future<_Pick<T>?> _sheet<T>({
     required String title,
     required String anyLabel,
-    required String? current,
-    required List<(String, String)> options,
+    required String? currentValue,
+    required List<T> items,
+    required String Function(T item) valueOf,
+    required String Function(T item) labelOf,
   }) {
-    return showModalBottomSheet<String>(
+    return showModalBottomSheet<_Pick<T>>(
       context: context,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            ListTile(
-              title: Text(anyLabel),
-              selected: current == null,
-              onTap: () => Navigator.of(context).pop(''),
-            ),
-            for (final o in options)
-              ListTile(
-                key: Key('pick-${o.$1}'),
-                title: Text(o.$2),
-                selected: current == o.$1,
-                onTap: () => Navigator.of(context).pop(o.$1),
-              ),
-          ],
-        ),
+      isScrollControlled: true,
+      builder: (context) => _SheetBody<T>(
+        title: title,
+        anyLabel: anyLabel,
+        currentValue: currentValue,
+        items: items,
+        valueOf: valueOf,
+        labelOf: labelOf,
+      ),
+    );
+  }
+
+  /// The same sheet, for a list the API is still answering: it shows the spinner and the retry
+  /// inside itself and fills in the choices the moment they arrive.
+  Future<_Pick<T>?> _asyncSheet<T>({
+    required String title,
+    required String anyLabel,
+    required String? currentValue,
+    required AsyncValue<List<T>> Function(WidgetRef ref) items,
+    required String Function(T item) valueOf,
+    required String Function(T item) labelOf,
+    required void Function(WidgetRef ref) onRetry,
+  }) {
+    return showModalBottomSheet<_Pick<T>>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => Consumer(
+        builder: (context, ref, _) {
+          final choices = items(ref);
+          return _SheetBody<T>(
+            title: title,
+            anyLabel: anyLabel,
+            currentValue: currentValue,
+            items: choices.value,
+            loading: choices.isLoading && !choices.hasValue,
+            error: choices.hasError ? choices.error : null,
+            onRetry: () => onRetry(ref),
+            valueOf: valueOf,
+            labelOf: labelOf,
+          );
+        },
       ),
     );
   }
@@ -122,6 +194,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final multiBranch = ref.watch(
       featuresProvider.select((f) => f.multiBranch),
     );
+    // The governorate and the areas inside it were named by the picker from the API's own list,
+    // so nothing about them is written into the app and the home screen asks the API nothing
+    // until a filter is opened.
     // What the two filters currently say, before the layout decides whether
     // they fit side by side.
     final specialtyLabel =
@@ -130,12 +205,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             .firstOrNull
             ?.name ??
         l10n.allSpecialties;
-    final regionLabel = _region ?? l10n.allRegions;
+    final regionLabel = _regionLabel ?? l10n.allRegions;
+    final cityLabelText = _cityLabel ?? l10n.allCities;
     ref.listen(
       localeProvider,
       (_, _) => setState(() {
         _specialtyId = null;
         _region = null;
+        _regionLabel = null;
+        _areas = const [];
+        _city = null;
+        _cityLabel = null;
       }),
     );
     return Scaffold(
@@ -236,8 +316,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     key: const Key('regionSelector'),
                     icon: Icons.place_outlined,
                     label: regionLabel,
-                    onTap: () =>
-                        _pickRegion(ref.read(regionsProvider).value ?? []),
+                    onTap: _pickRegion,
                   );
                   final half = (constraints.maxWidth - AppSpacing.md) / 2;
                   if (_selectorLabelFits(context, specialtyLabel, half) &&
@@ -259,6 +338,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   );
                 },
               ),
+              // The areas inside the chosen governorate: the town or markaz a patient
+              // knows their way around, so the search can be narrowed past the province.
+              if (multiBranch && _areas.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
+                  child: _Selector(
+                    key: const Key('citySelector'),
+                    icon: Icons.location_city_outlined,
+                    label: cityLabelText,
+                    onTap: _pickCity,
+                  ),
+                ),
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 height: specialtyStrip,
@@ -516,4 +607,85 @@ class _Selector extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The inside of a picker sheet: the title, the "any" row and one row per choice, scrolling
+/// inside a capped height so a list of governorates never runs off the screen.
+class _SheetBody<T> extends StatelessWidget {
+  const _SheetBody({
+    required this.title,
+    required this.anyLabel,
+    required this.currentValue,
+    required this.items,
+    required this.valueOf,
+    required this.labelOf,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+  });
+
+  final String title;
+  final String anyLabel;
+  final String? currentValue;
+  final List<T>? items;
+  final String Function(T item) valueOf;
+  final String Function(T item) labelOf;
+  final bool loading;
+  final Object? error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = items;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.all(AppSpacing.xl),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (error != null)
+              ErrorView(error: error!, onRetry: onRetry)
+            else
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    ListTile(
+                      key: const Key('pick-any'),
+                      title: Text(anyLabel),
+                      selected: currentValue == null,
+                      onTap: () => Navigator.of(context).pop(_Pick<T>(null)),
+                    ),
+                    for (final item in choices ?? const [])
+                      ListTile(
+                        key: Key('pick-${valueOf(item)}'),
+                        title: Text(labelOf(item)),
+                        selected: currentValue == valueOf(item),
+                        onTap: () =>
+                            Navigator.of(context).pop(_Pick<T>(item)),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a picker sheet returns: [item] is the chosen entry, or null for the "any" row.
+class _Pick<T> {
+  const _Pick(this.item);
+
+  final T? item;
 }
