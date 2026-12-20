@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/core/router/app_router.dart';
 
+import '../support/hidden_price_doctors.dart';
 import '../support/pump_app.dart';
 
 /// Home, doctors list, first doctor, first slot, then the confirm screen.
@@ -66,14 +67,23 @@ void main() {
     await pumpMoonlight(tester, phase2: true);
     expect(find.byKey(const Key('offersStrip')), findsOneWidget);
     await _toConfirm(tester);
-    await _scrollTo(tester, const Key('couponField'));
-    expect(find.byKey(const Key('couponField')), findsOneWidget);
+    // His rule (20 Dec): this doctor's price shows, so the price card is there
+    // and the coupon box is not built at all.
+    await _scrollTo(tester, const Key('priceSummary'));
+    expect(find.byKey(const Key('priceSummary')), findsOneWidget);
+    expect(find.byKey(const Key('couponField')), findsNothing);
   });
 
   testWidgets('coupon: valid code applies, expired code explains why', (
     tester,
   ) async {
-    await pumpMoonlight(tester, phase2: true);
+    // The box is kept only where the doctor hides the price, so this test books
+    // with a doctor whose prices the API leaves out.
+    await pumpMoonlight(
+      tester,
+      phase2: true,
+      overrides: [hiddenPriceDoctors()],
+    );
     await _signInFromAppointments(tester);
     await _toConfirm(tester);
 

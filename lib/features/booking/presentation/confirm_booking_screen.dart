@@ -574,7 +574,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
               ),
             ),
           ],
-          if (features.promotions) ...[
+          // His rule (20 Dec): the coupon box is hidden for now wherever the price
+          // shows, and stays only where the doctor hides the price, where a code
+          // can say no more than "discount applied" and no amount.
+          if (features.promotions && price == null) ...[
             const SizedBox(height: 20),
             CouponField(
               doctorId: doctor.id,

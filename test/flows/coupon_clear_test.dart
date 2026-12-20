@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonlight/core/router/app_router.dart';
 
+import '../support/hidden_price_doctors.dart';
 import '../support/pump_app.dart';
 
 /// Home, doctors list, first doctor, first slot, then the confirm screen.
@@ -31,7 +32,12 @@ void main() {
   testWidgets('a coupon code can be emptied with one tap and replaced (P-02)', (
     tester,
   ) async {
-    await pumpMoonlight(tester, phase2: true);
+    // The coupon box is kept only where the doctor hides the price.
+    await pumpMoonlight(
+      tester,
+      phase2: true,
+      overrides: [hiddenPriceDoctors()],
+    );
     await tester.tap(find.byIcon(Icons.event_note_outlined));
     await tester.pumpAndSettle();
     await signInViaUi(tester);
