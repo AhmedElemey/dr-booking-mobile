@@ -52,3 +52,47 @@ class PlaceGovernorate {
         ],
       );
 }
+
+/// The platform's place list as name lookups: the search filters on the clinic's own text
+/// (`Cairo`), while the patient reads the name in their language. A value the list does not know
+/// stays as it is, so a clinic whose text was typed by hand still shows something.
+class PlaceNames {
+  const PlaceNames(this._governorates, this._cities);
+
+  factory PlaceNames.from(List<PlaceGovernorate> governorates) {
+    final byGovernorate = <String, PlaceGovernorate>{};
+    final byCity = <String, PlaceCity>{};
+    for (final governorate in governorates) {
+      for (final key in _keys(governorate.nameAr, governorate.nameEn)) {
+        byGovernorate.putIfAbsent(key, () => governorate);
+      }
+      for (final city in governorate.cities) {
+        for (final key in _keys(city.nameAr, city.nameEn)) {
+          byCity.putIfAbsent(key, () => city);
+        }
+      }
+    }
+    return PlaceNames(byGovernorate, byCity);
+  }
+
+  static const empty = PlaceNames({}, {});
+
+  final Map<String, PlaceGovernorate> _governorates;
+  final Map<String, PlaceCity> _cities;
+
+  static Iterable<String> _keys(String nameAr, String nameEn) => [
+    nameAr.trim().toLowerCase(),
+    nameEn.trim().toLowerCase(),
+  ].where((key) => key.isNotEmpty);
+
+  PlaceGovernorate? governorate(String value) =>
+      _governorates[value.trim().toLowerCase()];
+
+  PlaceCity? city(String value) => _cities[value.trim().toLowerCase()];
+
+  /// The name of a governorate or a city as the patient reads it, or null when the platform's
+  /// list does not know the value.
+  String? label(String value, {required bool english}) =>
+      governorate(value)?.label(english: english) ??
+      city(value)?.label(english: english);
+}
