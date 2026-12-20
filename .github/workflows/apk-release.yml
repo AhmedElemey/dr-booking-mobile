@@ -4,13 +4,17 @@ name: Release dev APK
 # from a plain link instead of a signed-in CI artifact download. Also builds a
 # release APK split per ABI, which is the one to put on a phone: the debug APK
 # carries the JIT kernel, the debug engine and three ABIs, so it is ~177 MB.
-# Started by hand from the Actions tab; the release is created on the commit it
-# built, tagged dev-apk-<date>-<shortsha>, with the APKs attached unmodified.
+# Started by hand from the Actions tab, never automatically; the release is created on
+# the commit it built, tagged dev-apk-<date>-<shortsha> on main and
+# dev-apk-branch-<shortsha> on a branch, with the APKs attached unmodified. A branch
+# build exists so a fix can be installed and tested before it reaches main; it is
+# always a pre-release and never the Latest release.
 on:
+  # Manual only. Nothing here runs on a push, a pull request or a schedule.
   workflow_dispatch:
     inputs:
       commit:
-        description: Commit to build and publish (empty means main's head)
+        description: Commit to build and publish (empty means the ref's head)
         required: false
         default: ""
       publish:
@@ -33,13 +37,53 @@ jobs:
         with:
           ref: ${{ inputs.commit != '' && inputs.commit || github.sha }}
           fetch-depth: 0
-      - name: Refuse a commit that is not on main
+      # The commit has to be on a branch of this repository: main, or a branch when a commit
+      # is named so a fix can be tested before it merges. A fork never reaches this workflow,
+      # since a dispatch runs only for refs of this repository; the ancestry check is what
+      # keeps a detached or foreign commit out, and it names the branch for the release title.
+      #
+      # main is resolved first: a commit on main is a main build whatever else contains it.
+      # Only a commit that is not on main takes the branch it was dispatched from, or else the
+      # first other branch that contains it.
+      - name: Refuse a commit that is on no branch of this repository
+        env:
+          COMMIT_INPUT: ${{ inputs.commit }}
         run: |
-          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          git merge-base --is-ancestor HEAD origin/main || {
-            echo "HEAD $(git rev-parse --short=7 HEAD) is not on main; refusing to publish."
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+            echo "::error::This workflow builds only from a manual dispatch; refusing to run on $GITHUB_EVENT_NAME."
             exit 1
-          }
+          fi
+          git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+          head_sha="$(git rev-parse HEAD)"
+          short="$(git rev-parse --short=7 HEAD)"
+          if git merge-base --is-ancestor "$head_sha" refs/remotes/origin/main; then
+            branch="main"
+          elif [ -z "$COMMIT_INPUT" ]; then
+            # No commit named: the branch that was dispatched is the branch being built.
+            if [ "${GITHUB_REF_TYPE:-}" != "branch" ] || [ -z "${GITHUB_REF_NAME:-}" ]; then
+              echo "::error::Dispatch a branch (or name a commit that is on one); $GITHUB_REF is not a branch."
+              exit 1
+            fi
+            branch="$GITHUB_REF_NAME"
+          else
+            # A commit named from a branch that is not main: the branch that contains it.
+            branch=""
+            # origin/HEAD is a symbolic pointer, and main was already ruled out above.
+            for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v -e '/HEAD$' -e '/main$'); do
+              if git merge-base --is-ancestor "$head_sha" "$ref"; then
+                branch="${ref#refs/remotes/origin/}"
+                break
+              fi
+            done
+          fi
+          if [ -z "$branch" ]; then
+            echo "::error::HEAD ${short} is on no branch of this repository; refusing to publish."
+            exit 1
+          fi
+          echo "HEAD ${short} is on ${branch}."
+          echo "BUILD_BRANCH=${branch}" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -176,13 +220,25 @@ jobs:
           set -euo pipefail
           sha="$(git rev-parse --short=7 HEAD)"
           day="$(date -u +%Y-%m-%d)"
-          tag="dev-apk-${day}-${sha}"
+          # main keeps its dated tag; a branch names the branch and the commit, so a build
+          # from a branch can never be mistaken for a main build.
+          if [ "${BUILD_BRANCH}" = "main" ]; then
+            tag="dev-apk-${day}-${sha}"
+            title="Dev APK ${day} (${sha})"
+            from="main"
+          else
+            tag="dev-apk-branch-${sha}"
+            title="Dev APK branch ${BUILD_BRANCH} (${sha})"
+            from="branch ${BUILD_BRANCH}"
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "A release for $tag already exists; nothing to publish."
             exit 1
           fi
+          # Always a pre-release, never the Latest release: a branch build is for testing.
           gh release create "$tag" \
             --prerelease \
-            --title "Dev APK ${day} (${sha})" \
-            --notes "Debug dev build and release dev builds (one APK per ABI, arm64-v8a is the one for a phone), against the test backend, built by CI from ${sha}." \
+            --latest=false \
+            --title "$title" \
+            --notes "Debug dev build and release dev builds (one APK per ABI, arm64-v8a is the one for a phone), against the test backend, built by CI from ${sha} on ${from}." \
             build/app/outputs/flutter-apk/*.apk
