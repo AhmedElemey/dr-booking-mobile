@@ -457,11 +457,13 @@ class MockApiAdapter implements HttpClientAdapter {
         ],
       );
     }
+    // The clinic's own text, in English whatever the UI language is: the real API returns the
+    // stored value, and the app names it from the place list below.
     if (method == 'GET' && path == '/regions') {
-      return (200, [lang == 'en' ? 'Cairo' : 'القاهرة']);
+      return (200, ['Cairo']);
     }
     if (method == 'GET' && path == '/cities') {
-      return (200, [lang == 'en' ? 'Cairo' : 'القاهرة']);
+      return (200, ['Cairo']);
     }
     // The platform's place list (item 13): two governorates are enough for the demo, and the
     // profile and the search read the same rows the real API serves.
@@ -676,10 +678,12 @@ class MockApiAdapter implements HttpClientAdapter {
   Map<String, dynamic> _search(Map<String, dynamic> q, String lang) {
     final text = '${q['q'] ?? ''}'.trim().toLowerCase();
     final city = q['city'];
+    final region = q['region'];
     final matches = [
       for (var i = 0; i < _doctors.length; i++)
         if ((q['specialtyId'] == null ||
                 q['specialtyId'] == _doctors[i].specialtyId) &&
+            (region == null || region == 'Cairo' || region == 'القاهرة') &&
             (city == null || city == 'Cairo' || city == 'القاهرة') &&
             (q['insuranceProviderId'] == null ||
                 (mockDoctorInsurers[_doctors[i].id] ?? const []).contains(
