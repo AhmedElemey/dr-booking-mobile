@@ -219,7 +219,9 @@ class _EntryCard extends ConsumerWidget {
                 ),
                 const Spacer(),
                 Text(
-                  DateFormat.yMMMd(locale).format(entry.createdAt),
+                  // The clinic writes the day in UTC; the patient reads it in the day they live in, which is the
+                  // day the website shows them (Ahmed, Dec 20, 2026).
+                  DateFormat.yMMMd(locale).format(entry.createdAt.toLocal()),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -269,11 +271,11 @@ class _AttachmentButtonState extends ConsumerState<_AttachmentButton> {
       final result = await ref
           .read(recordsRepositoryProvider)
           .downloadAttachment(widget.entry.id);
-      final file = result.toNullable();
-      if (file == null) {
+      final attachment = result.toNullable();
+      if (attachment == null) {
         failed = true;
       } else {
-        failed = !await ref.read(fileOpenerProvider)(file);
+        failed = !await ref.read(attachmentOpenerProvider)(attachment);
       }
     } catch (_) {
       failed = true;

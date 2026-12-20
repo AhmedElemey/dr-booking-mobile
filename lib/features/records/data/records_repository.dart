@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,17 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/network/failure.dart';
 
-import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
-
 import '../domain/patient_records.dart';
+import '../domain/record_attachment.dart';
+
+import 'attachment_opener.dart';
 
 class RecordsRepository {
-  RecordsRepository(this._dio, {Future<Directory> Function()? tempDir})
-    : _tempDir = tempDir ?? getTemporaryDirectory;
+  RecordsRepository(this._dio);
 
   final Dio _dio;
-  final Future<Directory> Function() _tempDir;
 
   /// The signed-in patient's records, or a family member's.
   ApiResult<PatientRecords> mine({String? familyMemberId}) =>
@@ -29,29 +27,29 @@ class RecordsRepository {
       });
 
   /// Downloads a record's attachment with the authenticated client (the
-  /// endpoint needs the bearer token) into the temp folder and returns the file.
-  ApiResult<File> downloadAttachment(String recordId) => guardApi(() async {
-    final response = await _dio.get<List<int>>(
-      '/me/records/${Uri.encodeComponent(recordId)}/attachment',
-      options: Options(responseType: ResponseType.bytes),
-    );
-    final bytes = response.data;
-    if (bytes == null || bytes.isEmpty) {
-      throw const Failure(code: 'NOT_FOUND');
-    }
-    final name = attachmentFileName(
-      contentDisposition: response.headers.value('content-disposition'),
-      contentType: response.headers.value('content-type'),
-    );
-    final root = await _tempDir();
-    final dir = Directory(
-      '${root.path}/attachments/${_safeName(recordId, 'record')}',
-    );
-    await dir.create(recursive: true);
-    final file = File('${dir.path}/$name');
-    await file.writeAsBytes(bytes, flush: true);
-    return file;
-  });
+  /// endpoint needs the bearer token) and hands back its bytes, its name and
+  /// its type. The file itself is the platform's business: the browser has
+  /// nothing to write to (Ahmed, Dec 20, 2026).
+  ApiResult<RecordAttachment> downloadAttachment(String recordId) =>
+      guardApi(() async {
+        final response = await _dio.get<List<int>>(
+          '/me/records/${Uri.encodeComponent(recordId)}/attachment',
+          options: Options(responseType: ResponseType.bytes),
+        );
+        final bytes = response.data;
+        if (bytes == null || bytes.isEmpty) {
+          throw const Failure(code: 'NOT_FOUND');
+        }
+        final contentType = response.headers.value('content-type') ?? '';
+        return RecordAttachment(
+          bytes: Uint8List.fromList(bytes),
+          fileName: attachmentFileName(
+            contentDisposition: response.headers.value('content-disposition'),
+            contentType: contentType,
+          ),
+          contentType: contentType,
+        );
+      });
 }
 
 const _extensions = {
@@ -87,14 +85,11 @@ String attachmentFileName({String? contentDisposition, String? contentType}) {
   return extension == null ? 'attachment' : 'attachment.$extension';
 }
 
-/// Opens a downloaded file with the system viewer; false when nothing can.
-typedef FileOpener = Future<bool> Function(File file);
-
-final fileOpenerProvider = Provider<FileOpener>(
-  (ref) => (file) async {
-    final result = await OpenFilex.open(file.path);
-    return result.type == ResultType.done;
-  },
+/// Opens a downloaded attachment the way this platform can; false when it
+/// could not be opened. The phone hands a temp file to the system viewer, the
+/// browser shows a blob URL (Ahmed, Dec 20, 2026).
+final attachmentOpenerProvider = Provider<AttachmentOpener>(
+  (ref) => createAttachmentOpener(),
 );
 
 final recordsRepositoryProvider = Provider<RecordsRepository>(

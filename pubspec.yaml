@@ -44,6 +44,9 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   cached_network_image: ^4.0.5
   url_launcher: ^6.3.3
+  # The browser has no file system: a record attachment is opened from a blob URL
+  # there, which is what package:web builds (Ahmed, Dec 20, 2026).
+  web: ^1.1.2
   shared_preferences: ^2.5.6
   open_filex: ^5.0.0
   path_provider: ^2.1.6

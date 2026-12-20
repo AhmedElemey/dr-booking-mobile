@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
@@ -297,10 +296,6 @@ void main() {
   });
 
   group('attachment download', () {
-    late Directory temp;
-    setUp(() => temp = Directory.systemTemp.createTempSync('attach_'));
-    tearDown(() => temp.deleteSync(recursive: true));
-
     ResponseBody bytes(
       List<int> data,
       Map<String, String> headers, {
@@ -314,7 +309,7 @@ void main() {
     );
 
     test(
-      'uses the authorized endpoint and writes a file named by the server',
+      'uses the authorized endpoint and names the file as the server did',
       () async {
         final adapter = FakeAdapter(
           (_) => bytes(utf8.encode('%PDF-1.4'), {
@@ -322,17 +317,15 @@ void main() {
             'content-disposition': 'attachment; filename="../x-ray 1.pdf"',
           }),
         );
-        final repo = RecordsRepository(
-          testDio(adapter),
-          tempDir: () async => temp,
-        );
-        final file = (await repo.downloadAttachment('rec-3')).toNullable()!;
+        final repo = RecordsRepository(testDio(adapter));
+        final result = await repo.downloadAttachment('rec-3');
+        final attachment = result.toNullable()!;
         expect(adapter.requests.single.method, 'GET');
         expect(adapter.requests.single.path, '/me/records/rec-3/attachment');
         expect(adapter.requests.single.responseType, ResponseType.bytes);
-        expect(file.path.startsWith(temp.path), isTrue);
-        expect(file.path.endsWith('/x-ray_1.pdf'), isTrue);
-        expect(file.readAsStringSync(), '%PDF-1.4');
+        expect(attachment.fileName, 'x-ray_1.pdf');
+        expect(attachment.contentType, 'application/pdf');
+        expect(utf8.decode(attachment.bytes), '%PDF-1.4');
       },
     );
 
@@ -341,20 +334,17 @@ void main() {
         testDio(
           FakeAdapter((_) => bytes([1, 2, 3], {'content-type': 'image/png'})),
         ),
-        tempDir: () async => temp,
       );
-      final file = (await repo.downloadAttachment('r1')).toNullable()!;
-      expect(file.path.endsWith('/attachment.png'), isTrue);
+      final attachment = (await repo.downloadAttachment('r1')).toNullable()!;
+      expect(attachment.fileName, 'attachment.png');
     });
 
-    test('a refused download is a Failure, not a file', () async {
+    test('a refused download is a Failure, not an attachment', () async {
       final repo = RecordsRepository(
         testDio(FakeAdapter((_) => problem('NOT_FOUND', 404))),
-        tempDir: () async => temp,
       );
       final result = await repo.downloadAttachment('missing');
-      expect(result.fold((f) => f.code, (_) => 'file'), 'NOT_FOUND');
-      expect(Directory('${temp.path}/attachments').existsSync(), isFalse);
+      expect(result.fold((f) => f.code, (_) => 'attachment'), 'NOT_FOUND');
     });
 
     test('file names are sanitised', () {
