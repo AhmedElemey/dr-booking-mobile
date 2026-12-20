@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/doctor/domain/doctor.dart';
+import '../../features/profile/presentation/place_labels.dart';
 import '../../core/theme/app_tokens.dart';
-import '../../core/format/display_labels.dart';
 import 'clinic_chip.dart';
 import 'doctor_avatar.dart';
 import 'pill.dart';
@@ -91,7 +91,11 @@ class DoctorCard extends ConsumerWidget {
                             name: doctor.clinic!.name,
                             subtitle: doctor.clinic!.city == null
                                 ? null
-                                : cityLabel(doctor.clinic!.city!, l10n),
+                                : placeLabel(
+                                    context,
+                                    ref,
+                                    doctor.clinic!.city!,
+                                  ),
                           ),
                         ],
                         // A doctor who hides his prices leaves the fee out, and
