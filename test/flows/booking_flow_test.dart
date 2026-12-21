@@ -38,7 +38,7 @@ void main() {
     await _openFirstSlotOfDoctor(tester);
 
     // A guest gets all the way to the confirm step...
-    expect(find.text('Confirm booking'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Confirm booking'), findsOneWidget);
     expect(find.text('Pay at the clinic'), findsOneWidget);
     expect(find.text('Dr. Mona Hassan'), findsWidgets);
     expect(find.text('Step 3 of 3'), findsOneWidget);

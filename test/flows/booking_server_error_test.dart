@@ -82,7 +82,7 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     expect(find.byKey(const Key('bookingFailureBanner')), findsOneWidget);
     // They are still on the confirm step and no booking was made.
-    expect(find.text('Confirm booking'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Confirm booking'), findsOneWidget);
     expect(find.text('You are booked!'), findsNothing);
 
     // Trying again re-sends the same request.

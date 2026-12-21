@@ -11,6 +11,7 @@ class ClinicFeatures {
     required this.multiBranch,
     required this.videoConsultation,
     required this.waitingList,
+    required this.manualReview,
     required this.familyAccounts,
     required this.whatsappReminders,
     required this.onlinePayments,
@@ -34,6 +35,7 @@ class ClinicFeatures {
   final bool multiBranch;
   final bool videoConsultation;
   final bool waitingList;
+  final bool manualReview;
   final bool familyAccounts;
   final bool whatsappReminders;
   final bool onlinePayments;
@@ -89,6 +91,7 @@ class ClinicFeatures {
       multiBranch: pick('multiBranch', defaults.multiBranch),
       videoConsultation: pick('videoConsultation', defaults.videoConsultation),
       waitingList: pick('waitingList', defaults.waitingList),
+      manualReview: pick('manualReview', defaults.manualReview),
       familyAccounts: pick('familyAccounts', defaults.familyAccounts),
       whatsappReminders: pick('whatsappReminders', defaults.whatsappReminders),
       onlinePayments: pick('onlinePayments', defaults.onlinePayments),
@@ -117,6 +120,7 @@ class ClinicFeatures {
     'multiBranch': multiBranch,
     'videoConsultation': videoConsultation,
     'waitingList': waitingList,
+    'manualReview': manualReview,
     'familyAccounts': familyAccounts,
     'whatsappReminders': whatsappReminders,
     'onlinePayments': onlinePayments,
@@ -141,6 +145,7 @@ class ClinicFeatures {
     bool? multiBranch,
     bool? videoConsultation,
     bool? waitingList,
+    bool? manualReview,
     bool? familyAccounts,
     bool? whatsappReminders,
     bool? onlinePayments,
@@ -163,6 +168,7 @@ class ClinicFeatures {
     multiBranch: multiBranch ?? this.multiBranch,
     videoConsultation: videoConsultation ?? this.videoConsultation,
     waitingList: waitingList ?? this.waitingList,
+    manualReview: manualReview ?? this.manualReview,
     familyAccounts: familyAccounts ?? this.familyAccounts,
     whatsappReminders: whatsappReminders ?? this.whatsappReminders,
     onlinePayments: onlinePayments ?? this.onlinePayments,
@@ -189,6 +195,7 @@ class ClinicFeatures {
       other.multiBranch == multiBranch &&
       other.videoConsultation == videoConsultation &&
       other.waitingList == waitingList &&
+      other.manualReview == manualReview &&
       other.familyAccounts == familyAccounts &&
       other.whatsappReminders == whatsappReminders &&
       other.onlinePayments == onlinePayments &&
@@ -213,6 +220,7 @@ class ClinicFeatures {
     multiBranch,
     videoConsultation,
     waitingList,
+    manualReview,
     familyAccounts,
     whatsappReminders,
     onlinePayments,
