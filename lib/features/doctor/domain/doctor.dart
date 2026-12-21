@@ -20,6 +20,7 @@ class Doctor {
     this.offersVideo = false,
     this.rating,
     this.insuranceProviders = const [],
+    this.verified = false,
   });
 
   final String id;
@@ -37,6 +38,11 @@ class Doctor {
   final bool offersVideo;
   final DoctorRating? rating;
   final List<InsuranceProvider> insuranceProviders;
+
+  /// Doctor verification: the platform checked his syndicate number and card.
+  /// The API answers false whenever the clinic's switch is off, and drops it
+  /// by itself when his name, number or card changes after an approval.
+  final bool verified;
 
   factory Doctor.fromJson(Map<String, dynamic> json) {
     final specialty = json['specialty'];
@@ -61,6 +67,7 @@ class Doctor {
       ],
       offersVideo: json['offersVideo'] == true,
       rating: DoctorRating.fromJson(json['rating']),
+      verified: json['verified'] == true,
       insuranceProviders: [
         if (json['insuranceProviders'] is List)
           for (final p in json['insuranceProviders'] as List)

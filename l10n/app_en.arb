@@ -692,5 +692,6 @@
   "reportDetailsHint": "Up to 1000 characters. Required when you pick «Something else».",
   "reportDetailsRequired": "Write what happened when you pick «Something else».",
   "reportSend": "Send the report",
-  "reportThanks": "We received your report. Thank you."
+  "reportThanks": "We received your report. Thank you.",
+  "doctorVerified": "Verified"
 }

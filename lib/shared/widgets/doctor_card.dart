@@ -67,7 +67,9 @@ class DoctorCard extends ConsumerWidget {
                         // The list mixes doctors from different clinics, so the card follows the
                         // doctor's own answer: the API leaves rating and offersVideo out when that
                         // clinic has the switch off.
-                        if (doctor.rating != null || doctor.offersVideo) ...[
+                        if (doctor.rating != null ||
+                            doctor.offersVideo ||
+                            doctor.verified) ...[
                           const SizedBox(height: 6),
                           Wrap(
                             spacing: 8,
@@ -81,6 +83,12 @@ class DoctorCard extends ConsumerWidget {
                                   key: const Key('videoBadge'),
                                   label: l10n.videoBadge,
                                   icon: Icons.videocam_outlined,
+                                ),
+                              if (doctor.verified)
+                                Pill(
+                                  key: const Key('verifiedBadge'),
+                                  label: l10n.doctorVerified,
+                                  icon: Icons.verified_outlined,
                                 ),
                             ],
                           ),

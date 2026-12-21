@@ -511,5 +511,6 @@
   "reportDetailsHint": "١٠٠٠ حرف على الأكثر. مطلوب لو اخترت «حاجة تانية».",
   "reportDetailsRequired": "اكتب اللي حصل لما تختار «حاجة تانية».",
   "reportSend": "ابعت البلاغ",
-  "reportThanks": "وصلنا بلاغك، شكرًا."
+  "reportThanks": "وصلنا بلاغك، شكرًا.",
+  "doctorVerified": "موثّق"
 }
