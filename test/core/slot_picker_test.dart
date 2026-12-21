@@ -172,7 +172,10 @@ void main() {
         ),
       ],
       closedDays: const [
-        ClosedDay(date: '2026-11-06', reason: ClosedDayReason.doctorLeave),
+        ClosedDay(
+          date: '2026-11-06',
+          reason: ClosedDayReason.doctorLeave,
+        ),
       ],
       windowStart: DateTime(2026, 11, 2),
       windowEnd: DateTime(2026, 11, 8),

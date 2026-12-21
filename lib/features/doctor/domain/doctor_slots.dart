@@ -51,7 +51,14 @@ class ClosedDate {
 }
 
 /// Why a day in the asked window has no open slot, from the API's `closedDays`.
-enum ClosedDayReason { holiday, weeklyClosed, doctorLeave, full, notPublished, unknown }
+enum ClosedDayReason {
+  holiday,
+  weeklyClosed,
+  doctorLeave,
+  full,
+  notPublished,
+  unknown,
+}
 
 /// A day with no open slot and the reason the clinic gave for it.
 class ClosedDay {
