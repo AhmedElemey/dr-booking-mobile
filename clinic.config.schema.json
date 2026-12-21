@@ -106,8 +106,8 @@
         "reviews",
         "promotions",
         "recallCampaigns",
-        "reports",
-        "clinicReports"],
+        "reports", "clinicReports", "noShowRule"
+      ],
       "properties": {
         "clinicReports": { "type": "boolean" },
         "mobileApp": { "type": "boolean" },
@@ -130,7 +130,8 @@
         "reviews": { "type": "boolean" },
         "promotions": { "type": "boolean" },
         "recallCampaigns": { "type": "boolean" },
-        "reports": { "type": "boolean" }
+        "reports": { "type": "boolean" },
+        "noShowRule": { "type": "boolean" }
       }
     }
   }
