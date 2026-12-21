@@ -22,6 +22,10 @@ extension FailureMessage on AppLocalizations {
             : errFeatureDisabled,
       'NOT_FOUND' => errNotFound,
       'SLOT_TAKEN' => errSlotTaken,
+      // A time that has gone is not a time somebody took: the patient is told to
+      // pick a later one, and a slot of another doctor names the doctor.
+      'SLOT_IN_PAST' => errSlotInPast,
+      'SLOT_OTHER_DOCTOR' => errSlotOtherDoctor,
       'SLOT_UNAVAILABLE' => errSlotUnavailable,
       'CANCEL_WINDOW_PASSED' => errCancelWindow,
       'INVALID_TRANSITION' => errInvalidTransition,
