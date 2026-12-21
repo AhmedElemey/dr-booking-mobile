@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/format/clinic_time.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
-import '../../../core/format/display_labels.dart';
 import '../../../shared/widgets/booking_step_header.dart';
 import '../../../shared/widgets/slots_pane.dart';
 import '../../doctor/domain/doctor_slots.dart';
 import '../../doctor/presentation/doctor_providers.dart';
+import '../../profile/presentation/place_labels.dart';
 import '../../waiting_list/presentation/join_waiting_list.dart';
 import '../domain/booking_draft.dart';
 import 'booking_providers.dart';
@@ -106,7 +106,7 @@ class _PickSlotScreenState extends ConsumerState<PickSlotScreen> {
                 clinicName: doctor.clinic?.name,
                 clinicSubtitle: doctor.clinic?.city == null
                     ? null
-                    : cityLabel(doctor.clinic!.city!, l10n),
+                    : placeLabel(context, ref, doctor.clinic!.city!),
               ),
             ),
       ),

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/booking_step_header.dart';
 import '../../../shared/widgets/clinic_chip.dart';
+import '../../profile/presentation/place_labels.dart';
 import 'booking_limits.dart';
 
 import '../../../core/format/arabic_digits.dart';
-import '../../../core/format/display_labels.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -328,7 +328,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
           clinicName: draft.doctor.clinic?.name,
           clinicSubtitle: draft.doctor.clinic?.city == null
               ? null
-              : cityLabel(draft.doctor.clinic!.city!, l10n),
+              : placeLabel(context, ref, draft.doctor.clinic!.city!),
         ),
         leading: BackButton(
           key: const Key('confirmBack'),

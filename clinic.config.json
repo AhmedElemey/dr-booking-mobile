@@ -16,6 +16,7 @@
   },
   "console": { "url": "", "clinicId": "" },
   "features": {
+    "clinicReports": false,
     "mobileApp": true,
     "website": true,
     "guestBrowsing": true,
@@ -31,12 +32,15 @@
     "onlinePayments": false,
     "insurance": false,
     "holidayCalendar": false,
+    "doctorLeave": false,
     "workingHoursTemplates": false,
     "patientRecords": false,
     "doctorVerification": false,
     "reviews": false,
     "promotions": false,
     "recallCampaigns": false,
-    "reports": false
+    "reports": false,
+    "noShowRule": false,
+    "partialRefund": false
   }
 }
