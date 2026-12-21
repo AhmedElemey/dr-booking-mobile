@@ -13,9 +13,8 @@ import '../../../shared/widgets/doctor_card.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/paged_list_view.dart';
 import '../../doctor/domain/doctor.dart';
-import '../../profile/data/places_repository.dart';
-import '../../profile/domain/place.dart';
 import '../domain/doctor_query.dart';
+import '../domain/search_area.dart';
 import '../domain/specialty.dart';
 import 'search_providers.dart';
 
@@ -137,21 +136,12 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     _applyQuery(_query.copyWith(specialtyId: () => picked));
   }
 
-  /// The governorate named in the patient's language: the platform's place list is the source, and
-  /// a name the list does not know falls back to the label map the app shipped with.
-  String _regionLabel(
-    BuildContext context,
-    String region,
-    AppLocalizations l10n,
-  ) {
-    final english = Localizations.localeOf(context).languageCode == 'en';
-    final places = ref.read(placesProvider).value ?? const <PlaceGovernorate>[];
-    final match = places.where((one) => one.matchesRegion(region)).firstOrNull;
-    return match?.label(english: english) ?? cityLabel(region, l10n);
-  }
-
-  Future<void> _pickRegion(List<String> regions) async {
+  /// The governorates and the areas inside them, named in the patient's language: both come from
+  /// the API (the platform's place list joined with the clinics that have a doctor), so nothing
+  /// about them is written into the app.
+  Future<void> _pickRegion(List<SearchArea> areas) async {
     final l10n = AppLocalizations.of(context);
+    final english = Localizations.localeOf(context).languageCode == 'en';
     final picked = await showModalBottomSheet<String?>(
       context: context,
       showDragHandle: true,
@@ -170,19 +160,62 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               selected: _query.region == null,
               onTap: () => Navigator.of(context).pop(''),
             ),
-            for (final region in regions)
+            for (final area in areas)
               ListTile(
-                key: Key('region-$region'),
-                title: Text(_regionLabel(context, region, l10n)),
-                selected: _query.region == region,
-                onTap: () => Navigator.of(context).pop(region),
+                key: Key('region-${area.value}'),
+                title: Text(area.label(english: english)),
+                selected: _query.region == area.value,
+                onTap: () => Navigator.of(context).pop(area.value),
               ),
           ],
         ),
       ),
     );
     if (picked == null || !mounted) return;
-    _applyQuery(_query.copyWith(region: () => picked.isEmpty ? null : picked));
+    final region = picked.isEmpty ? null : picked;
+    _applyQuery(
+      _query.copyWith(
+        region: () => region,
+        // A town belongs to its governorate: a new one drops the town picked in the old one.
+        city: region == _query.region ? null : () => null,
+      ),
+    );
+  }
+
+  Future<void> _pickCity(List<SearchAreaCity> cities) async {
+    final l10n = AppLocalizations.of(context);
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final picked = await showModalBottomSheet<String?>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.cityLabel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              key: const Key('city-any'),
+              title: Text(l10n.allCities),
+              selected: _query.city == null,
+              onTap: () => Navigator.of(context).pop(''),
+            ),
+            for (final city in cities)
+              ListTile(
+                key: Key('city-${city.value}'),
+                title: Text(city.label(english: english)),
+                selected: _query.city == city.value,
+                onTap: () => Navigator.of(context).pop(city.value),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _applyQuery(_query.copyWith(city: () => picked.isEmpty ? null : picked));
   }
 
   @override
@@ -204,7 +237,12 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
         ?.where((i) => i.id == _query.insuranceProviderId)
         .firstOrNull
         ?.name;
-    final regions = ref.watch(regionsProvider).value ?? const <String>[];
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final areas = ref.watch(searchAreasProvider).value ?? const <SearchArea>[];
+    final selectedArea = areas
+        .where((area) => area.value == _query.region)
+        .firstOrNull;
+    final areaCities = selectedArea?.cities ?? const <SearchAreaCity>[];
     final specialties = ref.watch(specialtiesProvider).value;
     final hasFilters =
         _query.specialtyId != null ||
@@ -274,15 +312,29 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                     selected: _query.specialtyId != null,
                     onTap: () => _pickSpecialty(specialties),
                   ),
-                if (regions.isNotEmpty)
+                if (areas.isNotEmpty)
                   _FilterChip(
                     key: const Key('regionFilter'),
                     icon: Icons.map_outlined,
-                    label: _query.region == null
-                        ? l10n.regionLabel
-                        : cityLabel(_query.region!, l10n),
+                    label:
+                        selectedArea?.label(english: english) ??
+                        _query.region ??
+                        l10n.regionLabel,
                     selected: _query.region != null,
-                    onTap: () => _pickRegion(regions),
+                    onTap: () => _pickRegion(areas),
+                  ),
+                if (areaCities.isNotEmpty)
+                  _FilterChip(
+                    key: const Key('cityFilter'),
+                    icon: Icons.location_city_outlined,
+                    label:
+                        areaCities
+                            .where((city) => city.value == _query.city)
+                            .firstOrNull
+                            ?.label(english: english) ??
+                        l10n.cityLabel,
+                    selected: _query.city != null,
+                    onTap: () => _pickCity(areaCities),
                   ),
                 if (insuranceOn && insurers != null && insurers.isNotEmpty)
                   _FilterChip(
@@ -312,16 +364,27 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                       ),
                     if (_query.city != null)
                       InputChip(
-                        label: Text(cityLabel(_query.city!, l10n)),
+                        key: const Key('cityChip'),
+                        label: Text(
+                          areaCities
+                                  .where((city) => city.value == _query.city)
+                                  .firstOrNull
+                                  ?.label(english: english) ??
+                              cityLabel(_query.city!, l10n),
+                        ),
                         onDeleted: () =>
                             _applyQuery(_query.copyWith(city: () => null)),
                       ),
                     if (_query.region != null)
                       InputChip(
                         key: const Key('regionChip'),
-                        label: Text(_query.region!),
-                        onDeleted: () =>
-                            _applyQuery(_query.copyWith(region: () => null)),
+                        label: Text(
+                          selectedArea?.label(english: english) ??
+                              cityLabel(_query.region!, l10n),
+                        ),
+                        onDeleted: () => _applyQuery(
+                          _query.copyWith(region: () => null, city: () => null),
+                        ),
                       ),
                     if (_query.clinic != null)
                       InputChip(
