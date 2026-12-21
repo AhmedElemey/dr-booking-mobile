@@ -51,7 +51,7 @@ class ClosedDate {
 }
 
 /// Why a day in the asked window has no open slot, from the API's `closedDays`.
-enum ClosedDayReason { holiday, weeklyClosed, full, notPublished, unknown }
+enum ClosedDayReason { holiday, weeklyClosed, doctorLeave, full, notPublished, unknown }
 
 /// A day with no open slot and the reason the clinic gave for it.
 class ClosedDay {
@@ -69,6 +69,8 @@ class ClosedDay {
     reason: switch (json['reason']) {
       'Holiday' => ClosedDayReason.holiday,
       'WeeklyClosed' => ClosedDayReason.weeklyClosed,
+      // doctorLeave: the doctor himself is away, so his calendar is closed even when the clinic is open.
+      'DoctorLeave' => ClosedDayReason.doctorLeave,
       'Full' => ClosedDayReason.full,
       'NotPublished' => ClosedDayReason.notPublished,
       _ => ClosedDayReason.unknown,

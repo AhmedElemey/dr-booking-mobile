@@ -31,6 +31,7 @@
     "onlinePayments": false,
     "insurance": false,
     "holidayCalendar": false,
+    "doctorLeave": false,
     "workingHoursTemplates": false,
     "patientRecords": false,
     "reviews": false,

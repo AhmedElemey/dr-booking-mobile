@@ -157,6 +157,36 @@ void main() {
     expect(find.text('No available appointments'), findsOneWidget);
   });
 
+  testWidgets('a day the doctor is away on is labelled as his own leave', (
+    tester,
+  ) async {
+    // doctorLeave: the doctor is away, so his whole day is closed even though the clinic is open. The patient reads the
+    // leave, never the clinic's own reason for it.
+    final onLeave = DoctorSlots(
+      doctorId: 'doc-1',
+      timezone: 'Africa/Cairo',
+      days: [
+        SlotDay(
+          date: '2026-11-02',
+          slots: [_slot('a', '2026-11-02T07:00:00Z', '09:00')],
+        ),
+      ],
+      closedDays: const [
+        ClosedDay(date: '2026-11-06', reason: ClosedDayReason.doctorLeave),
+      ],
+      windowStart: DateTime(2026, 11, 2),
+      windowEnd: DateTime(2026, 11, 8),
+    );
+    await pump(tester, 'en', (_) {}, null, onLeave);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('day-2026-11-06')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('closed-2026-11-06')), findsOneWidget);
+    expect(find.text('The doctor is away on this day'), findsOneWidget);
+    expect(find.text('No available appointments'), findsOneWidget);
+  });
+
   testWidgets('a weekly closure is labelled as one, not as an empty day', (
     tester,
   ) async {
