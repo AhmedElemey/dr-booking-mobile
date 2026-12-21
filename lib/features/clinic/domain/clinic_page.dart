@@ -13,6 +13,7 @@ class ClinicPage {
     this.logoUrl,
     this.coverImageUrl,
     this.doctors = 0,
+    this.reportsEnabled = false,
   });
 
   final String id;
@@ -31,6 +32,10 @@ class ClinicPage {
   /// How many doctors work at this clinic.
   final int doctors;
 
+  /// Whether this clinic takes patient reports right now: the page offers the
+  /// report link only when it does.
+  final bool reportsEnabled;
+
   factory ClinicPage.fromJson(Map<String, dynamic> json) => ClinicPage(
     id: json['id'] as String,
     slug: json['slug'] as String,
@@ -43,5 +48,6 @@ class ClinicPage {
     logoUrl: json['logoUrl'] as String?,
     coverImageUrl: json['coverImageUrl'] as String?,
     doctors: (json['doctors'] as num?)?.toInt() ?? 0,
+    reportsEnabled: json['reportsEnabled'] as bool? ?? false,
   );
 }

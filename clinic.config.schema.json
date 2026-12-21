@@ -106,9 +106,10 @@
         "reviews",
         "promotions",
         "recallCampaigns",
-        "reports", "noShowRule"
+        "reports", "clinicReports", "noShowRule"
       ],
       "properties": {
+        "clinicReports": { "type": "boolean" },
         "mobileApp": { "type": "boolean" },
         "website": { "type": "boolean" },
         "guestBrowsing": { "type": "boolean" },

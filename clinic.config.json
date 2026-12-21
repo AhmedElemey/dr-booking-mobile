@@ -16,6 +16,7 @@
   },
   "console": { "url": "", "clinicId": "" },
   "features": {
+    "clinicReports": false,
     "mobileApp": true,
     "website": true,
     "guestBrowsing": true,
