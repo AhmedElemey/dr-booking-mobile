@@ -12,10 +12,7 @@ import '../data/clinic_repository.dart';
 /// `other` is the only one that needs the patient's words, so it is the only one that makes the text field required.
 const List<({String value, String Function(AppLocalizations l10n) label})>
 clinicReportReasons = [
-  (
-    value: 'WrongClinicDetails',
-    label: (l10n) => l10n.reportReasonWrongDetails,
-  ),
+  (value: 'WrongClinicDetails', label: (l10n) => l10n.reportReasonWrongDetails),
   (
     value: 'ClinicClosedWhenOpen',
     label: (l10n) => l10n.reportReasonClosedWhenOpen,
@@ -105,9 +102,8 @@ class _ClinicReportSheetState extends ConsumerState<_ClinicReportSheet> {
       }),
       (_) {
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.reportThanks)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.reportThanks)));
       },
     );
   }
