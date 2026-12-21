@@ -38,6 +38,7 @@
     "promotions": false,
     "recallCampaigns": false,
     "reports": false,
-    "noShowRule": false
+    "noShowRule": false,
+    "partialRefund": false
   }
 }
