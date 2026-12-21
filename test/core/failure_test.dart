@@ -56,6 +56,8 @@ void main() {
       'OTP_EXPIRED',
       'FORBIDDEN',
       'SLOT_TAKEN',
+      'SLOT_IN_PAST',
+      'SLOT_OTHER_DOCTOR',
       'SLOT_UNAVAILABLE',
       'CANCEL_WINDOW_PASSED',
       'INVALID_TRANSITION',
