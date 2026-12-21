@@ -36,6 +36,7 @@
     "reviews": false,
     "promotions": false,
     "recallCampaigns": false,
-    "reports": false
+    "reports": false,
+    "noShowRule": false
   }
 }
