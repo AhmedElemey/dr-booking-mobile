@@ -12,7 +12,9 @@ Future<void> _pumpCard(WidgetTester tester, Doctor doctor) async {
         locale: const Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Scaffold(body: DoctorCard(doctor: doctor, onTap: () {})),
+        home: Scaffold(
+          body: DoctorCard(doctor: doctor, onTap: () {}),
+        ),
       ),
     ),
   );
@@ -36,9 +38,7 @@ void main() {
     expect(find.text('موثّق'), findsOneWidget);
   });
 
-  testWidgets('a doctor the platform has not verified carries no badge', (
-    tester,
-  ) async {
+  testWidgets('an unverified doctor carries no badge', (tester) async {
     await _pumpCard(tester, _doctor());
 
     expect(find.byKey(const Key('verifiedBadge')), findsNothing);
