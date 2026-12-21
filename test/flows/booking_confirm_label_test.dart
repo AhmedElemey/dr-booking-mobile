@@ -21,7 +21,8 @@ Future<void> _toConfirm(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// The words on the button that books, not the step title above it.
+/// The words on the button that books, not the step title above it. A guest is
+/// asked to sign in there first, so the test signs in and comes back.
 String _confirmLabel(WidgetTester tester) {
   final button = find.byKey(const Key('confirmBooking'));
   final label = find.descendant(of: button, matching: find.byType(Text));
@@ -34,6 +35,7 @@ void main() {
   testWidgets('manualReview off: the button confirms', (tester) async {
     await pumpMoonlight(tester);
     await _toConfirm(tester);
+    await signInViaUi(tester);
 
     expect(_confirmLabel(tester), 'Confirm booking');
   });
@@ -44,6 +46,7 @@ void main() {
       overrides: [featuresOverride((f) => f.copyWith(manualReview: true))],
     );
     await _toConfirm(tester);
+    await signInViaUi(tester);
 
     expect(_confirmLabel(tester), 'Send booking request');
   });
@@ -61,6 +64,7 @@ void main() {
       ],
     );
     await _toConfirm(tester);
+    await signInViaUi(tester);
 
     expect(_confirmLabel(tester), 'Send booking request');
   });
