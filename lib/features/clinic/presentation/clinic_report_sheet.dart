@@ -10,7 +10,7 @@ import '../data/clinic_repository.dart';
 /// The report reasons, in the API's own order and with the API's own names.
 ///
 /// `other` is the only one that needs the patient's words, so it is the only one that makes the text field required.
-const List<({String value, String Function(AppLocalizations l10n) label})>
+final List<({String value, String Function(AppLocalizations l10n) label})>
 clinicReportReasons = [
   (value: 'WrongClinicDetails', label: (l10n) => l10n.reportReasonWrongDetails),
   (
