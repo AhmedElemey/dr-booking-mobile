@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_messages.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
-import '../../../core/network/failure.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../data/clinic_repository.dart';
 
