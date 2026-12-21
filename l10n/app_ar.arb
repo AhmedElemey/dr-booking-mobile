@@ -493,5 +493,6 @@
   "recordKindXray": "أشعة",
   "recordKindVoiceNote": "رسالة صوتية",
   "viewXray": "افتح الأشعة",
-  "playVoiceNote": "شغّل الرسالة الصوتية"
+  "playVoiceNote": "شغّل الرسالة الصوتية",
+  "doctorVerified": "موثّق"
 }

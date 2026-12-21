@@ -107,6 +107,14 @@ class _ProfileBody extends ConsumerWidget {
                       icon: Icons.videocam_outlined,
                     ),
                   ],
+                  if (doctor.verified) ...[
+                    const SizedBox(height: 6),
+                    Pill(
+                      key: const Key('verifiedBadge'),
+                      label: l10n.doctorVerified,
+                      icon: Icons.verified_outlined,
+                    ),
+                  ],
                 ],
               ),
             ),

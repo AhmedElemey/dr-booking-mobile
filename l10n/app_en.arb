@@ -674,5 +674,6 @@
   "recordKindXray": "X-ray",
   "recordKindVoiceNote": "Voice note",
   "viewXray": "Open the X-ray",
-  "playVoiceNote": "Play the voice note"
+  "playVoiceNote": "Play the voice note",
+  "doctorVerified": "Verified"
 }
