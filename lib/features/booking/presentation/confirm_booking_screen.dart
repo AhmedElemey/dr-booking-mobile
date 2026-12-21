@@ -676,7 +676,14 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(
-                        isGuest ? l10n.signInToBook : l10n.sendBookingRequest,
+                        // With manualReview off the booking is confirmed at
+                        // once, so the button confirms it; with it on the
+                        // booking is a request the clinic answers.
+                        isGuest
+                            ? l10n.signInToBook
+                            : features.manualReview
+                            ? l10n.sendBookingRequest
+                            : l10n.confirmBooking,
                       ),
               ),
             ],
