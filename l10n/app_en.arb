@@ -655,6 +655,7 @@
     }
   },
   "dayClosedWeekly": "Closed every week",
+  "dayDoctorLeave": "The doctor is away on this day",
   "dayFull": "This day is fully booked",
   "clearCoupon": "Clear the code",
   "notFoundTitle": "Page not found",

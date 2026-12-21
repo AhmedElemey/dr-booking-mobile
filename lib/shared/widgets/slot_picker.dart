@@ -28,7 +28,9 @@ class _PickerDay {
   final bool noOpenTimes;
 
   bool get isClosed =>
-      closedName != null || reason == ClosedDayReason.weeklyClosed;
+      closedName != null ||
+      reason == ClosedDayReason.weeklyClosed ||
+      reason == ClosedDayReason.doctorLeave;
   bool get hasSlots => slots.isNotEmpty;
   bool get isUnavailable => isClosed || noOpenTimes;
 }
@@ -270,6 +272,7 @@ class _SlotPickerState extends State<SlotPicker> {
                               ? l10n.dayNoOpenTimes
                               : l10n.closedHoliday(day.closedName!),
                         ClosedDayReason.weeklyClosed => l10n.dayClosedWeekly,
+                        ClosedDayReason.doctorLeave => l10n.dayDoctorLeave,
                         ClosedDayReason.full => l10n.dayFull,
                         // No reason from the API: an older response names holidays only, and anything else is quiet.
                         _ =>
@@ -285,6 +288,7 @@ class _SlotPickerState extends State<SlotPicker> {
                     if (day.closedName != null ||
                         day.reason == ClosedDayReason.holiday ||
                         day.reason == ClosedDayReason.weeklyClosed ||
+                        day.reason == ClosedDayReason.doctorLeave ||
                         day.reason == ClosedDayReason.full)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(top: 6),
