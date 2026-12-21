@@ -106,9 +106,10 @@
         "reviews",
         "promotions",
         "recallCampaigns",
-        "reports", "partialRefund"
+        "reports", "clinicReports", "partialRefund"
       ],
       "properties": {
+        "clinicReports": { "type": "boolean" },
         "mobileApp": { "type": "boolean" },
         "website": { "type": "boolean" },
         "guestBrowsing": { "type": "boolean" },

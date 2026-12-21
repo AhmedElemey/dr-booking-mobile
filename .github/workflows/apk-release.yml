@@ -236,7 +236,10 @@ jobs:
             exit 1
           fi
           # Always a pre-release, never the Latest release: a branch build is for testing.
+          # The tag names the commit the APKs were built from. Without --target gh puts the tag on
+          # the default branch's head, so a branch build's tag pointed at main instead.
           gh release create "$tag" \
+            --target "$(git rev-parse HEAD)" \
             --prerelease \
             --latest=false \
             --title "$title" \

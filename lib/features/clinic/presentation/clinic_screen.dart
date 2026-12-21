@@ -5,11 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/env_provider.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
-import '../../../core/format/display_labels.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/network/failure.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/clinic_chip.dart';
+import '../../profile/presentation/place_labels.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/doctor_card.dart';
 import '../../booking/presentation/booking_limits.dart';
@@ -20,6 +20,7 @@ import '../../search/domain/doctor_query.dart';
 import '../../search/presentation/search_providers.dart';
 import '../data/clinic_repository.dart';
 import '../domain/clinic_page.dart';
+import 'clinic_report_sheet.dart';
 
 // The clinic's page is server-localized, so it reloads on language change.
 final clinicPageProvider = FutureProvider.autoDispose
@@ -122,7 +123,7 @@ class ClinicScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    if (_where(context, clinic).isNotEmpty) ...[
+                    if (_where(context, ref, clinic).isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,7 +136,7 @@ class ClinicScreen extends ConsumerWidget {
                           const SizedBox(width: AppSpacing.xs + 2),
                           Expanded(
                             child: Text(
-                              _where(context, clinic),
+                              _where(context, ref, clinic),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: AppColors.inkSoft,
                               ),
@@ -200,6 +201,19 @@ class ClinicScreen extends ConsumerWidget {
                         label: Text(l10n.getDirections),
                       ),
                     ),
+                    // «بلّغ عن العيادة»: one small link under the clinic's own details and away from the booking
+                    // button. It is there only while the clinic takes reports.
+                    if (clinic.reportsEnabled)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('reportClinic'),
+                          onPressed: () =>
+                              showClinicReportSheet(context, ref, slug: slug),
+                          icon: const Icon(Icons.flag_outlined, size: 18),
+                          label: Text(l10n.reportClinicLink),
+                        ),
+                      ),
                     const SizedBox(height: AppSpacing.xl),
                     // The offers that belong to this clinic, in its own page: a
                     // code shown here is valid here.
@@ -260,12 +274,13 @@ class ClinicScreen extends ConsumerWidget {
   ];
 
   /// Address, city and region, without repeating the ones that are empty.
-  String _where(BuildContext context, ClinicPage clinic) {
-    final l10n = AppLocalizations.of(context);
-    final city = clinic.city == null ? null : cityLabel(clinic.city!, l10n);
+  String _where(BuildContext context, WidgetRef ref, ClinicPage clinic) {
+    final city = clinic.city == null
+        ? null
+        : placeLabel(context, ref, clinic.city!);
     final region = clinic.region == null
         ? null
-        : cityLabel(clinic.region!, l10n);
+        : placeLabel(context, ref, clinic.region!);
     return clinicWhere(clinic.address, city, region);
   }
 }
