@@ -48,6 +48,16 @@ void main() {
       expect(effective.insurance, isFalse);
     });
 
+    test('manualReview is the clinic\'s own switch', () {
+      // A clinic that reviews bookings says so itself; the deployment value
+      // does not hide it.
+      final platform = defaults.copyWith(manualReview: false);
+      final clinic = defaults.copyWith(manualReview: true);
+
+      expect(mergeClinicFeatures(platform, clinic).manualReview, isTrue);
+      expect(mergeClinicFeatures(clinic, platform).manualReview, isFalse);
+    });
+
     test('the platform keys are not the clinic\'s to change', () {
       // Family accounts, the English language and online payments are platform
       // decisions: a clinic that answers the other way does not move them.
