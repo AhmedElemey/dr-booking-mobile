@@ -20,6 +20,7 @@ import '../../search/domain/doctor_query.dart';
 import '../../search/presentation/search_providers.dart';
 import '../data/clinic_repository.dart';
 import '../domain/clinic_page.dart';
+import 'clinic_report_sheet.dart';
 
 // The clinic's page is server-localized, so it reloads on language change.
 final clinicPageProvider = FutureProvider.autoDispose
@@ -200,6 +201,19 @@ class ClinicScreen extends ConsumerWidget {
                         label: Text(l10n.getDirections),
                       ),
                     ),
+                    // «بلّغ عن العيادة»: one small link under the clinic's own details and away from the booking
+                    // button. It is there only while the clinic takes reports.
+                    if (clinic.reportsEnabled)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('reportClinic'),
+                          onPressed: () =>
+                              showClinicReportSheet(context, ref, slug: slug),
+                          icon: const Icon(Icons.flag_outlined, size: 18),
+                          label: Text(l10n.reportClinicLink),
+                        ),
+                      ),
                     const SizedBox(height: AppSpacing.xl),
                     // The offers that belong to this clinic, in its own page: a
                     // code shown here is valid here.

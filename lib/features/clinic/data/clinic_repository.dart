@@ -17,6 +17,23 @@ class ClinicRepository {
     );
     return ClinicPage.fromJson(response.data!);
   });
+
+  /// A patient's report about a clinic: one reason from the list, plus their own
+  /// words when they pick "other". The clinic is never told who reported it, so
+  /// the answer says only that the report arrived.
+  ApiResult<void> report(
+    String slug, {
+    required String reason,
+    String? details,
+  }) => guardApi(() async {
+    await _dio.post<void>(
+      '/clinics/${Uri.encodeComponent(slug)}/reports',
+      data: {
+        'reason': reason,
+        if (details != null && details.isNotEmpty) 'details': details,
+      },
+    );
+  });
 }
 
 final clinicRepositoryProvider = Provider<ClinicRepository>(
