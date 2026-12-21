@@ -27,6 +27,7 @@ const featureKeys = [
   'multiBranch',
   'videoConsultation',
   'waitingList',
+  'manualReview',
   'familyAccounts',
   'whatsappReminders',
   'onlinePayments',
