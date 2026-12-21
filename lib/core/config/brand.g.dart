@@ -37,6 +37,7 @@ abstract final class Brand {
     multiBranch: true,
     videoConsultation: false,
     waitingList: false,
+    manualReview: false,
     familyAccounts: false,
     whatsappReminders: false,
     onlinePayments: false,
