@@ -114,11 +114,8 @@ SearchArea _clinicArea(String region, List<String> clinicCities) => SearchArea(
 /// typed text (the same search the results screen runs, on the doctor's name, the clinic's name and
 /// the specialty's) and the platform's specialties whose name contains it. Nothing is kept in the
 /// app: a text that matches nothing offers nothing, and the rows follow the answer.
-final searchSuggestionsProvider =
-    FutureProvider.autoDispose.family<List<SearchSuggestion>, String>((
-      ref,
-      text,
-    ) async {
+final searchSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<SearchSuggestion>, String>((ref, text) async {
       final typed = text.trim();
       if (typed.length < 2) return const [];
       ref.watch(localeProvider);
