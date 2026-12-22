@@ -286,18 +286,35 @@ class ClinicScreen extends ConsumerWidget {
 }
 
 /// Address, city and region as one line, skipping the empty ones and any part
-/// that says the same thing as a part before it: a clinic whose city and
-/// region are both Cairo reads "Cairo", not "Cairo · Cairo".
+/// the line already says: a clinic whose city and region are both Cairo reads
+/// "Cairo", not "Cairo · Cairo", and an address that already ends with the
+/// city ("12 Tahrir Square, Downtown, Cairo") does not get it appended again.
 String clinicWhere(String? address, String? city, String? region) {
   final parts = <String>[];
   for (final part in [address, city, region]) {
     final text = (part ?? '').trim();
     if (text.isEmpty) continue;
-    final seen = parts.any((kept) => kept.toLowerCase() == text.toLowerCase());
-    if (!seen) parts.add(text);
+    if (parts.any((kept) => _alreadySays(kept, text))) continue;
+    parts.add(text);
   }
   return parts.join(' · ');
 }
+
+/// Whether [kept] already says [text]: the same words, or one of its pieces.
+/// An address is written as comma-separated pieces, so the city usually sits
+/// in the last one.
+bool _alreadySays(String kept, String text) {
+  final wanted = _plain(text);
+  if (wanted.isEmpty) return true;
+  return _plain(kept)
+      .split(RegExp(r'[,،;·/\-–—]'))
+      .any((piece) => piece.trim() == wanted);
+}
+
+/// Lowercased with single spaces, so casing and spacing never make two copies
+/// of the same name look different.
+String _plain(String value) =>
+    value.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// A 44x44 back button on the cover: white, bordered, mirrors with direction.
 class _RoundBack extends StatelessWidget {

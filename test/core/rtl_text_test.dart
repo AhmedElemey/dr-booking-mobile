@@ -30,4 +30,22 @@ void main() {
     );
     expect(clinicWhere('', '', null), '');
   });
+
+  test('a city the address already names is not printed again', () {
+    // Smile Care on the test backend: the address ends with the city, so the
+    // clinic page read "12 Tahrir Square, Downtown, Cairo · Cairo".
+    expect(
+      clinicWhere('12 Tahrir Square, Downtown, Cairo', 'Cairo', 'Cairo'),
+      '12 Tahrir Square, Downtown, Cairo',
+    );
+    expect(
+      clinicWhere('١٢ ميدان التحرير، وسط البلد، القاهرة', 'القاهرة', 'القاهرة'),
+      '١٢ ميدان التحرير، وسط البلد، القاهرة',
+    );
+    // The governorate still shows when the address names only the city.
+    expect(
+      clinicWhere('12 Tahrir Square, Cairo', 'Cairo', 'Giza'),
+      '12 Tahrir Square, Cairo · Giza',
+    );
+  });
 }
