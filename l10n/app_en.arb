@@ -248,6 +248,7 @@
   "errOtpInvalid": "That code is incorrect.",
   "errOtpExpired": "That code has expired. Request a new one.",
   "errRateLimited": "Too many attempts. Please wait a bit and try again.",
+  "errServiceBusy": "The service is busy right now. Please try again in a few seconds.",
   "errRateLimitedWait": "Too many attempts. Try again in {minutes, plural, one{1 minute} other{{minutes} minutes}}.",
   "@errRateLimitedWait": {
     "placeholders": {
