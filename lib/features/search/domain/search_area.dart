@@ -1,9 +1,8 @@
-/// One governorate the search can filter by, with the areas (cities and markaz) inside it that
-/// have a visible doctor.
+/// One governorate the search can filter by, with the cities and markaz inside it.
 ///
-/// [value] is the clinic's own `region` text, which is what the API filters on; the labels come
-/// from the platform's place list, so they read in the patient's language instead of the English
-/// text the clinic carries.
+/// [value] is the name a clinic carries as its `region` text, which is what the API filters on; the
+/// labels come from the platform's place list, so they read in the patient's language instead of
+/// the English text the clinic carries.
 class SearchArea {
   const SearchArea({
     required this.value,

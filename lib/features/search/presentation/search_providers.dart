@@ -31,10 +31,11 @@ final regionsProvider = FutureProvider.autoDispose<List<String>>((ref) {
 
 String _placeKey(String value) => value.trim().toLowerCase();
 
-/// The governorates and the areas inside them the search offers: the platform's place list joined
-/// with the clinics that have a visible doctor, so every pick returns doctors and every name reads
-/// in the patient's language. A governorate or a town the place list does not know keeps its own
-/// text, so a clinic whose area was typed by hand never disappears from the filter.
+/// The governorates and the areas inside them the search offers: the platform's place list
+/// (`GET /places`), so every governorate of the country is a choice, plus any governorate or town a
+/// clinic typed by hand that the list does not know. Each entry keeps the English name a clinic
+/// carries as its [SearchArea.value], which is what the API filters on, and shows the name the
+/// patient reads in their language.
 final searchAreasProvider = FutureProvider.autoDispose<List<SearchArea>>((
   ref,
 ) async {
@@ -47,47 +48,66 @@ final searchAreasProvider = FutureProvider.autoDispose<List<SearchArea>>((
     ref.watch(citiesProvider.future),
   ).wait;
   final names = PlaceNames.from(places);
-  final citiesWithDoctors = {for (final city in cities) _placeKey(city)};
   final seen = <String>{};
   return [
+    for (final governorate in places)
+      if (governorate.nameEn.trim().isNotEmpty &&
+          seen.add(_placeKey(governorate.nameEn)))
+        _placeArea(governorate, cities),
+    // A governorate a clinic typed that the place list does not carry: its own text still filters.
     for (final region in regions)
-      if (region.trim().isNotEmpty && seen.add(_placeKey(region)))
-        _area(region.trim(), names, cities, citiesWithDoctors),
+      if (region.trim().isNotEmpty &&
+          names.governorate(region) == null &&
+          seen.add(_placeKey(region)))
+        _clinicArea(region.trim(), cities),
   ];
 });
 
-SearchArea _area(
-  String region,
-  PlaceNames names,
-  List<String> cities,
-  Set<String> citiesWithDoctors,
-) {
-  final governorate = names.governorate(region);
-  final areaCities = <SearchAreaCity>[
-    for (final city in governorate?.cities ?? const <PlaceCity>[])
-      if (citiesWithDoctors.contains(_placeKey(city.nameEn)) ||
-          citiesWithDoctors.contains(_placeKey(city.nameAr)))
-        SearchAreaCity(
-          value: city.nameEn,
-          labelAr: city.nameAr,
-          labelEn: city.nameEn,
-        ),
-  ];
-  // A town the place list does not carry: its own text is all we can show, and it still filters.
-  for (final city in cities) {
-    if (areaCities.any((known) => _placeKey(known.value) == _placeKey(city))) {
-      continue;
-    }
-    if (governorate != null) continue;
-    areaCities.add(SearchAreaCity(value: city, labelAr: city, labelEn: city));
-  }
+/// A governorate of the place list with every town inside it, plus a town a clinic typed that the
+/// list does not carry (its own text is all we can show, and it still filters).
+SearchArea _placeArea(PlaceGovernorate governorate, List<String> clinicCities) {
+  final known = {
+    for (final city in governorate.cities) _placeKey(city.nameEn),
+    for (final city in governorate.cities) _placeKey(city.nameAr),
+  };
   return SearchArea(
-    value: region,
-    labelAr: governorate?.nameAr ?? region,
-    labelEn: governorate?.nameEn ?? region,
-    cities: areaCities,
+    value: governorate.nameEn,
+    labelAr: governorate.nameAr,
+    labelEn: governorate.nameEn,
+    cities: [
+      for (final city in governorate.cities)
+        if (city.nameEn.trim().isNotEmpty)
+          SearchAreaCity(
+            value: city.nameEn,
+            labelAr: city.nameAr,
+            labelEn: city.nameEn,
+          ),
+      for (final city in clinicCities)
+        if (city.trim().isNotEmpty && !known.contains(_placeKey(city)))
+          SearchAreaCity(
+            value: city.trim(),
+            labelAr: city.trim(),
+            labelEn: city.trim(),
+          ),
+    ],
   );
 }
+
+/// A governorate only a clinic names, outside the place list: the clinic's own towns, in its text.
+SearchArea _clinicArea(String region, List<String> clinicCities) => SearchArea(
+  value: region,
+  labelAr: region,
+  labelEn: region,
+  cities: [
+    for (final city in clinicCities)
+      if (city.trim().isNotEmpty)
+        SearchAreaCity(
+          value: city.trim(),
+          labelAr: city.trim(),
+          labelEn: city.trim(),
+        ),
+  ],
+);
 
 class DoctorListNotifier extends PagedNotifier<Doctor> {
   DoctorListNotifier(this.query);
