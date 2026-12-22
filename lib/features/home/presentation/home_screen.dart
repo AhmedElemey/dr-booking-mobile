@@ -277,14 +277,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               width: AppSizes.iconTile,
               height: AppSizes.iconTile,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: const Icon(
-                Icons.health_and_safety_outlined,
-                color: AppColors.onPrimary,
-                size: 22,
+              // The app's own mark, the same artwork as the installed launcher icon.
+              child: Image.asset(
+                'assets/brand/app_icon.png',
+                key: const Key('brandMark'),
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -632,9 +635,7 @@ class _Suggestions extends ConsumerWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final suggestion in items) _row(suggestion),
-            ],
+            children: [for (final suggestion in items) _row(suggestion)],
           ),
         ),
       ),
