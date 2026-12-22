@@ -7,7 +7,10 @@ void main() {
   testWidgets('typing offers the doctors the API matches', (tester) async {
     await pumpMoonlight(tester, language: 'ar');
     await tester.enterText(find.byKey(const Key('searchField')), 'منى');
+    // The text reaches the field on the next frame, and the pause starts after
+    // it: one pump to deliver the text, one to pass the pause.
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('suggestion-doc-1')), findsOneWidget);
   });
