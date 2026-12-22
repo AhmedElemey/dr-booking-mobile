@@ -11,6 +11,7 @@ import '../../profile/domain/place.dart';
 import '../data/search_repository.dart';
 import '../domain/doctor_query.dart';
 import '../domain/search_area.dart';
+import '../domain/search_suggestion.dart';
 import '../domain/specialty.dart';
 
 // Catalog names are localized by the server, so these reload on language change.
@@ -88,6 +89,33 @@ SearchArea _area(
     cities: areaCities,
   );
 }
+
+/// What the home search box offers while the patient types: the doctors the server matches on the
+/// typed text (the same search the results screen runs, on the doctor's name, the clinic's name and
+/// the specialty's) and the platform's specialties whose name contains it. Nothing is kept in the
+/// app: a text that matches nothing offers nothing, and the rows follow the answer.
+final searchSuggestionsProvider =
+    FutureProvider.autoDispose.family<List<SearchSuggestion>, String>((
+      ref,
+      text,
+    ) async {
+      final typed = text.trim();
+      if (typed.length < 2) return const [];
+      ref.watch(localeProvider);
+      final specialties = await ref.watch(specialtiesProvider.future);
+      final found = await ref
+          .watch(searchRepositoryProvider)
+          .doctors(DoctorQuery(text: typed))
+          .unwrap();
+      final lower = typed.toLowerCase();
+      return [
+        for (final specialty in specialties)
+          if (specialty.name.toLowerCase().contains(lower))
+            SearchSuggestion.specialty(specialty),
+        for (final doctor in found.items.take(5))
+          SearchSuggestion.doctor(doctor),
+      ];
+    });
 
 class DoctorListNotifier extends PagedNotifier<Doctor> {
   DoctorListNotifier(this.query);
