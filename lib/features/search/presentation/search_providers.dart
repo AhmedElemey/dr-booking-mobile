@@ -124,15 +124,45 @@ final searchSuggestionsProvider = FutureProvider.autoDispose
           .watch(searchRepositoryProvider)
           .doctors(DoctorQuery(text: typed))
           .unwrap();
-      final lower = typed.toLowerCase();
       return [
-        for (final specialty in specialties)
-          if (specialty.name.toLowerCase().contains(lower))
-            SearchSuggestion.specialty(specialty),
+        for (final specialty in rankSpecialtySuggestions(specialties, typed))
+          SearchSuggestion.specialty(specialty),
         for (final doctor in found.items.take(5))
           SearchSuggestion.doctor(doctor),
       ];
     });
+
+/// The Arabic definite article, dropped before a comparison so «جلد» finds «الجلدية». Both the
+/// typed text and the name go through this, so «الجلد» and «جلد» behave the same.
+String _withoutArticle(String value) {
+  final lower = value.trim().toLowerCase();
+  return lower.startsWith('ال') && lower.length > 2
+      ? lower.substring(2)
+      : lower;
+}
+
+/// The specialties to suggest for [typed]: those whose name starts with it first (a leading «ال»
+/// ignored on either side), then those that only contain it, keeping the server's order inside each
+/// group, and at most [limit] in all. An empty text suggests nothing.
+List<Specialty> rankSpecialtySuggestions(
+  List<Specialty> specialties,
+  String typed, {
+  int limit = 5,
+}) {
+  final needle = _withoutArticle(typed);
+  if (needle.isEmpty) return const [];
+  final starts = <Specialty>[];
+  final contains = <Specialty>[];
+  for (final specialty in specialties) {
+    final name = _withoutArticle(specialty.name);
+    if (name.startsWith(needle)) {
+      starts.add(specialty);
+    } else if (name.contains(needle)) {
+      contains.add(specialty);
+    }
+  }
+  return [...starts, ...contains].take(limit).toList();
+}
 
 class DoctorListNotifier extends PagedNotifier<Doctor> {
   DoctorListNotifier(this.query);

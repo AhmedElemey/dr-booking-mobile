@@ -53,6 +53,7 @@
   "allDoctors": "كل الأطباء",
   "doctorsTitle": "الأطباء",
   "noDoctorsFound": "لا يوجد أطباء مطابقون لبحثك.",
+  "noDoctorsInRegion": "مفيش دكاترة في المنطقة دي. جرّب منطقة تانية أو شوف كل المناطق.",
   "clearFilters": "مسح الفلاتر",
   "yearsExperience": "خبرة {count} سنة",
   "priceAtClinic": "السعر عند العيادة",
