@@ -669,6 +669,7 @@
   "couponCodeNotStarted": "That coupon code is not active yet.",
   "couponCodeExhausted": "That coupon code has been fully used.",
   "couponCodeAlreadyUsed": "You have already used that coupon code.",
+  "couponCodeFirstBookingOnly": "That coupon code works on a first booking only.",
   "areaLabel": "Your area",
   "areaHint": "Pick your governorate and city, and the doctors closest to you show first.",
   "areaNotSet": "Not set",

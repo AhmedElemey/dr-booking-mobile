@@ -54,6 +54,10 @@ extension FailureMessage on AppLocalizations {
       'COUPON_NOT_STARTED' => couponCodeNotStarted,
       'COUPON_EXHAUSTED' => couponCodeExhausted,
       'COUPON_ALREADY_USED' => couponCodeAlreadyUsed,
+      // The coupon is only for a first booking, and this account has already
+      // booked here (or anywhere, for a platform code). The backend sends it on
+      // the booking itself, so it needs its own sentence.
+      'COUPON_FIRST_BOOKING_ONLY' => couponCodeFirstBookingOnly,
       'ALREADY_REVIEWED' => errAlreadyReviewed,
       'NOT_REVIEWABLE' => errNotReviewable,
       'PAYMENT_NOT_ALLOWED' => errPaymentNotAllowed,
@@ -89,6 +93,7 @@ extension FailureMessage on AppLocalizations {
     'COUPON_NOT_STARTED' => couponCodeNotStarted,
     'COUPON_EXHAUSTED' => couponCodeExhausted,
     'COUPON_ALREADY_USED' => couponCodeAlreadyUsed,
+    'COUPON_FIRST_BOOKING_ONLY' => couponCodeFirstBookingOnly,
     _ => null,
   };
 

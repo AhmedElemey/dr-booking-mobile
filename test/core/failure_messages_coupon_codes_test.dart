@@ -52,6 +52,17 @@ void main() {
     );
   });
 
+  test('a coupon that is only for a first booking says so', () {
+    const firstOnly = Failure(code: 'COUPON_FIRST_BOOKING_ONLY');
+    expect(ar.failureMessage(firstOnly), 'الكود ده لأول حجز بس.');
+    expect(en.failureMessage(firstOnly), en.couponCodeFirstBookingOnly);
+    // The code is also what POST /coupons/validate answers with.
+    expect(
+      ar.couponCodeMessage('COUPON_FIRST_BOOKING_ONLY'),
+      ar.couponCodeFirstBookingOnly,
+    );
+  });
+
   test('the English expiry sentence is the site wording', () {
     expect(en.couponCodeExpired, 'This coupon code has expired.');
     expect(ar.couponCodeExpired, 'انتهت صلاحية كود الخصم.');
