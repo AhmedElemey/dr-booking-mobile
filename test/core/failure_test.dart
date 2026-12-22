@@ -63,6 +63,7 @@ void main() {
       'INVALID_TRANSITION',
       'BOOKING_LIMIT',
       'RATE_LIMITED',
+      'SERVICE_BUSY',
       'INTERNAL_ERROR',
     ];
 
