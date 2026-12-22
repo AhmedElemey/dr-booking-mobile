@@ -11,6 +11,7 @@ import '../../profile/domain/place.dart';
 import '../data/search_repository.dart';
 import '../domain/doctor_query.dart';
 import '../domain/search_area.dart';
+import '../domain/search_suggestion.dart';
 import '../domain/specialty.dart';
 
 // Catalog names are localized by the server, so these reload on language change.
@@ -31,10 +32,11 @@ final regionsProvider = FutureProvider.autoDispose<List<String>>((ref) {
 
 String _placeKey(String value) => value.trim().toLowerCase();
 
-/// The governorates and the areas inside them the search offers: the platform's place list joined
-/// with the clinics that have a visible doctor, so every pick returns doctors and every name reads
-/// in the patient's language. A governorate or a town the place list does not know keeps its own
-/// text, so a clinic whose area was typed by hand never disappears from the filter.
+/// The governorates and the areas inside them the search offers: the platform's place list
+/// (`GET /places`), so every governorate of the country is a choice, plus any governorate or town a
+/// clinic typed by hand that the list does not know. Each entry keeps the English name a clinic
+/// carries as its [SearchArea.value], which is what the API filters on, and shows the name the
+/// patient reads in their language.
 final searchAreasProvider = FutureProvider.autoDispose<List<SearchArea>>((
   ref,
 ) async {
@@ -47,46 +49,119 @@ final searchAreasProvider = FutureProvider.autoDispose<List<SearchArea>>((
     ref.watch(citiesProvider.future),
   ).wait;
   final names = PlaceNames.from(places);
-  final citiesWithDoctors = {for (final city in cities) _placeKey(city)};
   final seen = <String>{};
   return [
+    for (final governorate in places)
+      if (governorate.nameEn.trim().isNotEmpty &&
+          seen.add(_placeKey(governorate.nameEn)))
+        _placeArea(governorate, cities),
+    // A governorate a clinic typed that the place list does not carry: its own text still filters.
     for (final region in regions)
-      if (region.trim().isNotEmpty && seen.add(_placeKey(region)))
-        _area(region.trim(), names, cities, citiesWithDoctors),
+      if (region.trim().isNotEmpty &&
+          names.governorate(region) == null &&
+          seen.add(_placeKey(region)))
+        _clinicArea(region.trim(), cities),
   ];
 });
 
-SearchArea _area(
-  String region,
-  PlaceNames names,
-  List<String> cities,
-  Set<String> citiesWithDoctors,
-) {
-  final governorate = names.governorate(region);
-  final areaCities = <SearchAreaCity>[
-    for (final city in governorate?.cities ?? const <PlaceCity>[])
-      if (citiesWithDoctors.contains(_placeKey(city.nameEn)) ||
-          citiesWithDoctors.contains(_placeKey(city.nameAr)))
-        SearchAreaCity(
-          value: city.nameEn,
-          labelAr: city.nameAr,
-          labelEn: city.nameEn,
-        ),
-  ];
-  // A town the place list does not carry: its own text is all we can show, and it still filters.
-  for (final city in cities) {
-    if (areaCities.any((known) => _placeKey(known.value) == _placeKey(city))) {
-      continue;
-    }
-    if (governorate != null) continue;
-    areaCities.add(SearchAreaCity(value: city, labelAr: city, labelEn: city));
-  }
+/// A governorate of the place list with every town inside it, plus a town a clinic typed that the
+/// list does not carry (its own text is all we can show, and it still filters).
+SearchArea _placeArea(PlaceGovernorate governorate, List<String> clinicCities) {
+  final known = {
+    for (final city in governorate.cities) _placeKey(city.nameEn),
+    for (final city in governorate.cities) _placeKey(city.nameAr),
+  };
   return SearchArea(
-    value: region,
-    labelAr: governorate?.nameAr ?? region,
-    labelEn: governorate?.nameEn ?? region,
-    cities: areaCities,
+    value: governorate.nameEn,
+    labelAr: governorate.nameAr,
+    labelEn: governorate.nameEn,
+    cities: [
+      for (final city in governorate.cities)
+        if (city.nameEn.trim().isNotEmpty)
+          SearchAreaCity(
+            value: city.nameEn,
+            labelAr: city.nameAr,
+            labelEn: city.nameEn,
+          ),
+      for (final city in clinicCities)
+        if (city.trim().isNotEmpty && !known.contains(_placeKey(city)))
+          SearchAreaCity(
+            value: city.trim(),
+            labelAr: city.trim(),
+            labelEn: city.trim(),
+          ),
+    ],
   );
+}
+
+/// A governorate only a clinic names, outside the place list: the clinic's own towns, in its text.
+SearchArea _clinicArea(String region, List<String> clinicCities) => SearchArea(
+  value: region,
+  labelAr: region,
+  labelEn: region,
+  cities: [
+    for (final city in clinicCities)
+      if (city.trim().isNotEmpty)
+        SearchAreaCity(
+          value: city.trim(),
+          labelAr: city.trim(),
+          labelEn: city.trim(),
+        ),
+  ],
+);
+
+/// What the home search box offers while the patient types: the doctors the server matches on the
+/// typed text (the same search the results screen runs, on the doctor's name, the clinic's name and
+/// the specialty's) and the platform's specialties whose name contains it. Nothing is kept in the
+/// app: a text that matches nothing offers nothing, and the rows follow the answer.
+final searchSuggestionsProvider = FutureProvider.autoDispose
+    .family<List<SearchSuggestion>, String>((ref, text) async {
+      final typed = text.trim();
+      if (typed.length < 2) return const [];
+      ref.watch(localeProvider);
+      final specialties = await ref.watch(specialtiesProvider.future);
+      final found = await ref
+          .watch(searchRepositoryProvider)
+          .doctors(DoctorQuery(text: typed))
+          .unwrap();
+      return [
+        for (final specialty in rankSpecialtySuggestions(specialties, typed))
+          SearchSuggestion.specialty(specialty),
+        for (final doctor in found.items.take(5))
+          SearchSuggestion.doctor(doctor),
+      ];
+    });
+
+/// The Arabic definite article, dropped before a comparison so «جلد» finds «الجلدية». Both the
+/// typed text and the name go through this, so «الجلد» and «جلد» behave the same.
+String _withoutArticle(String value) {
+  final lower = value.trim().toLowerCase();
+  return lower.startsWith('ال') && lower.length > 2
+      ? lower.substring(2)
+      : lower;
+}
+
+/// The specialties to suggest for [typed]: those whose name starts with it first (a leading «ال»
+/// ignored on either side), then those that only contain it, keeping the server's order inside each
+/// group, and at most [limit] in all. An empty text suggests nothing.
+List<Specialty> rankSpecialtySuggestions(
+  List<Specialty> specialties,
+  String typed, {
+  int limit = 5,
+}) {
+  final needle = _withoutArticle(typed);
+  if (needle.isEmpty) return const [];
+  final starts = <Specialty>[];
+  final contains = <Specialty>[];
+  for (final specialty in specialties) {
+    final name = _withoutArticle(specialty.name);
+    if (name.startsWith(needle)) {
+      starts.add(specialty);
+    } else if (name.contains(needle)) {
+      contains.add(specialty);
+    }
+  }
+  return [...starts, ...contains].take(limit).toList();
 }
 
 class DoctorListNotifier extends PagedNotifier<Doctor> {

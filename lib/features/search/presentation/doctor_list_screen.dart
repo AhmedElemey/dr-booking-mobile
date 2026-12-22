@@ -417,8 +417,26 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                     onRefresh: () =>
                         ref.refresh(doctorListProvider(_query).future),
                     empty: EmptyView(
-                      message: l10n.noDoctorsFound,
-                      action: hasFilters || (_query.text ?? '').isNotEmpty
+                      message: _query.region != null
+                          ? l10n.noDoctorsInRegion
+                          : l10n.noDoctorsFound,
+                      icon: _query.region != null
+                          ? Icons.location_off
+                          : Icons.search_off,
+                      action: _query.region != null
+                          // A region with no doctors is not a failed search: the way out is the
+                          // whole country, not clearing everything the patient had set up.
+                          ? OutlinedButton(
+                              key: const Key('region-any-empty'),
+                              onPressed: () => _applyQuery(
+                                _query.copyWith(
+                                  region: () => null,
+                                  city: () => null,
+                                ),
+                              ),
+                              child: Text(l10n.allRegions),
+                            )
+                          : hasFilters || (_query.text ?? '').isNotEmpty
                           ? OutlinedButton(
                               onPressed: () {
                                 _search.clear();

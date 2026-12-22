@@ -84,6 +84,7 @@
   "allDoctors": "All doctors",
   "doctorsTitle": "Doctors",
   "noDoctorsFound": "No doctors match your search.",
+  "noDoctorsInRegion": "There are no doctors in this region. Try another region, or see all regions.",
   "clearFilters": "Clear filters",
   "yearsExperience": "{count} years of experience",
   "@yearsExperience": {

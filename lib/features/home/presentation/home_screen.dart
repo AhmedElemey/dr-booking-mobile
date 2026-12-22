@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +20,7 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../promotions/presentation/offers_strip.dart';
 import '../../profile/presentation/language_switcher.dart';
 import '../../search/domain/search_area.dart';
+import '../../search/domain/search_suggestion.dart';
 import '../../search/domain/specialty.dart';
 import '../../search/presentation/specialty_icons.dart';
 import '../../search/presentation/search_providers.dart';
@@ -40,10 +43,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<SearchAreaCity> _areas = const [];
   String? _city;
   String? _cityLabel;
+
+  /// What the search box offers while the patient types. The text follows a short pause, so one
+  /// answer covers a word instead of one request per letter.
+  final _searchFocus = FocusNode();
+  Timer? _suggestTimer;
+  String _suggestText = '';
+  bool _searchFocused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(_onSearchFocus);
+  }
+
   @override
   void dispose() {
+    _suggestTimer?.cancel();
+    _searchFocus.dispose();
     _search.dispose();
     super.dispose();
+  }
+
+  void _onSearchFocus() {
+    if (_searchFocused != _searchFocus.hasFocus) {
+      setState(() => _searchFocused = _searchFocus.hasFocus);
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _suggestTimer?.cancel();
+    final typed = value.trim();
+    if (typed.length < 2) {
+      if (_suggestText.isNotEmpty) setState(() => _suggestText = '');
+      return;
+    }
+    _suggestTimer = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _suggestText = typed);
+    });
+  }
+
+  void _pickSuggestion(SearchSuggestion suggestion) {
+    _suggestTimer?.cancel();
+    setState(() => _suggestText = '');
+    _searchFocus.unfocus();
+    final doctor = suggestion.doctor;
+    if (doctor != null) {
+      context.push('/doctors/${doctor.slug}');
+      return;
+    }
+    _openList(specialtyId: suggestion.specialty!.id);
   }
 
   void _openList({String? specialtyId}) {
@@ -227,14 +277,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Container(
               width: AppSizes.iconTile,
               height: AppSizes.iconTile,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: const Icon(
-                Icons.health_and_safety_outlined,
-                color: AppColors.onPrimary,
-                size: 22,
+              // The app's own mark, the same artwork as the installed launcher icon.
+              child: Image.asset(
+                'assets/brand/app_icon.png',
+                key: const Key('brandMark'),
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -279,7 +332,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               TextField(
                 key: const Key('searchField'),
                 controller: _search,
+                focusNode: _searchFocus,
                 textInputAction: TextInputAction.search,
+                onChanged: _onSearchChanged,
+                // A tap anywhere off the field puts the keyboard away.
+                onTapOutside: (_) => _searchFocus.unfocus(),
                 onSubmitted: (_) => _openList(),
                 decoration: InputDecoration(
                   hintText: l10n.searchHint,
@@ -297,6 +354,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               ),
+              if (_searchFocused && _suggestText.isNotEmpty)
+                _Suggestions(text: _suggestText, onPick: _pickSuggestion),
               const SizedBox(height: AppSpacing.md),
               // The two filters sit side by side while both labels fit on one
               // line. On a 320dp phone a larger system text size makes
@@ -551,6 +610,62 @@ bool _selectorLabelFits(BuildContext context, String label, double width) {
       AppSpacing.sm -
       _selectorArrowSize;
   return painter.width <= usable;
+}
+
+/// The rows under the search box: the doctors the server matched on what was typed and the
+/// platform's specialties whose name contains it. A tap opens the doctor's page or filters the
+/// results by that specialty; the keyboard goes away with the choice.
+class _Suggestions extends ConsumerWidget {
+  const _Suggestions({required this.text, required this.onPick});
+
+  final String text;
+  final void Function(SearchSuggestion suggestion) onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final answer = ref.watch(searchSuggestionsProvider(text));
+    final items = answer.value ?? const <SearchSuggestion>[];
+    if (items.isEmpty) return const SizedBox.shrink();
+    // The rows count as part of the field, so tapping one does not count as a tap outside it.
+    return TextFieldTapRegion(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [for (final suggestion in items) _row(suggestion)],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(SearchSuggestion suggestion) {
+    final doctor = suggestion.doctor;
+    if (doctor != null) {
+      final specialty = doctor.specialty;
+      final clinic = doctor.clinic;
+      final where = <String>[];
+      if (specialty != null) where.add(specialty.name);
+      if (clinic != null) where.add(clinic.name);
+      return ListTile(
+        key: Key('suggestion-${doctor.id}'),
+        leading: const Icon(Icons.person_outline),
+        title: Text(doctor.name),
+        subtitle: where.isEmpty ? null : Text(where.join(' · ')),
+        onTap: () => onPick(suggestion),
+      );
+    }
+    final specialty = suggestion.specialty!;
+    return ListTile(
+      key: Key('suggestion-${specialty.id}'),
+      leading: const Icon(Icons.health_and_safety_outlined),
+      title: Text(specialty.name),
+      onTap: () => onPick(suggestion),
+    );
+  }
 }
 
 /// A compact picker field: icon, current choice, chevron. Opens a bottom sheet.

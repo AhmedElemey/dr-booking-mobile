@@ -1,3 +1,4 @@
+import '../format/phone_format.dart';
 import 'brand.g.dart';
 
 /// The placeholder the config ships with until a real number is set.
@@ -17,10 +18,7 @@ String get supportPhoneDisplay => formatSupportPhone(Brand.supportPhone);
 /// trimmed and unchanged: a Saudi number like `+966501234567` must not be
 /// regrouped into `+96 650 123 4567`, and a clinic that sets a landline must
 /// never read wrong.
-String formatSupportPhone(String raw) {
-  final trimmed = raw.trim();
-  if (!RegExp(r'^\+201[0125]\d{8}$').hasMatch(trimmed)) return trimmed;
-  final digits = trimmed.substring(1);
-  return '+${digits.substring(0, 2)} ${digits.substring(2, 5)} '
-      '${digits.substring(5, 8)} ${digits.substring(8)}';
-}
+///
+/// The rule lives in [formatEgyptPhone], because the patient's own number on
+/// the settings page is grouped the same way.
+String formatSupportPhone(String raw) => formatEgyptPhone(raw);

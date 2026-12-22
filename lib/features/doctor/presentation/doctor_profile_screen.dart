@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/links/clinic_links.dart';
 import '../../../shared/widgets/doctor_avatar.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/pill.dart';
@@ -176,17 +178,48 @@ class _ProfileBody extends ConsumerWidget {
                   ),
                   if ((clinic.address ?? '').isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.place_outlined,
-                          size: 18,
-                          color: theme.colorScheme.outline,
+                    // The address is a way to the place, not a dead line: a tap opens the same Google
+                    // Maps search the clinic page's Directions button opens.
+                    InkWell(
+                      key: const Key('openClinicMap'),
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => launchUrl(
+                        clinicDirectionsUri(
+                          name: clinic.name,
+                          address: clinic.address,
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(child: Text(clinic.address!)),
-                      ],
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.place_outlined,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                clinic.address!,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.directions_outlined,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ],
