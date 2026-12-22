@@ -10,7 +10,7 @@ import 'app_tokens.dart';
 /// is a deliberate choice for that spot and stays as it is; the system text
 /// scale still multiplies whatever this produces, and the app still caps that
 /// at [maxTextScale].
-const appTypeScale = 0.92;
+const appTypeScale = 0.85;
 
 /// The text theme with every size this app draws multiplied by [appTypeScale].
 /// A style that names no size keeps Material's own default, which is what the
