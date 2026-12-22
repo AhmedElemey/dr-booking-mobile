@@ -152,37 +152,40 @@ class _ProfileBody extends ConsumerWidget {
           const SizedBox(height: 20),
           Text(l10n.clinicSection, style: theme.textTheme.titleMedium),
           const SizedBox(height: 6),
+          // One shape for both rows: an 18px icon, the text, then an 18px icon
+          // on the far edge. The same icon size and the same padding on each row
+          // put the clinic name and the address on one line and the chevron and
+          // the directions icon in one column. Each row is at least 48 high, so
+          // the whole row is its tap target, and the card keeps the same 6 above
+          // the first row and below the last one.
           Card(
             child: Padding(
-              padding: const EdgeInsetsDirectional.all(14),
+              padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          clinic.name,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                      ),
-                      if (clinic.slug != null)
-                        IconButton(
-                          key: const Key('openClinicPage'),
-                          tooltip: l10n.clinicLabel,
-                          icon: const Icon(Icons.chevron_right),
-                          onPressed: () =>
-                              context.push('/clinics/${clinic.slug}'),
-                        ),
-                    ],
+                  _ClinicRow(
+                    key: const Key('openClinicPage'),
+                    icon: Icons.business_outlined,
+                    label: clinic.name,
+                    style: theme.textTheme.titleSmall,
+                    tooltip: l10n.clinicLabel,
+                    trailing: clinic.slug == null ? null : Icons.chevron_right,
+                    onTap: clinic.slug == null
+                        ? null
+                        : () => context.push('/clinics/${clinic.slug}'),
                   ),
-                  if ((clinic.address ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                  if ((clinic.address ?? '').isNotEmpty)
                     // The address is a way to the place, not a dead line: a tap opens the same Google
                     // Maps search the clinic page's Directions button opens.
-                    InkWell(
+                    _ClinicRow(
                       key: const Key('openClinicMap'),
-                      borderRadius: BorderRadius.circular(8),
+                      icon: Icons.place_outlined,
+                      label: clinic.address!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                      trailing: Icons.directions_outlined,
+                      trailingColor: theme.colorScheme.primary,
                       onTap: () => launchUrl(
                         clinicDirectionsUri(
                           name: clinic.name,
@@ -190,38 +193,7 @@ class _ProfileBody extends ConsumerWidget {
                         ),
                         mode: LaunchMode.externalApplication,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          vertical: 6,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.place_outlined,
-                              size: 18,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                clinic.address!,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.directions_outlined,
-                              size: 18,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
-                  ],
                 ],
               ),
             ),
@@ -318,5 +290,67 @@ class _ReviewsSection extends ConsumerWidget {
         ],
       ],
     );
+  }
+}
+
+/// One row of the clinic card on the doctor page: an 18px icon, the text, and
+/// an optional 18px icon on the far edge.
+///
+/// Both rows of the card use this shape, so the clinic name and the address
+/// start at the same edge and the chevron and the directions icon share one
+/// column. A row is at least 48 high, which is the row's tap target, and a long
+/// address wraps inside its own space without moving either icon.
+class _ClinicRow extends StatelessWidget {
+  const _ClinicRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.style,
+    this.trailing,
+    this.trailingColor,
+    this.tooltip,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final TextStyle? style;
+  final IconData? trailing;
+  final Color? trailingColor;
+  final String? tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final trailingIcon = trailing;
+    Widget row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
+                  child: Text(label, style: style),
+                ),
+              ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 6),
+                Icon(trailingIcon, size: 18, color: trailingColor),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    final message = tooltip;
+    if (message != null) row = Tooltip(message: message, child: row);
+    return row;
   }
 }
