@@ -54,7 +54,7 @@ void main() {
 
   test('a coupon that is only for a first booking says so', () {
     const firstOnly = Failure(code: 'COUPON_FIRST_BOOKING_ONLY');
-    expect(ar.failureMessage(firstOnly), 'الكود ده لأول حجز بس.');
+    expect(ar.failureMessage(firstOnly), 'كود الخصم هذا لأول حجز فقط.');
     expect(en.failureMessage(firstOnly), en.couponCodeFirstBookingOnly);
     // The code is also what POST /coupons/validate answers with.
     expect(
