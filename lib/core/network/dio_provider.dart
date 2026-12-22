@@ -11,6 +11,7 @@ import '../mock/mock_api_adapter.dart';
 import '../storage/token_store.dart';
 import 'auth_interceptor.dart';
 import 'feature_disabled_interceptor.dart';
+import 'service_busy_retry_interceptor.dart';
 
 final tokenStoreProvider = Provider<TokenStore>(
   (ref) => ref.watch(envProvider).useMockApi
@@ -24,6 +25,10 @@ final dioProvider = Provider<Dio>((ref) {
   // One mock backend shared by both clients, so refreshed tokens stay valid.
   final mock = env.useMockApi ? MockApiAdapter(demo: env.demoData) : null;
   final dio = _newDio(env, mock);
+
+  // A database timeout is answered 503 SERVICE_BUSY with Retry-After: a read comes back by
+  // itself, a write never does (#276).
+  dio.interceptors.add(ServiceBusyRetryInterceptor(dio));
 
   // A feature the clinic just turned off: re-read the switches now.
   dio.interceptors.add(

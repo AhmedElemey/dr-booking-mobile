@@ -181,6 +181,7 @@
   "errOtpInvalid": "الرمز غير صحيح.",
   "errOtpExpired": "انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
   "errRateLimited": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "errServiceBusy": "الخدمة مشغولة الآن. حاول مرة أخرى بعد ثوانٍ.",
   "errRateLimitedWait": "محاولات كثيرة. حاول مرة أخرى بعد {minutes, plural, one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}}.",
   "@errRateLimitedWait": {
     "placeholders": {
