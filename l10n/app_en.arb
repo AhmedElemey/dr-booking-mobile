@@ -259,6 +259,8 @@
   },
   "errSlotTaken": "Someone just booked this time. Please pick another one.",
   "errSlotUnavailable": "This time is no longer available. Please pick another one.",
+  "errSlotInPast": "This time has already passed. Please pick a later one.",
+  "errSlotOtherDoctor": "That time belongs to another doctor. Please pick one of this doctor's times.",
   "errCancelWindow": "It's too close to the appointment to change it here. Please call the clinic.",
   "errInvalidTransition": "This appointment can't be changed anymore.",
   "errBookingLimitClinic": "You already have the most upcoming bookings this clinic allows. Cancel one of them to book again.",

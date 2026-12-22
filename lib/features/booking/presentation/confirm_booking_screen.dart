@@ -255,8 +255,11 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
         setState(() => _needsName = _member == null);
         return;
       }
-      if (failure.code == 'SLOT_TAKEN' || failure.code == 'SLOT_UNAVAILABLE') {
-        // The list is stale: reload it and send the patient back to choose again.
+      if (failure.code == 'SLOT_TAKEN' ||
+          failure.code == 'SLOT_IN_PAST' ||
+          failure.code == 'SLOT_UNAVAILABLE') {
+        // The list is stale (the slot went, or its time has passed): reload it and
+        // send the patient back to choose again.
         ref.invalidate(doctorSlotsProvider(draft.doctor.slug));
         ScaffoldMessenger.of(
           context,
