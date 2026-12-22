@@ -488,6 +488,7 @@
   "couponCodeNotStarted": "كود الخصم لم يبدأ بعد.",
   "couponCodeExhausted": "انتهت مرات استخدام كود الخصم.",
   "couponCodeAlreadyUsed": "لقد استخدمت كود الخصم هذا من قبل.",
+  "couponCodeFirstBookingOnly": "كود الخصم هذا لأول حجز فقط.",
   "areaLabel": "منطقتك",
   "areaHint": "اختار محافظتك ومدينتك، والدكاترة الأقرب ليك هيظهروا الأول.",
   "areaNotSet": "مش محدد",
