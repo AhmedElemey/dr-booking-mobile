@@ -38,6 +38,9 @@ extension FailureMessage on AppLocalizations {
         _ => errBookingLimit,
       },
       'PHONE_IN_USE' => errPhoneInUse,
+      // The API is out of database time (#276). Reads retry by themselves; a write
+      // that gets here is one the person has to send again.
+      'SERVICE_BUSY' => errServiceBusy,
       'RATE_LIMITED' =>
         error.retryAfter == null
             ? errRateLimited
