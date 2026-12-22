@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/failure_messages.dart';
+import '../../../core/format/phone_format.dart';
 import '../../../core/network/failure.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
@@ -160,15 +161,9 @@ class SettingsScreen extends ConsumerWidget {
                 key: const Key('openSupport'),
                 leading: const Icon(Icons.support_agent_outlined),
                 title: Text(l10n.supportTitle),
-                subtitle: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    // The dialer keeps the raw digits; people read the
-                    // grouped form, the same one the delete warning prints.
-                    child: Text(supportPhoneDisplay),
-                  ),
-                ),
+                // Grouped and isolated the way the account row's number is, so the row reads
+                // right to left like every other row instead of the number running to the far edge.
+                subtitle: Text(isolateLtr(supportPhoneDisplay)),
                 onTap: () =>
                     launchUrl(Uri(scheme: 'tel', path: Brand.supportPhone)),
               ),
@@ -489,14 +484,12 @@ class _AccountCard extends ConsumerWidget {
           ),
           const Divider(height: 1),
           ListTile(
+            key: const Key('accountPhone'),
             leading: const Icon(Icons.phone_outlined),
-            title: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(user.phone),
-              ),
-            ),
+            // Grouped the Egyptian way and isolated left-to-right, so the digits keep their order
+            // in an Arabic row. The row itself stays where every other row of the card sits
+            // instead of the number flying to the opposite edge.
+            title: Text(isolateLtr(formatEgyptPhone(user.phone))),
             subtitle: Text(l10n.phoneLabel),
           ),
         ],

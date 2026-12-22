@@ -6,6 +6,8 @@ import 'package:moonlight/features/clinic_config/presentation/feature_unavailabl
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import 'package:moonlight/core/format/phone_format.dart';
+
 import '../support/pump_app.dart';
 
 /// Records what the app asked the dialer to open.
@@ -51,7 +53,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('+20 101 981 6854'), findsOneWidget);
+    expect(find.text(isolateLtr('+20 101 981 6854')), findsOneWidget);
     expect(find.text(Brand.supportPhone), findsNothing);
 
     await tester.tap(find.byKey(const Key('openSupport')));
