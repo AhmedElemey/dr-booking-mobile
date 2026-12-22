@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/env_provider.dart';
+import '../../../core/links/clinic_links.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/network/failure.dart';
@@ -191,10 +192,10 @@ class ClinicScreen extends ConsumerWidget {
                       child: OutlinedButton.icon(
                         key: const Key('getDirections'),
                         onPressed: () => launchUrl(
-                          Uri.https('www.google.com', '/maps/search/', {
-                            'api': '1',
-                            'query': [clinic.name, ?clinic.address].join(', '),
-                          }),
+                          clinicDirectionsUri(
+                            name: clinic.name,
+                            address: clinic.address,
+                          ),
                           mode: LaunchMode.externalApplication,
                         ),
                         icon: const Icon(Icons.directions_outlined),
