@@ -1,20 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/failure.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../data/favorites_repository.dart';
 import '../domain/favorite_doctor.dart';
 
 /// The patient's favourite doctors, auto-disposed with the screens that show
 /// them: coming back to the list asks the API again rather than trusting a copy.
-final favoritesProvider = FutureProvider.autoDispose<List<FavoriteDoctor>>(
-  (ref) => ref.watch(favoritesRepositoryProvider).list().unwrap(),
-);
+/// It belongs to the account, so another account signing in asks again too.
+final favoritesProvider = FutureProvider.autoDispose<List<FavoriteDoctor>>((
+  ref,
+) {
+  ref.watch(authControllerProvider.select((auth) => auth.value?.id));
+  return ref.watch(favoritesRepositoryProvider).list().unwrap();
+});
 
 /// The ids alone, for the heart on a card: one set lookup per card instead of a
-/// scan of the whole list.
-final favoriteIdsProvider = FutureProvider.autoDispose<Set<String>>((
+/// scan of the whole list. Null for a guest: he has no list, so the API is not
+/// asked and no heart is drawn.
+final favoriteIdsProvider = FutureProvider.autoDispose<Set<String>?>((
   ref,
 ) async {
+  final userId = await ref.watch(
+    authControllerProvider.selectAsync((user) => user?.id),
+  );
+  if (userId == null) return null;
   final list = await ref.watch(favoritesProvider.future);
   return {for (final favorite in list) favorite.doctorId};
 });

@@ -74,7 +74,8 @@ class _FavoriteTile extends StatelessWidget {
           ),
         ),
         subtitle: details.isEmpty ? null : Text(details.join(' · ')),
-        // These rows came from the list endpoint, which answers with the doctors whose own clinic allows favourites.
+        // Always on here: the row is already saved, and removing it works
+        // whatever the clinic's switch says now.
         trailing: FavoriteHeart(doctorId: favorite.doctorId, enabled: true),
         // A doctor without a slug cannot be opened; the row still shows who he
         // is, and the heart still works.

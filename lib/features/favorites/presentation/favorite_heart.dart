@@ -33,7 +33,7 @@ class FavoriteHeart extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context);
     final favorites = ref.watch(favoriteIdsProvider).asData?.value;
-    // Nothing is known yet: no heart rather than an empty one that would flip
+    // A guest has no favourites, or nothing is known yet: no heart rather than an empty one that would flip
     // under the patient's finger when the list arrives.
     if (favorites == null) {
       return const SizedBox.shrink();

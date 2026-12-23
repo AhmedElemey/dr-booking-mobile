@@ -72,7 +72,12 @@ void main() {
     for (final key in ClinicFeatures.phase2Keys) {
       expect(features['required'], contains(key));
       expect((features['properties'] as Map).containsKey(key), isTrue);
-      expect(config[key], isFalse, reason: '$key is off in the template');
+      // Favourites are on for the whole platform; every other one is off.
+      expect(
+        config[key],
+        key == 'favoriteDoctors',
+        reason: '$key has the wrong value in the template',
+      );
     }
     expect(ClinicFeatures.phase2Keys, hasLength(16));
     expect(featureKeys, containsAll(ClinicFeatures.phase2Keys));

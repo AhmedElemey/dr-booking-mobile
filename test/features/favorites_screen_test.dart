@@ -6,8 +6,11 @@ import 'package:moonlight/core/config/env.dart';
 import 'package:moonlight/core/config/env_provider.dart';
 import 'package:moonlight/core/l10n/generated/app_localizations.dart';
 import 'package:moonlight/core/network/failure.dart';
+import 'package:moonlight/features/auth/domain/app_user.dart';
+import 'package:moonlight/features/auth/presentation/auth_controller.dart';
 import 'package:moonlight/features/favorites/data/favorites_repository.dart';
 import 'package:moonlight/features/favorites/domain/favorite_doctor.dart';
+import 'package:moonlight/features/favorites/presentation/favorite_heart.dart';
 import 'package:moonlight/features/favorites/presentation/favorites_screen.dart';
 
 import '../support/fixed_features.dart';
@@ -23,9 +26,13 @@ class _FakeFavorites implements FavoritesRepository {
   final Failure? removeFailure;
   final List<String> removed = [];
   final List<String> saved = [];
+  int listCalls = 0;
 
   @override
-  ApiResult<List<FavoriteDoctor>> list() async => Either.right(doctors);
+  ApiResult<List<FavoriteDoctor>> list() async {
+    listCalls++;
+    return Either.right(doctors);
+  }
 
   @override
   ApiResult<void> save(String doctorId) async {
@@ -41,6 +48,24 @@ class _FakeFavorites implements FavoritesRepository {
   }
 }
 
+/// A session that is already decided: a signed-in patient, or a guest (null).
+class _FixedAuth extends AuthController {
+  _FixedAuth(this.user);
+
+  final AppUser? user;
+
+  @override
+  Future<AppUser?> build() async => user;
+}
+
+const _patient = AppUser(
+  id: 'patient-1',
+  phone: '+201012345678',
+  role: 'Patient',
+  preferredLanguage: 'en',
+  fullName: 'Ahmed',
+);
+
 FavoriteDoctor _doctor() => FavoriteDoctor(
   doctorId: 'doc-1',
   name: 'Dr. Mona Hassan',
@@ -55,19 +80,22 @@ Future<void> _pump(
   WidgetTester tester,
   FavoritesRepository repository, {
   required bool switchOn,
+  AppUser? user = _patient,
+  Widget home = const FavoritesScreen(),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         envProvider.overrideWithValue(Env.mock),
         favoritesRepositoryProvider.overrideWithValue(repository),
+        authControllerProvider.overrideWith(() => _FixedAuth(user)),
         featuresOverride((d) => d.copyWith(favoriteDoctors: switchOn)),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const FavoritesScreen(),
+        home: home,
       ),
     ),
   );
@@ -152,5 +180,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.removed, ['doc-1']);
+  });
+
+  group('the heart on a doctor', () {
+    const heart = Scaffold(
+      body: FavoriteHeart(doctorId: 'doc-1', enabled: true),
+    );
+
+    testWidgets('a guest has none, and the API is not asked for his list', (
+      tester,
+    ) async {
+      final repository = _FakeFavorites([]);
+      await _pump(tester, repository, switchOn: true, user: null, home: heart);
+
+      expect(find.byIcon(Icons.favorite_border), findsNothing);
+      expect(repository.listCalls, 0);
+    });
+
+    testWidgets('a signed-in patient saves the doctor with it', (tester) async {
+      final repository = _FakeFavorites([]);
+      await _pump(tester, repository, switchOn: true, home: heart);
+
+      await tester.tap(find.byIcon(Icons.favorite_border));
+      await tester.pumpAndSettle();
+
+      expect(repository.saved, ['doc-1']);
+    });
+
+    testWidgets('a clinic that has favourites off shows none', (tester) async {
+      final repository = _FakeFavorites([]);
+      await _pump(
+        tester,
+        repository,
+        switchOn: true,
+        home: const Scaffold(
+          body: FavoriteHeart(doctorId: 'doc-1', enabled: false),
+        ),
+      );
+
+      expect(find.byIcon(Icons.favorite_border), findsNothing);
+      expect(repository.listCalls, 0);
+    });
   });
 }

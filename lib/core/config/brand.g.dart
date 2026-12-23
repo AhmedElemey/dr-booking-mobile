@@ -50,7 +50,7 @@ abstract final class Brand {
     recallCampaigns: false,
     referralSource: false,
     reports: false,
-    favoriteDoctors: false,
+    favoriteDoctors: true,
     followUpVisits: false,
   );
 }
