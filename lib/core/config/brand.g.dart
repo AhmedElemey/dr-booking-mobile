@@ -48,6 +48,7 @@ abstract final class Brand {
     reviews: false,
     promotions: false,
     recallCampaigns: false,
+    referralSource: false,
     reports: false,
     favoriteDoctors: false,
     followUpVisits: false,

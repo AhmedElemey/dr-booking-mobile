@@ -19,6 +19,7 @@ import '../../../shared/domain/clinic.dart';
 import '../../../shared/widgets/input_formatters.dart';
 import '../../appointments/data/appointments_repository.dart';
 import '../../appointments/domain/appointment.dart';
+import '../domain/referral_source.dart';
 import '../../appointments/presentation/appointments_providers.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../clinic_config/presentation/features_controller.dart';
@@ -79,6 +80,9 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
   /// The message is shown inside the insurance card, where the missing fields
   /// are, not only at the bottom of the scrolling body.
   bool _insuranceError = false;
+
+  /// «عرفتنا منين» (F10): optional, so it starts empty and the booking goes through without it.
+  String? _referral;
   final _insuranceCardKey = GlobalKey();
 
   /// Set when the API refused them, so the stale doctor data is not offered again.
@@ -196,6 +200,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
               ? InsuranceChoice(providerId: insurer.id, memberNumber: number)
               : null,
           couponCode: sendCoupon ? _couponCode : null,
+          referralSource: features.referralSource ? _referral : null,
         );
     if (!mounted) return;
     final failure = result.fold<Failure?>((f) => f, (_) => null);
@@ -575,6 +580,33 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                   ],
                 ),
               ),
+            ),
+          ],
+          if (features.referralSource) ...[
+            const SizedBox(height: 20),
+            Text(l10n.referralTitle, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Text(
+              l10n.referralHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final option in ReferralSource.values)
+                  ChoiceChip(
+                    key: Key('referral-${option.code}'),
+                    label: Text(option.label(l10n)),
+                    selected: _referral == option.code,
+                    onSelected: (selected) => setState(
+                      () => _referral = selected ? option.code : null,
+                    ),
+                  ),
+              ],
             ),
           ],
           if (features.promotions) ...[

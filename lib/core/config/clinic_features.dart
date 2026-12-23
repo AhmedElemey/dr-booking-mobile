@@ -25,6 +25,7 @@ class ClinicFeatures {
     required this.reports,
     required this.favoriteDoctors,
     required this.followUpVisits,
+    required this.referralSource,
   });
 
   final bool mobileApp;
@@ -50,6 +51,7 @@ class ClinicFeatures {
   final bool recallCampaigns;
   final bool reports;
   final bool followUpVisits;
+  final bool referralSource;
 
   /// A patient can heart a doctor and find him again in his favourites (F9). Off unless the clinic turns it on.
   final bool favoriteDoctors;
@@ -72,6 +74,7 @@ class ClinicFeatures {
     'reports',
     'favoriteDoctors',
     'followUpVisits',
+    'referralSource',
   ];
 
   /// Reads [json], taking any missing or non-boolean key from [defaults] and
@@ -116,6 +119,7 @@ class ClinicFeatures {
       reports: pick('reports', defaults.reports),
       favoriteDoctors: pick('favoriteDoctors', defaults.favoriteDoctors),
       followUpVisits: pick('followUpVisits', defaults.followUpVisits),
+      referralSource: pick('referralSource', defaults.referralSource),
     );
   }
 
