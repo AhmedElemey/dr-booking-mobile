@@ -24,6 +24,7 @@ class ClinicFeatures {
     required this.recallCampaigns,
     required this.reports,
     required this.favoriteDoctors,
+    required this.followUpVisits,
   });
 
   final bool mobileApp;
@@ -48,6 +49,7 @@ class ClinicFeatures {
   final bool promotions;
   final bool recallCampaigns;
   final bool reports;
+  final bool followUpVisits;
 
   /// A patient can heart a doctor and find him again in his favourites (F9). Off unless the clinic turns it on.
   final bool favoriteDoctors;
@@ -69,6 +71,7 @@ class ClinicFeatures {
     'recallCampaigns',
     'reports',
     'favoriteDoctors',
+    'followUpVisits',
   ];
 
   /// Reads [json], taking any missing or non-boolean key from [defaults] and
@@ -112,6 +115,7 @@ class ClinicFeatures {
       recallCampaigns: pick('recallCampaigns', defaults.recallCampaigns),
       reports: pick('reports', defaults.reports),
       favoriteDoctors: pick('favoriteDoctors', defaults.favoriteDoctors),
+      followUpVisits: pick('followUpVisits', defaults.followUpVisits),
     );
   }
 
@@ -165,6 +169,7 @@ class ClinicFeatures {
     bool? recallCampaigns,
     bool? reports,
     bool? favoriteDoctors,
+    bool? followUpVisits,
   }) => ClinicFeatures(
     mobileApp: mobileApp ?? this.mobileApp,
     website: website ?? this.website,
@@ -189,6 +194,7 @@ class ClinicFeatures {
     recallCampaigns: recallCampaigns ?? this.recallCampaigns,
     reports: reports ?? this.reports,
     favoriteDoctors: favoriteDoctors ?? this.favoriteDoctors,
+    followUpVisits: followUpVisits ?? this.followUpVisits,
   );
 
   @override

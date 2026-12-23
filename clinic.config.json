@@ -54,6 +54,7 @@
     "reports": false,
     "noShowRule": false,
     "partialRefund": false,
-    "favoriteDoctors": false
+    "favoriteDoctors": false,
+    "followUpVisits": false
   }
 }

@@ -177,6 +177,8 @@ class _Body extends StatelessWidget {
                     icon: Icons.medical_services_outlined,
                     text: appointment.service!.name,
                   ),
+                // F4.4: the follow-up line, which renders nothing when the switch is off or the visit has none.
+                FollowUpLine(appointment: appointment),
                 if (features.videoConsultation && appointment.isVideo)
                   _InfoLine(
                     icon: Icons.videocam_outlined,

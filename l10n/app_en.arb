@@ -704,5 +704,9 @@
   "favoriteFailed": "Could not save that just now. Try again.",
   "favoritesTitle": "Your favourite doctors",
   "favoritesEmpty": "No favourites yet",
-  "favoritesEmptyHint": "Tap the heart on any doctor to keep them here, so booking with them again takes one tap."
+  "favoritesEmptyHint": "Tap the heart on any doctor to keep them here, so booking with them again takes one tap.",
+  "followUpTitle": "Follow-up",
+  "followUpAfter": "{days, plural, =1{Back after 1 day} other{Back after {days} days}}",
+  "followUpOn": "on {date}",
+  "followUpBook": "Book the follow-up"
 }
