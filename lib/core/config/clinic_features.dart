@@ -174,6 +174,7 @@ class ClinicFeatures {
     bool? reports,
     bool? favoriteDoctors,
     bool? followUpVisits,
+    bool? referralSource,
   }) => ClinicFeatures(
     mobileApp: mobileApp ?? this.mobileApp,
     website: website ?? this.website,
@@ -199,6 +200,7 @@ class ClinicFeatures {
     reports: reports ?? this.reports,
     favoriteDoctors: favoriteDoctors ?? this.favoriteDoctors,
     followUpVisits: followUpVisits ?? this.followUpVisits,
+    referralSource: referralSource ?? this.referralSource,
   );
 
   @override

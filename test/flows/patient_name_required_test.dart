@@ -26,6 +26,7 @@ class _NameRequiredOnce extends AppointmentsRepository {
     AppointmentMode? mode,
     dynamic insurance,
     String? couponCode,
+    String? referralSource,
   }) async {
     attempts++;
     if (attempts == 1) {
