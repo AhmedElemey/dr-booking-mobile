@@ -39,6 +39,7 @@ const featureKeys = [
   'promotions',
   'recallCampaigns',
   'reports',
+  'favoriteDoctors',
 ];
 
 Future<void> main(List<String> args) async {

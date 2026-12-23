@@ -52,7 +52,7 @@ class ClinicFeatures {
   /// A patient can heart a doctor and find him again in his favourites (F9). Off unless the clinic turns it on.
   final bool favoriteDoctors;
 
-  /// The thirteen phase 2 switches; every one defaults to off in the template
+  /// The fourteen phase 2 switches; every one defaults to off in the template
   /// clinic.config.json.
   static const phase2Keys = [
     'videoConsultation',
