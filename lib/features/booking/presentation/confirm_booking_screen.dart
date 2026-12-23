@@ -92,9 +92,26 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
   @override
   void initState() {
     super.initState();
+    // A guest signs in from this step, and the router rebuilds it from scratch
+    // on the way back, so what he had already picked is read from the draft.
+    final draft = ref.read(bookingDraftProvider);
+    _note.text = draft?.note ?? '';
+    _service = draft?.service;
+    _referral = draft?.referralSource;
     final user = ref.read(authControllerProvider).value;
     _needsName = user != null && !user.hasName;
     _name.text = user?.fullName ?? '';
+  }
+
+  /// Writes this step's answers into the draft, so the sign-in detour a guest
+  /// takes from here does not lose them.
+  void _keepConfirmStep() {
+    final notifier = ref.read(bookingDraftProvider.notifier);
+    notifier.keepConfirmStep(
+      service: _service,
+      note: _note.text,
+      referralSource: _referral,
+    );
   }
 
   @override
@@ -467,8 +484,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                     key: Key('service-${service.id}'),
                     label: Text(service.name),
                     selected: _service?.id == service.id,
-                    onSelected: (selected) =>
-                        setState(() => _service = selected ? service : null),
+                    onSelected: (selected) {
+                      setState(() => _service = selected ? service : null);
+                      _keepConfirmStep();
+                    },
                   ),
               ],
             ),
@@ -602,9 +621,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                     key: Key('referral-${option.code}'),
                     label: Text(option.label(l10n)),
                     selected: _referral == option.code,
-                    onSelected: (selected) => setState(
-                      () => _referral = selected ? option.code : null,
-                    ),
+                    onSelected: (selected) {
+                      setState(() => _referral = selected ? option.code : null);
+                      _keepConfirmStep();
+                    },
                   ),
               ],
             ),
@@ -640,6 +660,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
             maxLines: 3,
             maxLength: 500,
             buildCounter: localizedFieldCounter,
+            onChanged: (_) => _keepConfirmStep(),
             decoration: InputDecoration(labelText: l10n.noteLabel),
           ),
           const SizedBox(height: 8),
