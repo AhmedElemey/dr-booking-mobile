@@ -109,7 +109,7 @@
         "reviews",
         "promotions",
         "recallCampaigns",
-        "reports", "clinicReports", "noShowRule", "partialRefund"
+        "reports", "favoriteDoctors", "clinicReports", "noShowRule", "partialRefund"
       ],
       "properties": {
         "clinicReports": { "type": "boolean" },
@@ -137,6 +137,7 @@
         "promotions": { "type": "boolean" },
         "recallCampaigns": { "type": "boolean" },
         "reports": { "type": "boolean" },
+        "favoriteDoctors": { "type": "boolean" },
         "noShowRule": { "type": "boolean" },
         "partialRefund": { "type": "boolean" }
       }

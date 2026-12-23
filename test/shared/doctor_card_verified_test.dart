@@ -5,9 +5,13 @@ import 'package:moonlight/core/l10n/generated/app_localizations.dart';
 import 'package:moonlight/features/doctor/domain/doctor.dart';
 import 'package:moonlight/shared/widgets/doctor_card.dart';
 
+import '../support/fixed_features.dart';
+
 Future<void> _pumpCard(WidgetTester tester, Doctor doctor) async {
   await tester.pumpWidget(
     ProviderScope(
+      // The card carries the patient's favourite heart, so it reads the clinic's switches; the heart is off here.
+      overrides: [featuresOverride((d) => d)],
       child: MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,

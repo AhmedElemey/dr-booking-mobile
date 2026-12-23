@@ -517,5 +517,11 @@
   "reportDetailsRequired": "اكتب اللي حصل لما تختار «حاجة تانية».",
   "reportSend": "ابعت البلاغ",
   "reportThanks": "وصلنا بلاغك، شكرًا.",
-  "doctorVerified": "موثّق"
+  "doctorVerified": "موثّق",
+  "favoriteAdd": "احفظ هذا الطبيب",
+  "favoriteRemove": "إزالة من المفضلة",
+  "favoriteFailed": "تعذّر الحفظ الآن. حاول مرة أخرى.",
+  "favoritesTitle": "الأطباء المفضلون",
+  "favoritesEmpty": "لا يوجد أطباء مفضلون بعد",
+  "favoritesEmptyHint": "اضغط على القلب عند أي طبيب ليظهر هنا، فتحجز معه مرة أخرى بضغطة واحدة."
 }

@@ -698,5 +698,11 @@
   "reportDetailsRequired": "Write what happened when you pick «Something else».",
   "reportSend": "Send the report",
   "reportThanks": "We received your report. Thank you.",
-  "doctorVerified": "Verified"
+  "doctorVerified": "Verified",
+  "favoriteAdd": "Save this doctor",
+  "favoriteRemove": "Remove from your favourites",
+  "favoriteFailed": "Could not save that just now. Try again.",
+  "favoritesTitle": "Your favourite doctors",
+  "favoritesEmpty": "No favourites yet",
+  "favoritesEmptyHint": "Tap the heart on any doctor to keep them here, so booking with them again takes one tap."
 }
