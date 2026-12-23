@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/generated/app_localizations.dart';
+import '../../clinic_config/presentation/features_controller.dart';
+import 'favorites_providers.dart';
+
+/// The heart on a doctor, wherever he is shown: filled when he is one of the
+/// patient's favourites, and gone entirely while the clinic's `favoriteDoctors`
+/// switch is off — a switch that is off must not leave a button that answers
+/// FEATURE_DISABLED (F9.2).
+///
+/// The heart flips when the server has answered, not on the tap: a save that
+/// failed must not leave a filled heart over a doctor the patient does not
+/// follow, so a failure says so instead of pretending.
+class FavoriteHeart extends ConsumerWidget {
+  const FavoriteHeart({super.key, required this.doctorId});
+
+  final String doctorId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final features = ref.watch(featuresProvider);
+    if (!features.favoriteDoctors) {
+      return const SizedBox.shrink();
+    }
+
+    final l10n = AppLocalizations.of(context);
+    final favorites = ref.watch(favoriteIdsProvider).asData?.value;
+    // Nothing is known yet: no heart rather than an empty one that would flip
+    // under the patient's finger when the list arrives.
+    if (favorites == null) {
+      return const SizedBox.shrink();
+    }
+
+    final isFavorite = favorites.contains(doctorId);
+    return IconButton(
+      tooltip: isFavorite ? l10n.favoriteRemove : l10n.favoriteAdd,
+      icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        final ok = await ref
+            .read(favoriteToggleProvider)
+            .toggle(doctorId, isFavorite: isFavorite);
+        if (!ok) {
+          messenger?.showSnackBar(SnackBar(content: Text(l10n.favoriteFailed)));
+        }
+      },
+    );
+  }
+}

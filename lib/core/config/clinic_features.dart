@@ -23,6 +23,7 @@ class ClinicFeatures {
     required this.promotions,
     required this.recallCampaigns,
     required this.reports,
+    required this.favoriteDoctors,
   });
 
   final bool mobileApp;
@@ -48,6 +49,9 @@ class ClinicFeatures {
   final bool recallCampaigns;
   final bool reports;
 
+  /// A patient can heart a doctor and find him again in his favourites (F9). Off unless the clinic turns it on.
+  final bool favoriteDoctors;
+
   /// The thirteen phase 2 switches; every one defaults to off in the template
   /// clinic.config.json.
   static const phase2Keys = [
@@ -64,6 +68,7 @@ class ClinicFeatures {
     'promotions',
     'recallCampaigns',
     'reports',
+    'favoriteDoctors',
   ];
 
   /// Reads [json], taking any missing or non-boolean key from [defaults] and
@@ -106,6 +111,7 @@ class ClinicFeatures {
       promotions: pick('promotions', defaults.promotions),
       recallCampaigns: pick('recallCampaigns', defaults.recallCampaigns),
       reports: pick('reports', defaults.reports),
+      favoriteDoctors: pick('favoriteDoctors', defaults.favoriteDoctors),
     );
   }
 
@@ -132,6 +138,7 @@ class ClinicFeatures {
     'promotions': promotions,
     'recallCampaigns': recallCampaigns,
     'reports': reports,
+    'favoriteDoctors': favoriteDoctors,
   };
 
   ClinicFeatures copyWith({
@@ -157,6 +164,7 @@ class ClinicFeatures {
     bool? promotions,
     bool? recallCampaigns,
     bool? reports,
+    bool? favoriteDoctors,
   }) => ClinicFeatures(
     mobileApp: mobileApp ?? this.mobileApp,
     website: website ?? this.website,
@@ -180,6 +188,7 @@ class ClinicFeatures {
     promotions: promotions ?? this.promotions,
     recallCampaigns: recallCampaigns ?? this.recallCampaigns,
     reports: reports ?? this.reports,
+    favoriteDoctors: favoriteDoctors ?? this.favoriteDoctors,
   );
 
   @override
@@ -206,7 +215,8 @@ class ClinicFeatures {
       other.reviews == reviews &&
       other.promotions == promotions &&
       other.recallCampaigns == recallCampaigns &&
-      other.reports == reports;
+      other.reports == reports &&
+      other.favoriteDoctors == favoriteDoctors;
 
   @override
   int get hashCode => Object.hashAll([
@@ -232,6 +242,7 @@ class ClinicFeatures {
     promotions,
     recallCampaigns,
     reports,
+    favoriteDoctors,
   ]);
 
   @override

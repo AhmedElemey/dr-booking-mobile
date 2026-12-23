@@ -10,6 +10,7 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/pill.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../../clinic_config/presentation/features_controller.dart';
+import '../../favorites/presentation/favorite_heart.dart';
 import '../../reviews/presentation/review_tile.dart';
 import '../../reviews/presentation/reviews_providers.dart';
 import '../domain/doctor.dart';
@@ -25,7 +26,12 @@ class DoctorProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final doctor = ref.watch(doctorProvider(slug));
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          // The patient's heart, once the doctor is loaded: it needs his id, and the switch decides whether it exists.
+          if (doctor.hasValue) FavoriteHeart(doctorId: doctor.requireValue.id),
+        ],
+      ),
       body: doctor.when(
         loading: () => const LoadingView(),
         error: (error, _) => ErrorView(

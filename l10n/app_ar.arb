@@ -517,5 +517,11 @@
   "reportDetailsRequired": "اكتب اللي حصل لما تختار «حاجة تانية».",
   "reportSend": "ابعت البلاغ",
   "reportThanks": "وصلنا بلاغك، شكرًا.",
-  "doctorVerified": "موثّق"
+  "doctorVerified": "موثّق",
+  "favoriteAdd": "احفظ الدكتور ده",
+  "favoriteRemove": "شيله من المفضلة",
+  "favoriteFailed": "مقدرناش نحفظ دلوقتي. جرّب تاني.",
+  "favoritesTitle": "الدكاترة المفضلين",
+  "favoritesEmpty": "مفيش مفضلين لسه",
+  "favoritesEmptyHint": "دوس على القلب عند أي دكتور يتحفظ هنا، وتحجز معاه تاني بضغطة."
 }

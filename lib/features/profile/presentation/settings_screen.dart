@@ -155,6 +155,17 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 24),
+          // F9.2: the patient's saved doctors, and only while the clinic has the switch on.
+          if (features.favoriteDoctors)
+            Card(
+              child: ListTile(
+                key: const Key('openFavorites'),
+                leading: const Icon(Icons.favorite_border),
+                title: Text(l10n.favoritesTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/favorites'),
+              ),
+            ),
           if (hasSupportPhone)
             Card(
               child: ListTile(

@@ -49,5 +49,6 @@ abstract final class Brand {
     promotions: false,
     recallCampaigns: false,
     reports: false,
+    favoriteDoctors: false,
   );
 }

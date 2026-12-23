@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../features/doctor/domain/doctor.dart';
+import '../../features/favorites/presentation/favorite_heart.dart';
 import '../../features/profile/presentation/place_labels.dart';
 import '../../core/theme/app_tokens.dart';
 import 'clinic_chip.dart';
@@ -131,6 +132,8 @@ class DoctorCard extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  // The patient's heart, when the clinic has favouriteDoctors on.
+                  FavoriteHeart(doctorId: doctor.id),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
