@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/enum_labels.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/format/clinic_time.dart';
 import '../../../shared/widgets/pill.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../../clinic_config/presentation/features_controller.dart';
@@ -287,6 +289,66 @@ class ReviewSection extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// F4.4: when the doctor wants the patient back. The interval is what he said, the date is what the patient acts on, so
+/// both are shown, and the button opens the doctor's page to book it. Nothing here is clinical text; with the clinic's
+/// `followUpVisits` switch off, or on a visit with no follow-up, the widget renders nothing at all.
+class FollowUpLine extends ConsumerWidget {
+  const FollowUpLine({super.key, required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final due = appointment.followUpOn;
+    if (due == null) return const SizedBox.shrink();
+    final features = effectiveFeatures(ref, appointment.clinic.id);
+    if (!features.followUpVisits) return const SizedBox.shrink();
+
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final days = appointment.followUpDays ?? 0;
+    return Padding(
+      key: const Key('followUpLine'),
+      padding: const EdgeInsetsDirectional.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.event_repeat,
+                size: 20,
+                color: theme.colorScheme.outline,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  [
+                    l10n.followUpTitle,
+                    if (days > 0) l10n.followUpAfter(days),
+                    l10n.followUpOn(ClinicTime.date(due, locale)),
+                  ].join(' · '),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+          if (appointment.doctor.slug != null)
+            TextButton.icon(
+              key: const Key('followUpBook'),
+              onPressed: () =>
+                  context.push('/doctors/${appointment.doctor.key}'),
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: Text(l10n.followUpBook),
+            ),
+        ],
       ),
     );
   }

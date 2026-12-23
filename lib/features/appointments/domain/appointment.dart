@@ -86,11 +86,18 @@ class Appointment {
     this.insurance,
     this.canReview = false,
     this.review,
+    this.followUpDays,
+    this.followUpOn,
   });
 
   final String id;
   final AppointmentStatus status;
   final String slotId;
+
+  /// The doctor's follow-up (F4): the interval he asked for, and the clinic-local date it falls on. Both are null on a
+  /// visit he did not ask to see again.
+  final int? followUpDays;
+  final DateTime? followUpOn;
 
   /// The instant, in UTC (for comparisons and calendar export).
   final DateTime startsAt;
@@ -213,6 +220,11 @@ class Appointment {
           : null,
       canReview: json['canReview'] == true,
       review: AppointmentReview.fromJson(json['review']),
+      followUpDays: (json['followUpDays'] as num?)?.toInt(),
+      // A clinic-local date, so it is parsed as a plain date, not shifted to UTC.
+      followUpOn: json['followUpOn'] is String
+          ? DateTime.tryParse(json['followUpOn'] as String)
+          : null,
     );
   }
 }

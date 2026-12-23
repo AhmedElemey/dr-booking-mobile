@@ -523,5 +523,9 @@
   "favoriteFailed": "تعذّر الحفظ الآن. حاول مرة أخرى.",
   "favoritesTitle": "الأطباء المفضلون",
   "favoritesEmpty": "لا يوجد أطباء مفضلون بعد",
-  "favoritesEmptyHint": "اضغط على القلب عند أي طبيب ليظهر هنا، فتحجز معه مرة أخرى بضغطة واحدة."
+  "favoritesEmptyHint": "اضغط على القلب عند أي طبيب ليظهر هنا، فتحجز معه مرة أخرى بضغطة واحدة.",
+  "followUpTitle": "موعد المتابعة",
+  "followUpAfter": "{days, plural, one{العودة بعد يوم واحد} two{العودة بعد يومين} few{العودة بعد {days} أيام} many{العودة بعد {days} يومًا} other{العودة بعد {days} يوم}}",
+  "followUpOn": "يوم {date}",
+  "followUpBook": "احجز موعد المتابعة"
 }

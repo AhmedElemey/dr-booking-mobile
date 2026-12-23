@@ -50,5 +50,6 @@ abstract final class Brand {
     recallCampaigns: false,
     reports: false,
     favoriteDoctors: false,
+    followUpVisits: false,
   );
 }
