@@ -38,6 +38,7 @@ const featureKeys = [
   'reviews',
   'promotions',
   'recallCampaigns',
+  'referralSource',
   'reports',
   'favoriteDoctors',
   'followUpVisits',
