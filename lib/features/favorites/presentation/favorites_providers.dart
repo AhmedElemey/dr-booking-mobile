@@ -12,7 +12,9 @@ final favoritesProvider = FutureProvider.autoDispose<List<FavoriteDoctor>>(
 
 /// The ids alone, for the heart on a card: one set lookup per card instead of a
 /// scan of the whole list.
-final favoriteIdsProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+final favoriteIdsProvider = FutureProvider.autoDispose<Set<String>>((
+  ref,
+) async {
   final list = await ref.watch(favoritesProvider.future);
   return {for (final favorite in list) favorite.doctorId};
 });
