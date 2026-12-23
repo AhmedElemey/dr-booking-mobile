@@ -527,5 +527,15 @@
   "followUpTitle": "موعد المتابعة",
   "followUpAfter": "{days, plural, one{العودة بعد يوم واحد} two{العودة بعد يومين} few{العودة بعد {days} أيام} many{العودة بعد {days} يومًا} other{العودة بعد {days} يوم}}",
   "followUpOn": "يوم {date}",
-  "followUpBook": "احجز موعد المتابعة"
+  "followUpBook": "احجز موعد المتابعة",
+  "referralTitle": "كيف عرفت بنا؟",
+  "referralHint": "اختياري، ويساعد العيادة على معرفة كيف يصل إليها المرضى.",
+  "referralGoogle": "جوجل",
+  "referralFacebook": "فيسبوك",
+  "referralInstagram": "إنستجرام",
+  "referralTiktok": "تيك توك",
+  "referralFriend": "صديق أو أحد أفراد العائلة",
+  "referralDoctor": "طبيب آخر",
+  "referralWalkIn": "مررت بالعيادة",
+  "referralOther": "مصدر آخر"
 }

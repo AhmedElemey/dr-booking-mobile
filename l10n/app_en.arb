@@ -708,5 +708,15 @@
   "followUpTitle": "Follow-up",
   "followUpAfter": "{days, plural, =1{Back after 1 day} other{Back after {days} days}}",
   "followUpOn": "on {date}",
-  "followUpBook": "Book the follow-up"
+  "followUpBook": "Book the follow-up",
+  "referralTitle": "How did you hear about us?",
+  "referralHint": "Optional. It helps the clinic know where patients come from.",
+  "referralGoogle": "Google",
+  "referralFacebook": "Facebook",
+  "referralInstagram": "Instagram",
+  "referralTiktok": "TikTok",
+  "referralFriend": "A friend or family",
+  "referralDoctor": "Another doctor",
+  "referralWalkIn": "I passed by the clinic",
+  "referralOther": "Other"
 }

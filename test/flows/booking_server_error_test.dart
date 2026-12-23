@@ -25,6 +25,7 @@ class _FailingAppointments extends AppointmentsRepository {
     AppointmentMode? mode,
     InsuranceChoice? insurance,
     String? couponCode,
+    String? referralSource,
   }) async {
     bodies.add({'slotId': slotId});
     return Left(Failure(code: 'INTERNAL_ERROR', statusCode: 500));

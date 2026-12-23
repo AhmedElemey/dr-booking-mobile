@@ -51,6 +51,7 @@
     "reviews": false,
     "promotions": false,
     "recallCampaigns": false,
+    "referralSource": false,
     "reports": false,
     "noShowRule": false,
     "partialRefund": false,

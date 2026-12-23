@@ -26,6 +26,7 @@ class _RefusingAppointments extends AppointmentsRepository {
     AppointmentMode? mode,
     InsuranceChoice? insurance,
     String? couponCode,
+    String? referralSource,
   }) async {
     attempts++;
     return const Left(

@@ -25,6 +25,7 @@ class AppointmentsRepository {
     AppointmentMode? mode,
     InsuranceChoice? insurance,
     String? couponCode,
+    String? referralSource,
   }) => guardApi(() async {
     final trimmed = note?.trim();
     final response = await _dio.post<Map<String, dynamic>>(
@@ -37,6 +38,9 @@ class AppointmentsRepository {
         if (mode != null && mode != AppointmentMode.inPerson) 'mode': mode.wire,
         if (insurance != null) 'insurance': insurance.toJson(),
         'couponCode': ?couponCode,
+        // «عرفتنا منين»: optional, one of the backend's fixed codes, and only sent while the clinic's
+        // referralSource switch is on.
+        'referralSource': ?referralSource,
       },
     );
     return Appointment.fromJson(response.data!);
