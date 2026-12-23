@@ -74,7 +74,7 @@ void main() {
       expect((features['properties'] as Map).containsKey(key), isTrue);
       expect(config[key], isFalse, reason: '$key is off in the template');
     }
-    expect(ClinicFeatures.phase2Keys, hasLength(15));
+    expect(ClinicFeatures.phase2Keys, hasLength(16));
     expect(featureKeys, containsAll(ClinicFeatures.phase2Keys));
   });
 
