@@ -133,7 +133,10 @@ class DoctorCard extends ConsumerWidget {
                     ),
                   ),
                   // The patient's heart, when the clinic has favouriteDoctors on.
-                  FavoriteHeart(doctorId: doctor.id),
+                  FavoriteHeart(
+                    doctorId: doctor.id,
+                    enabled: doctor.favoritesEnabled,
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),

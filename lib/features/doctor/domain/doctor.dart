@@ -21,6 +21,7 @@ class Doctor {
     this.rating,
     this.insuranceProviders = const [],
     this.verified = false,
+    this.favoritesEnabled = false,
   });
 
   final String id;
@@ -43,6 +44,11 @@ class Doctor {
   /// The API answers false whenever the clinic's switch is off, and drops it
   /// by itself when his name, number or card changes after an approval.
   final bool verified;
+
+  /// The doctor's own clinic's favouriteDoctors switch (B17). The heart follows
+  /// this, never the deployment default: a clinic that turned favourites on was
+  /// showing a heart the API then refused.
+  final bool favoritesEnabled;
 
   factory Doctor.fromJson(Map<String, dynamic> json) {
     final specialty = json['specialty'];
@@ -68,6 +74,7 @@ class Doctor {
       offersVideo: json['offersVideo'] == true,
       rating: DoctorRating.fromJson(json['rating']),
       verified: json['verified'] == true,
+      favoritesEnabled: json['favoritesEnabled'] == true,
       insuranceProviders: [
         if (json['insuranceProviders'] is List)
           for (final p in json['insuranceProviders'] as List)

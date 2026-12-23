@@ -94,15 +94,15 @@ void main() {
     },
   );
 
-  testWidgets('with the switch off there is no heart at all', (tester) async {
-    await _pump(tester, _FakeFavorites([_doctor()]), switchOn: false);
+  testWidgets(
+    'a saved row keeps its heart when the deployment default is off',
+    (tester) async {
+      await _pump(tester, _FakeFavorites([_doctor()]), switchOn: false);
 
-    // The doctor is still listed — the list is the patient's own record — but
-    // the button that would answer FEATURE_DISABLED is gone.
-    expect(find.text('Dr. Mona Hassan'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite), findsNothing);
-    expect(find.byIcon(Icons.favorite_border), findsNothing);
-  });
+      expect(find.text('Dr. Mona Hassan'), findsOneWidget);
+      expect(find.byIcon(Icons.favorite), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'a refused removal shows the server\'s reason, not a generic line',

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/failure.dart';
-import '../../clinic_config/presentation/features_controller.dart';
 import 'favorites_providers.dart';
 
 /// The heart on a doctor, wherever he is shown: filled when he is one of the
@@ -15,14 +14,20 @@ import 'favorites_providers.dart';
 /// failed must not leave a filled heart over a doctor the patient does not
 /// follow, so a failure says so instead of pretending.
 class FavoriteHeart extends ConsumerWidget {
-  const FavoriteHeart({super.key, required this.doctorId});
+  const FavoriteHeart({
+    super.key,
+    required this.doctorId,
+    required this.enabled,
+  });
 
   final String doctorId;
 
+  /// Whether this doctor's own clinic lets patients save its doctors.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final features = ref.watch(featuresProvider);
-    if (!features.favoriteDoctors) {
+    if (!enabled) {
       return const SizedBox.shrink();
     }
 
