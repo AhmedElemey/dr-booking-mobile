@@ -155,8 +155,10 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 24),
-          // F9.2: the patient's saved doctors, and only while the clinic has the switch on.
-          if (features.favoriteDoctors)
+          // F9.2: the patient's saved doctors. The list is the account's own, so
+          // it shows for every signed-in patient whatever a clinic's switch says
+          // (B17); a guest has no list to open.
+          if (user != null)
             Card(
               child: ListTile(
                 key: const Key('openFavorites'),

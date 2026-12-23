@@ -74,7 +74,9 @@ class _FavoriteTile extends StatelessWidget {
           ),
         ),
         subtitle: details.isEmpty ? null : Text(details.join(' · ')),
-        trailing: FavoriteHeart(doctorId: favorite.doctorId),
+        // Always on here: the row is already saved, and removing it works
+        // whatever the clinic's switch says now.
+        trailing: FavoriteHeart(doctorId: favorite.doctorId, enabled: true),
         // A doctor without a slug cannot be opened; the row still shows who he
         // is, and the heart still works.
         onTap: favorite.slug == null

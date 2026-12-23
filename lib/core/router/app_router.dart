@@ -51,6 +51,7 @@ bool requiresAuth(String location, {bool guestBrowsing = true}) =>
 /// Pages of the signed-in patient's own data.
 const _patientOnly = [
   '/family',
+  '/favorites',
   '/waiting-list',
   '/records',
   '/payment-return',

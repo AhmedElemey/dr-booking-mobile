@@ -29,7 +29,11 @@ class DoctorProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         actions: [
           // The patient's heart, once the doctor is loaded: it needs his id, and the switch decides whether it exists.
-          if (doctor.hasValue) FavoriteHeart(doctorId: doctor.requireValue.id),
+          if (doctor.hasValue)
+            FavoriteHeart(
+              doctorId: doctor.requireValue.id,
+              enabled: doctor.requireValue.favoritesEnabled,
+            ),
         ],
       ),
       body: doctor.when(
