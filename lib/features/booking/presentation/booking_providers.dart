@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../appointments/domain/appointment.dart';
+import '../../family/domain/family_member.dart';
+import '../../insurance/domain/insurance.dart';
 import '../domain/booking_draft.dart';
 
 class BookingDraftController extends Notifier<BookingDraft?> {
@@ -8,6 +10,28 @@ class BookingDraftController extends Notifier<BookingDraft?> {
   BookingDraft? build() => null;
 
   void set(BookingDraft draft) => state = draft;
+
+  /// Keeps the visit details picked on the confirm step in the draft, so a
+  /// guest who signs in there finds them again when the router rebuilds the
+  /// step on the way back.
+  void keepVisitDetails({
+    required AppointmentMode mode,
+    required bool useInsurance,
+    required InsuranceProvider? insurer,
+    required String insuranceMemberNumber,
+    required FamilyMember? familyMember,
+  }) {
+    final draft = state;
+    if (draft == null) return;
+    state = draft.withVisitDetails(
+      mode: mode,
+      useInsurance: useInsurance,
+      insurer: insurer,
+      insuranceMemberNumber: insuranceMemberNumber,
+      familyMember: familyMember,
+    );
+  }
+
   void clear() => state = null;
 }
 
