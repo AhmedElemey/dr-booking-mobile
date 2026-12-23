@@ -61,7 +61,7 @@ void main() {
 
     expect(find.byKey(const Key('followUpLine')), findsOneWidget);
     // The interval the doctor said and the date the patient acts on, both.
-    expect(find.textContaining('يرجع بعد 14 يومًا'), findsOneWidget);
+    expect(find.textContaining('العودة بعد 14 يومًا'), findsOneWidget);
     // The Arabic locale writes the date in Arabic-Indic digits, so the year is checked in that form.
     expect(find.textContaining('٢٠٢٦'), findsOneWidget);
     expect(find.byKey(const Key('followUpBook')), findsOneWidget);
