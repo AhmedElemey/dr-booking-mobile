@@ -15,9 +15,12 @@ import '../support/fixed_features.dart';
 /// The repository the screen reads, with no HTTP: the list is what the test says
 /// it is, and the calls the screen makes are recorded.
 class _FakeFavorites implements FavoritesRepository {
-  _FakeFavorites(this.doctors);
+  _FakeFavorites(this.doctors, {this.removeFailure});
 
   final List<FavoriteDoctor> doctors;
+
+  /// What the server answers to a removal, when the test wants it refused.
+  final Failure? removeFailure;
   final List<String> removed = [];
   final List<String> saved = [];
 
@@ -33,7 +36,8 @@ class _FakeFavorites implements FavoritesRepository {
   @override
   ApiResult<void> remove(String doctorId) async {
     removed.add(doctorId);
-    return Either.right(null);
+    final failure = removeFailure;
+    return failure == null ? Either.right(null) : Either.left(failure);
   }
 }
 
@@ -98,6 +102,46 @@ void main() {
     expect(find.text('Dr. Mona Hassan'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNothing);
     expect(find.byIcon(Icons.favorite_border), findsNothing);
+  });
+
+  testWidgets(
+    'a refused removal shows the server\'s reason, not a generic line',
+    (tester) async {
+      final repository = _FakeFavorites(
+        [_doctor()],
+        removeFailure: const Failure(
+          code: 'FAVORITES_LIMIT',
+          statusCode: 409,
+          detail: 'لا يمكن حفظ أكثر من مئة طبيب في المفضلة.',
+        ),
+      );
+      await _pump(tester, repository, switchOn: true);
+
+      await tester.tap(find.byIcon(Icons.favorite));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('لا يمكن حفظ أكثر من مئة طبيب في المفضلة.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('an unreachable server falls back to the generic line', (
+    tester,
+  ) async {
+    final repository = _FakeFavorites([
+      _doctor(),
+    ], removeFailure: const Failure(code: Failure.network));
+    await _pump(tester, repository, switchOn: true);
+
+    await tester.tap(find.byIcon(Icons.favorite));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Could not save that just now. Try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapping a filled heart removes the doctor', (tester) async {

@@ -7,7 +7,8 @@ import '../domain/favorite_doctor.dart';
 
 /// The patient's favourite doctors (backend F9.1): the list, saving one, and
 /// removing one. Saving twice is one row on the server, and removing one that is
-/// not there is still a 204, so neither call needs the client to check first.
+/// not there answers 404 — which is the state the caller asked for, so it is not
+/// a failure.
 class FavoritesRepository {
   FavoritesRepository(this._dio);
 
@@ -25,7 +26,14 @@ class FavoritesRepository {
   });
 
   ApiResult<void> remove(String doctorId) => guardApi(() async {
-    await _dio.delete<void>('/me/favorites/$doctorId');
+    try {
+      await _dio.delete<void>('/me/favorites/$doctorId');
+    } on DioException catch (error) {
+      // Already gone: a double tap, or the same removal made on another device
+      // (backend #293 answers 404). The heart must empty, not report a failure.
+      if (error.response?.statusCode == 404) return;
+      rethrow;
+    }
   });
 }
 

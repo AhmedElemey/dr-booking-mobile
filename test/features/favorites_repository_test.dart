@@ -74,6 +74,37 @@ void main() {
       },
     );
 
+    test(
+      'removing one that is already gone is a success, not a failure',
+      () async {
+        // Backend #293 answers 404 when nothing was saved: a double tap, or the
+        // same removal made on another device, must still empty the heart.
+        final adapter = FakeAdapter((_) => problem('NOT_FOUND', 404));
+        final repo = FavoritesRepository(testDio(adapter));
+
+        expect((await repo.remove('doc-1')).isRight(), isTrue);
+      },
+    );
+
+    test('a save the server refuses keeps the server\'s own reason', () async {
+      final adapter = FakeAdapter(
+        (_) => problem(
+          'FAVORITES_LIMIT',
+          409,
+          detail: 'لا يمكن حفظ أكثر من مئة طبيب في المفضلة.',
+        ),
+      );
+      final repo = FavoritesRepository(testDio(adapter));
+
+      final result = await repo.save('doc-1');
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.fold((failure) => failure.detail, (_) => null),
+        'لا يمكن حفظ أكثر من مئة طبيب في المفضلة.',
+      );
+    });
+
     test('a failure comes back as a failure, not an exception', () async {
       final adapter = FakeAdapter(
         (_) => jsonResponse({'code': 'FEATURE_DISABLED'}, status: 403),

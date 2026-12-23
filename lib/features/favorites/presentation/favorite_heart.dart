@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/network/failure.dart';
 import '../../clinic_config/presentation/features_controller.dart';
 import 'favorites_providers.dart';
 
@@ -39,13 +40,28 @@ class FavoriteHeart extends ConsumerWidget {
       icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
       onPressed: () async {
         final messenger = ScaffoldMessenger.maybeOf(context);
-        final ok = await ref
+        final failure = await ref
             .read(favoriteToggleProvider)
             .toggle(doctorId, isFavorite: isFavorite);
-        if (!ok) {
-          messenger?.showSnackBar(SnackBar(content: Text(l10n.favoriteFailed)));
+        if (failure != null) {
+          messenger?.showSnackBar(
+            SnackBar(content: Text(_messageFor(failure, l10n))),
+          );
         }
       },
     );
+  }
+
+  /// The server's own reason when it sent one — a 409 for the 101st favourite or
+  /// a doctor the clinic has not published answers with MSA catalog text — and
+  /// the generic line only when nothing was reached or nothing was said.
+  static String _messageFor(Failure failure, AppLocalizations l10n) {
+    final unreachable =
+        failure.code == Failure.network || failure.code == Failure.unknown;
+    final serverSays = failure.detail?.trim();
+    if (unreachable || serverSays == null || serverSays.isEmpty) {
+      return l10n.favoriteFailed;
+    }
+    return serverSays;
   }
 }

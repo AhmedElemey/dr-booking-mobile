@@ -23,23 +23,25 @@ final favoriteIdsProvider = FutureProvider.autoDispose<Set<String>>((
 ///
 /// The heart flips when the server has answered, never before: a save that
 /// failed must not leave a filled heart over a doctor the patient does not
-/// follow. Returns whether the call went through, so the screen can say so.
+/// follow. Returns null when the server took the change, and the [Failure] when
+/// it did not, so the screen can show the server's own reason.
 class FavoriteToggle {
   FavoriteToggle(this._ref);
 
   final Ref _ref;
 
-  Future<bool> toggle(String doctorId, {required bool isFavorite}) async {
+  Future<Failure?> toggle(String doctorId, {required bool isFavorite}) async {
     final repository = _ref.read(favoritesRepositoryProvider);
     final result = isFavorite
         ? await repository.remove(doctorId)
         : await repository.save(doctorId);
-    if (result.isLeft()) {
-      return false;
+    final failure = result.fold<Failure?>((failure) => failure, (_) => null);
+    if (failure != null) {
+      return failure;
     }
 
     _ref.invalidate(favoritesProvider);
-    return true;
+    return null;
   }
 }
 

@@ -518,10 +518,10 @@
   "reportSend": "ابعت البلاغ",
   "reportThanks": "وصلنا بلاغك، شكرًا.",
   "doctorVerified": "موثّق",
-  "favoriteAdd": "احفظ الدكتور ده",
-  "favoriteRemove": "شيله من المفضلة",
-  "favoriteFailed": "مقدرناش نحفظ دلوقتي. جرّب تاني.",
-  "favoritesTitle": "الدكاترة المفضلين",
-  "favoritesEmpty": "مفيش مفضلين لسه",
-  "favoritesEmptyHint": "دوس على القلب عند أي دكتور يتحفظ هنا، وتحجز معاه تاني بضغطة."
+  "favoriteAdd": "احفظ هذا الطبيب",
+  "favoriteRemove": "إزالة من المفضلة",
+  "favoriteFailed": "تعذّر الحفظ الآن. حاول مرة أخرى.",
+  "favoritesTitle": "الأطباء المفضلون",
+  "favoritesEmpty": "لا يوجد أطباء مفضلون بعد",
+  "favoritesEmptyHint": "اضغط على القلب عند أي طبيب ليظهر هنا، فتحجز معه مرة أخرى بضغطة واحدة."
 }
