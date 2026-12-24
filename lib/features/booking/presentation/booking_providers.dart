@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../shared/domain/clinic.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../family/domain/family_member.dart';
 import '../../insurance/domain/insurance.dart';
@@ -11,9 +12,25 @@ class BookingDraftController extends Notifier<BookingDraft?> {
 
   void set(BookingDraft draft) => state = draft;
 
-  /// Keeps the visit details picked on the confirm step in the draft, so a
-  /// guest who signs in there finds them again when the router rebuilds the
+  /// Keeps what the patient picked on the confirm step in the draft, so a guest
+  /// who signs in there finds the same answers when the router rebuilds the
   /// step on the way back.
+  void keepConfirmStep({
+    required ServiceItem? service,
+    required String note,
+    required String? referralSource,
+  }) {
+    final draft = state;
+    if (draft == null) return;
+    state = draft.withConfirmStep(
+      service: service,
+      note: note,
+      referralSource: referralSource,
+    );
+  }
+
+  /// Keeps the visit details picked on the confirm step in the draft, for the
+  /// same reason. It never touches the answers [keepConfirmStep] keeps.
   void keepVisitDetails({
     required AppointmentMode mode,
     required bool useInsurance,
