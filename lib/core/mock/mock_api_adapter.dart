@@ -47,7 +47,7 @@ class MockApiAdapter implements HttpClientAdapter {
   bool _on(String key) => features[key] == true;
 
   /// The body of the last `POST /appointments`, so a test can see exactly what
-  /// the app sent (the note, the visit type, the referral answer).
+  /// the app sent.
   Map<String, dynamic>? lastBookingBody;
 
   // --- fixtures --------------------------------------------------------

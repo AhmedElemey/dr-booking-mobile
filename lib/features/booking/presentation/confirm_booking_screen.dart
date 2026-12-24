@@ -98,19 +98,36 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     _note.text = draft?.note ?? '';
     _service = draft?.service;
     _referral = draft?.referralSource;
+    _mode = draft?.mode ?? AppointmentMode.inPerson;
+    _useInsurance = draft?.useInsurance ?? false;
+    _insurer = draft?.insurer;
+    _memberNumber.text = draft?.insuranceMemberNumber ?? '';
+    _member = draft?.familyMember;
     final user = ref.read(authControllerProvider).value;
     _needsName = user != null && !user.hasName;
     _name.text = user?.fullName ?? '';
   }
 
-  /// Writes this step's answers into the draft, so the sign-in detour a guest
-  /// takes from here does not lose them.
+  /// Writes this step's own answers into the draft, so the sign-in detour a
+  /// guest takes from here does not lose them.
   void _keepConfirmStep() {
     final notifier = ref.read(bookingDraftProvider.notifier);
     notifier.keepConfirmStep(
       service: _service,
       note: _note.text,
       referralSource: _referral,
+    );
+  }
+
+  /// Writes the visit details into the draft, for the same reason.
+  void _keepVisitDetails() {
+    final notifier = ref.read(bookingDraftProvider.notifier);
+    notifier.keepVisitDetails(
+      mode: _mode,
+      useInsurance: _useInsurance,
+      insurer: _insurer,
+      insuranceMemberNumber: _memberNumber.text,
+      familyMember: _member,
     );
   }
 
@@ -496,7 +513,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
             const SizedBox(height: 20),
             BookingForPicker(
               selected: _member,
-              onSelected: (member) => setState(() => _member = member),
+              onSelected: (member) {
+                setState(() => _member = member);
+                _keepVisitDetails();
+              },
             ),
           ],
           if (features.videoConsultation &&
@@ -520,7 +540,10 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                 ),
               ],
               selected: {_mode},
-              onSelectionChanged: (s) => setState(() => _mode = s.first),
+              onSelectionChanged: (s) {
+                setState(() => _mode = s.first);
+                _keepVisitDetails();
+              },
             ),
             if (_mode == AppointmentMode.video)
               Padding(
@@ -546,10 +569,13 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                       secondary: const Icon(Icons.health_and_safety_outlined),
                       title: Text(l10n.useInsurance),
                       value: _useInsurance,
-                      onChanged: (value) => setState(() {
-                        _useInsurance = value;
-                        _insuranceError = false;
-                      }),
+                      onChanged: (value) {
+                        setState(() {
+                          _useInsurance = value;
+                          _insuranceError = false;
+                        });
+                        _keepVisitDetails();
+                      },
                     ),
                     if (_useInsurance) ...[
                       DropdownButtonFormField<InsuranceProvider>(
@@ -565,10 +591,13 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                               child: Text(provider.name),
                             ),
                         ],
-                        onChanged: (value) => setState(() {
-                          _insurer = value;
-                          if (value != null) _insuranceError = false;
-                        }),
+                        onChanged: (value) {
+                          setState(() {
+                            _insurer = value;
+                            if (value != null) _insuranceError = false;
+                          });
+                          _keepVisitDetails();
+                        },
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -582,6 +611,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                           if (_insuranceError) {
                             setState(() => _insuranceError = false);
                           }
+                          _keepVisitDetails();
                         },
                         decoration: InputDecoration(
                           labelText: l10n.insuranceMemberLabel,
