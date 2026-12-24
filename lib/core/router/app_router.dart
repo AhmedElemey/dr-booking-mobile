@@ -127,12 +127,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           location != '/login/otp' &&
           location != '/language' &&
           location != '/unavailable') {
+        // The address the code was asked for travels with the code: coming back
+        // to this step from another page (the browser's Back, a reload) must not
+        // replace it with that page, or the patient lands there after the code
+        // instead of where he was going.
+        final from =
+            safeFrom(pending.from) ??
+            (location != '/' ? state.uri.toString() : null);
         return Uri(
           path: '/login/otp',
-          queryParameters: {
-            'phone': pending.phone,
-            if (location != '/') 'from': state.uri.toString(),
-          },
+          queryParameters: {'phone': pending.phone, 'from': ?from},
         ).toString();
       }
       if (requiresAuth(location, guestBrowsing: features.guestBrowsing)) {

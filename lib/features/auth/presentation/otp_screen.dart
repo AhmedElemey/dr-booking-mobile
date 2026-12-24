@@ -141,7 +141,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       (failure) => setState(() => _error = l10n.failureMessage(failure)),
       (devOtp) {
         setState(() => _error = null);
-        ref.read(pendingOtpProvider.notifier).remember(widget.phone);
+        ref
+            .read(pendingOtpProvider.notifier)
+            .remember(widget.phone, from: widget.from);
         _startTimer();
         if (devOtp != null) {
           ScaffoldMessenger.of(context)
