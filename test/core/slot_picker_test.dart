@@ -294,7 +294,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('day-2026-11-06')));
     await tester.pumpAndSettle();
-    expect(find.text('العيادة مغلقة أسبوعيا'), findsOneWidget);
+    expect(find.text('العيادة مغلقة أسبوعيًا'), findsOneWidget);
     expect(find.text('لا توجد مواعيد متاحة'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('day-2026-11-07')));

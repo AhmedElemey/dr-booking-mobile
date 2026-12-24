@@ -31,7 +31,7 @@ clinicReportReasons = [
 ];
 
 /// «بلّغ عن العيادة» as a bottom sheet: one reason from the list, and the
-/// patient's own words when they pick «حاجة تانية».
+/// patient's own words when they pick «سبب آخر».
 ///
 /// The clinic is never told who reported it, so the sheet promises nothing
 /// back: it says the report arrived and closes.
