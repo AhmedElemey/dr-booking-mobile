@@ -22,6 +22,7 @@ class CouponField extends ConsumerStatefulWidget {
     required this.serviceId,
     required this.onChanged,
     this.initialCode,
+    this.initialTypedCode,
     this.canValidate = true,
     this.onNeedsSignIn,
   });
@@ -29,6 +30,11 @@ class CouponField extends ConsumerStatefulWidget {
   final String doctorId;
   final String? serviceId;
   final String? initialCode;
+
+  /// Text the field starts with that was only typed, never checked: it is put
+  /// back after the sign-in detour without being applied, so the patient still
+  /// presses apply himself.
+  final String? initialTypedCode;
 
   /// False for guests: the API only validates for signed-in patients.
   final bool canValidate;
@@ -52,7 +58,9 @@ class _CouponFieldState extends ConsumerState<CouponField> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.initialCode ?? '');
+    _controller = TextEditingController(
+      text: widget.initialCode ?? widget.initialTypedCode ?? '',
+    );
     if ((widget.initialCode ?? '').isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _validate());
     }

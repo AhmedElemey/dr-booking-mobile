@@ -98,6 +98,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
     _note.text = draft?.note ?? '';
     _service = draft?.service;
     _referral = draft?.referralSource;
+    _couponCode = draft?.couponCode ?? '';
     _mode = draft?.mode ?? AppointmentMode.inPerson;
     _useInsurance = draft?.useInsurance ?? false;
     _insurer = draft?.insurer;
@@ -116,6 +117,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
       service: _service,
       note: _note.text,
       referralSource: _referral,
+      couponCode: _couponCode,
     );
   }
 
@@ -665,6 +667,7 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
               doctorId: doctor.id,
               serviceId: _service?.id,
               initialCode: _initialCoupon,
+              initialTypedCode: draft.couponCode,
               canValidate: !isGuest,
               onNeedsSignIn: () => context.push(
                 Uri(
@@ -672,10 +675,13 @@ class _ConfirmBookingScreenState extends ConsumerState<ConfirmBookingScreen> {
                   queryParameters: {'from': '/booking/confirm'},
                 ).toString(),
               ),
-              onChanged: (code, validation) => setState(() {
-                _couponCode = code;
-                _coupon = validation;
-              }),
+              onChanged: (code, validation) {
+                setState(() {
+                  _couponCode = code;
+                  _coupon = validation;
+                });
+                _keepConfirmStep();
+              },
             ),
           ],
           if ((features.promotions || features.onlinePayments) &&
