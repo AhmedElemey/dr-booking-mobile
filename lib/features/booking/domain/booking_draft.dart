@@ -16,6 +16,7 @@ class BookingDraft {
     this.service,
     this.note = '',
     this.referralSource,
+    this.couponCode = '',
     this.mode = AppointmentMode.inPerson,
     this.useInsurance = false,
     this.insurer,
@@ -41,6 +42,11 @@ class BookingDraft {
   /// «عرفتنا منين» (F10): the code of the answer picked on the confirm step.
   final String? referralSource;
 
+  /// The coupon code the patient typed on the confirm step, whether or not it
+  /// was checked. Kept so the sign-in detour does not empty the field; it is
+  /// not applied by itself, the patient still presses apply.
+  final String couponCode;
+
   /// Video or in person, picked on the confirm step.
   final AppointmentMode mode;
 
@@ -63,6 +69,7 @@ class BookingDraft {
     required ServiceItem? service,
     required String note,
     required String? referralSource,
+    required String couponCode,
   }) => BookingDraft(
     doctor: doctor,
     slot: slot,
@@ -71,6 +78,7 @@ class BookingDraft {
     service: service,
     note: note,
     referralSource: referralSource,
+    couponCode: couponCode,
     mode: mode,
     useInsurance: useInsurance,
     insurer: insurer,
@@ -95,6 +103,7 @@ class BookingDraft {
     service: service,
     note: note,
     referralSource: referralSource,
+    couponCode: couponCode,
     mode: mode,
     useInsurance: useInsurance,
     insurer: insurer,

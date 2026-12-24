@@ -19,6 +19,7 @@ class BookingDraftController extends Notifier<BookingDraft?> {
     required ServiceItem? service,
     required String note,
     required String? referralSource,
+    required String couponCode,
   }) {
     final draft = state;
     if (draft == null) return;
@@ -26,6 +27,7 @@ class BookingDraftController extends Notifier<BookingDraft?> {
       service: service,
       note: note,
       referralSource: referralSource,
+      couponCode: couponCode,
     );
   }
 
