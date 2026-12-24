@@ -46,6 +46,10 @@ class MockApiAdapter implements HttpClientAdapter {
 
   bool _on(String key) => features[key] == true;
 
+  /// The body of the last `POST /appointments`, so a test can see exactly what
+  /// the app sent (the note, the visit type, the referral answer).
+  Map<String, dynamic>? lastBookingBody;
+
   // --- fixtures --------------------------------------------------------
 
   static const _specialties = [
@@ -818,6 +822,7 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   Map<String, dynamic> _book(Map<String, dynamic> body, String lang) {
+    lastBookingBody = body;
     final slotId = body['slotId'] as String;
     final (doctor, local) = _parseSlot(slotId);
     if (_reserved.contains(slotId)) {
