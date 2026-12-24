@@ -90,8 +90,11 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
             );
         }
         // Remembered on the device: a reload lands on the code step instead of
-        // the number form, with the countdown already partly gone.
-        ref.read(pendingOtpProvider.notifier).remember(phone);
+        // the number form, with the countdown already partly gone. The address
+        // the patient is going to travels with it.
+        ref
+            .read(pendingOtpProvider.notifier)
+            .remember(phone, from: widget.from);
         final from = widget.from;
         context.push(
           Uri(

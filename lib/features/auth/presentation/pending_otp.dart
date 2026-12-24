@@ -7,10 +7,16 @@ import '../../../core/storage/local_settings.dart';
 /// step, and so the countdown knows how much of the minute is already gone
 /// instead of starting over and refusing a resend.
 class PendingOtp {
-  const PendingOtp({required this.phone, required this.requestedAt});
+  const PendingOtp({required this.phone, required this.requestedAt, this.from});
 
   final String phone;
   final DateTime requestedAt;
+
+  /// The address the patient was going to after signing in, when the code was
+  /// asked for. It travels with the code because the code step can be reached
+  /// again from another page (the browser's Back, a reload), and that page's
+  /// address must not replace it.
+  final String? from;
 
   /// Long enough to finish typing a code that arrived by SMS, short enough that
   /// yesterday's half-finished login does not greet the patient today.
@@ -32,16 +38,20 @@ class PendingOtpNotifier extends Notifier<PendingOtp?> {
     final phone = settings.pendingOtpPhone;
     final at = settings.pendingOtpRequestedAt;
     if (phone == null || at == null) return null;
-    final pending = PendingOtp(phone: phone, requestedAt: at);
+    final pending = PendingOtp(
+      phone: phone,
+      requestedAt: at,
+      from: settings.pendingOtpFrom,
+    );
     return pending.isFresh ? pending : null;
   }
 
-  Future<void> remember(String phone) async {
+  Future<void> remember(String phone, {String? from}) async {
     final now = DateTime.now();
     await ref
         .read(localSettingsProvider)
-        .setPendingOtp(phone, requestedAt: now);
-    state = PendingOtp(phone: phone, requestedAt: now);
+        .setPendingOtp(phone, requestedAt: now, from: from);
+    state = PendingOtp(phone: phone, requestedAt: now, from: from);
   }
 
   Future<void> clear() async {

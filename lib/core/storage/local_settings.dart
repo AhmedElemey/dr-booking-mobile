@@ -11,6 +11,7 @@ class LocalSettings {
   static const _featuresKey = 'features_json';
   static const _pendingOtpPhoneKey = 'pending_otp_phone';
   static const _pendingOtpAtKey = 'pending_otp_at';
+  static const _pendingOtpFromKey = 'pending_otp_from';
   static const _profileKey = 'profile_json';
 
   final SharedPreferences _prefs;
@@ -36,15 +37,24 @@ class LocalSettings {
   /// The number a code was last sent to, and when, so a reload lands back on
   /// the code step instead of the number form.
   String? get pendingOtpPhone => _prefs.getString(_pendingOtpPhoneKey);
+
+  /// The address the patient was going to after signing in, when the code was
+  /// asked for. Null when the sign-in was not on the way to another page.
+  String? get pendingOtpFrom => _prefs.getString(_pendingOtpFromKey);
   DateTime? get pendingOtpRequestedAt {
     final at = _prefs.getInt(_pendingOtpAtKey);
     return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
   }
 
-  Future<void> setPendingOtp(String? phone, {DateTime? requestedAt}) async {
+  Future<void> setPendingOtp(
+    String? phone, {
+    DateTime? requestedAt,
+    String? from,
+  }) async {
     if (phone == null) {
       await _prefs.remove(_pendingOtpPhoneKey);
       await _prefs.remove(_pendingOtpAtKey);
+      await _prefs.remove(_pendingOtpFromKey);
       return;
     }
     await _prefs.setString(_pendingOtpPhoneKey, phone);
@@ -52,6 +62,11 @@ class LocalSettings {
       _pendingOtpAtKey,
       (requestedAt ?? DateTime.now()).millisecondsSinceEpoch,
     );
+    if (from == null) {
+      await _prefs.remove(_pendingOtpFromKey);
+    } else {
+      await _prefs.setString(_pendingOtpFromKey, from);
+    }
   }
 
   /// The last feature switches the API returned, as JSON text.
