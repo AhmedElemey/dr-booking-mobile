@@ -19,6 +19,7 @@ import '../../features/booking/presentation/booking_success_screen.dart';
 import '../../features/booking/presentation/confirm_booking_screen.dart';
 import '../../features/booking/presentation/pick_slot_screen.dart';
 import '../../features/clinic_config/presentation/feature_unavailable_screen.dart';
+import '../../features/clinic_signup/presentation/clinic_signup_screen.dart';
 import '../../features/clinic_config/presentation/features_controller.dart';
 import '../../features/doctor/presentation/doctor_profile_screen.dart';
 import '../../features/family/presentation/family_screen.dart';
@@ -66,6 +67,9 @@ const _patientOnly = [
 /// endpoint's own answer instead (entries, an empty state, or the API refusal).
 bool _routeEnabled(String location, ClinicFeatures features) {
   if (location.startsWith('/family')) return features.familyAccounts;
+  // «سجّل عيادتك» is the platform's switch: with it off the form is not
+  // reachable, not even through a deep link.
+  if (location.startsWith('/clinic-signup')) return features.clinicSignup;
   if (location.startsWith('/payment-return')) return features.onlinePayments;
   return true;
 }
@@ -298,6 +302,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      // «سجّل عيادتك»: open to a visitor with no account, which is who it is for.
+      GoRoute(
+        path: '/clinic-signup',
+        builder: (context, state) => const ClinicSignupScreen(),
       ),
       GoRoute(
         path: '/clinics/:slug',

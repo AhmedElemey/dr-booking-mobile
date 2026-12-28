@@ -26,6 +26,7 @@ class ClinicFeatures {
     required this.favoriteDoctors,
     required this.followUpVisits,
     required this.referralSource,
+    this.clinicSignup = false,
   });
 
   final bool mobileApp;
@@ -55,6 +56,11 @@ class ClinicFeatures {
 
   /// A patient can heart a doctor and find him again in his favourites (F9). Off unless the clinic turns it on.
   final bool favoriteDoctors;
+
+  /// The platform takes clinic requests from the app and the website (CS4).
+  /// Platform-wide, not a clinic's to change: it is read from the deployment's
+  /// answer and defaults to off.
+  final bool clinicSignup;
 
   /// The fifteen phase 2 switches; every one defaults to off in the template
   /// clinic.config.json.
@@ -120,6 +126,7 @@ class ClinicFeatures {
       favoriteDoctors: pick('favoriteDoctors', defaults.favoriteDoctors),
       followUpVisits: pick('followUpVisits', defaults.followUpVisits),
       referralSource: pick('referralSource', defaults.referralSource),
+      clinicSignup: pick('clinicSignup', defaults.clinicSignup),
     );
   }
 
@@ -147,6 +154,7 @@ class ClinicFeatures {
     'recallCampaigns': recallCampaigns,
     'reports': reports,
     'favoriteDoctors': favoriteDoctors,
+    'clinicSignup': clinicSignup,
   };
 
   ClinicFeatures copyWith({
@@ -175,6 +183,7 @@ class ClinicFeatures {
     bool? favoriteDoctors,
     bool? followUpVisits,
     bool? referralSource,
+    bool? clinicSignup,
   }) => ClinicFeatures(
     mobileApp: mobileApp ?? this.mobileApp,
     website: website ?? this.website,
@@ -201,6 +210,7 @@ class ClinicFeatures {
     favoriteDoctors: favoriteDoctors ?? this.favoriteDoctors,
     followUpVisits: followUpVisits ?? this.followUpVisits,
     referralSource: referralSource ?? this.referralSource,
+    clinicSignup: clinicSignup ?? this.clinicSignup,
   );
 
   @override
@@ -228,7 +238,8 @@ class ClinicFeatures {
       other.promotions == promotions &&
       other.recallCampaigns == recallCampaigns &&
       other.reports == reports &&
-      other.favoriteDoctors == favoriteDoctors;
+      other.favoriteDoctors == favoriteDoctors &&
+      other.clinicSignup == clinicSignup;
 
   @override
   int get hashCode => Object.hashAll([
@@ -255,6 +266,7 @@ class ClinicFeatures {
     recallCampaigns,
     reports,
     favoriteDoctors,
+    clinicSignup,
   ]);
 
   @override

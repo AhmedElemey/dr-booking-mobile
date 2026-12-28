@@ -50,6 +50,10 @@ class MockApiAdapter implements HttpClientAdapter {
   /// the app sent.
   Map<String, dynamic>? lastBookingBody;
 
+  /// The body of the last `POST /clinic-signups` («سجّل عيادتك»), for the same
+  /// reason.
+  Map<String, dynamic>? lastClinicSignupBody;
+
   // --- fixtures --------------------------------------------------------
 
   static const _specialties = [
@@ -558,6 +562,12 @@ class MockApiAdapter implements HttpClientAdapter {
     }
 
     // Auth.
+    // «سجّل عيادتك»: the request goes to the platform, which reviews it and
+    // calls the number. The answer is the same whatever the phone is.
+    if (method == 'POST' && path == '/clinic-signups') {
+      lastClinicSignupBody = body;
+      return (202, {'received': true});
+    }
     if (method == 'POST' && path == '/auth/otp/request') return (204, null);
     if (method == 'POST' && path == '/auth/otp/verify') {
       if (body['code'] != otpCode) {
