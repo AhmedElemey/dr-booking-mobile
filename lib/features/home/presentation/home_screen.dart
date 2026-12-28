@@ -16,6 +16,7 @@ import '../../appointments/data/appointments_repository.dart';
 import '../../appointments/presentation/appointments_providers.dart';
 import '../../booking/presentation/booking_limits.dart';
 import '../../clinic_config/presentation/features_controller.dart';
+import '../../clinic_signup/presentation/clinic_signup_banner.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../promotions/presentation/offers_strip.dart';
 import '../../profile/presentation/language_switcher.dart';
@@ -328,6 +329,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   height: 1.4,
                 ),
               ),
+              const ClinicSignupBanner(),
               const SizedBox(height: AppSpacing.lg),
               TextField(
                 key: const Key('searchField'),

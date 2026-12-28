@@ -13,6 +13,7 @@ class LocalSettings {
   static const _pendingOtpAtKey = 'pending_otp_at';
   static const _pendingOtpFromKey = 'pending_otp_from';
   static const _profileKey = 'profile_json';
+  static const _clinicSignupBannerKey = 'clinic_signup_banner_dismissed';
 
   final SharedPreferences _prefs;
 
@@ -68,6 +69,13 @@ class LocalSettings {
       await _prefs.setString(_pendingOtpFromKey, from);
     }
   }
+
+  /// The «هل أنت طبيب؟» banner was closed on this device: it is the visitor's
+  /// own choice and it does not come back.
+  bool get clinicSignupBannerDismissed =>
+      _prefs.getBool(_clinicSignupBannerKey) ?? false;
+  Future<void> dismissClinicSignupBanner() =>
+      _prefs.setBool(_clinicSignupBannerKey, true);
 
   /// The last feature switches the API returned, as JSON text.
   String? get featuresJson => _prefs.getString(_featuresKey);

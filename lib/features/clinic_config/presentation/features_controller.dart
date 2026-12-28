@@ -66,6 +66,8 @@ ClinicFeatures mergeClinicFeatures(
     familyAccounts: platform.familyAccounts,
     englishLanguage: platform.englishLanguage,
     onlinePayments: platform.onlinePayments,
+    // «سجّل عيادتك» is the platform's: a clinic cannot switch it off.
+    clinicSignup: platform.clinicSignup,
   );
 }
 
