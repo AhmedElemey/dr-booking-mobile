@@ -21,6 +21,14 @@ class AuthRepository {
 
   static final _anonymous = Options(extra: {skipAuthKey: true});
 
+  /// The app is the patient surface, so every sign-in asks the server for a
+  /// patient session. A number that also owns a clinic answers with role
+  /// `Patient` here, while the same number signs into the dashboard as its
+  /// account's own role (CS0). Without the field the answer is exactly the
+  /// account's role, as it was before.
+  static const sessionField = 'session';
+  static const patientSession = 'patient';
+
   /// Sends the login code. Returns the code only when the backend runs with the dev-only reveal on
   /// (`Auth:ShowOtpInResponse`), so a test phone can show it; null on every other host.
   ApiResult<String?> requestOtp(String phone) => guardApi(() async {
@@ -38,7 +46,13 @@ class AuthRepository {
       guardApi(() async {
         final response = await _dio.post<Map<String, dynamic>>(
           '/auth/otp/verify',
-          data: {'phone': phone, 'code': code},
+          data: {
+            'phone': phone,
+            'code': code,
+            // The session this client wants, not the account's role: the same
+            // number can be a clinic owner in the dashboard.
+            sessionField: patientSession,
+          },
           options: _anonymous,
         );
         final json = response.data!;

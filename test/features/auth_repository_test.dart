@@ -45,6 +45,9 @@ void main() {
       expect(adapter.requests.single.data, {
         'phone': '+201012345678',
         'code': '123456',
+        // The app always asks for a patient session (CS0): a number that also
+        // owns a clinic signs in here as a normal patient.
+        AuthRepository.sessionField: AuthRepository.patientSession,
       });
     });
 
